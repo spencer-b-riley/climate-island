@@ -484,7 +484,6 @@ const Scene = (() => {
     return `
 <svg class="scene-main" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Bobo's City" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="${u}flood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3aa7d8"/><stop offset=".25" stop-color="#1f7fbf"/><stop offset="1" stop-color="#0c3f72"/></linearGradient>
     <clipPath id="${u}beachClip"><rect x="-200" y="486" width="1200" height="200"/></clipPath>
     <pattern id="${u}tufts" width="26" height="17" patternUnits="userSpaceOnUse"><path d="M3 13 l1.4 -4 l1.4 4 M7 13 l.8 -3 M15 6 l1.2 -3.6 l1.2 3.6 M21 15 l1 -3 l1 3 M11 16 l.7 -2.5" stroke="#2e6b2a" stroke-width=".9" fill="none" opacity=".5"/></pattern>
     <linearGradient id="${u}sea" gradientUnits="userSpaceOnUse" x1="0" y1="285" x2="0" y2="900"><stop offset="0" class="st-sea-top"/><stop offset=".35" class="st-sea-bot"/><stop offset="1" class="st-sea-deep"/></linearGradient>
@@ -866,28 +865,6 @@ const Scene = (() => {
   <g data-k="fx"></g>
 
   <g data-k="frontLayer"></g>
-  <!-- the flood (one of the two "island overheated" endings): the sea rises over the whole city, only the towers stay -->
-  <g data-k="flood" class="flood hide">
-    <g class="flood-rise">
-      <path d="M-400 302 H1200 V1000 H-400Z" fill="url(#${u}flood)"/>
-      <g class="surge"><g class="surge-roll">
-        <path d="M-480 302 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 V302 H-480Z" fill="#2b93cc"/>
-        <path d="M-480 302 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 c 20 -26 60 -26 80 0 " fill="none" stroke="#eaf8ff" stroke-width="5" stroke-linecap="round"/>
-        ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map((k) => `<circle cx="${-440 + k * 80}" cy="281" r="3.2" fill="#fff" opacity=".85"/><circle cx="${-432 + k * 80}" cy="276" r="2" fill="#fff" opacity=".7"/>`).join('')}
-      </g></g>
-      <g class="ripples-flood"><path d="M-400 318 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 " fill="none" stroke="#bfe6fa" stroke-width="1.6" opacity=".55"/>
-        <path d="M-380 340 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 q 20 -7 40 0 " fill="none" stroke="#bfe6fa" stroke-width="1.4" opacity=".35"/></g>
-    </g>
-    <!-- what's left floats around: bits of roof, planks, a crate, a ball, a car, a tree -->
-    <g class="debris">
-      <g transform="translate(150 306)"><g class="bob-float"><path d="M-16 2 L0 -10 L16 2Z" fill="#ff8c42" stroke="#c96a2b" stroke-width="1.5" transform="rotate(-8)"/></g></g>
-      <g transform="translate(250 309)"><g class="bob-float" style="animation-delay:-1.1s"><rect x="-15" y="-3" width="30" height="5" rx="1.5" fill="#9b6a3c" transform="rotate(6)"/></g></g>
-      <g transform="translate(520 307)"><g class="bob-float" style="animation-delay:-2s"><rect x="-6" y="-9" width="12" height="11" rx="1" fill="#c98f4f" stroke="#8b5a2b" stroke-width="1.2"/><path d="M-6 -9 L6 2 M6 -9 L-6 2" stroke="#8b5a2b" stroke-width="1"/></g></g>
-      <g transform="translate(600 305)"><g class="bob-float" style="animation-delay:-.6s"><circle r="5.5" fill="#fff"/><path d="M0 -5.5 A5.5 5.5 0 0 1 5.5 0 H0Z M0 5.5 A5.5 5.5 0 0 1 -5.5 0 H0Z" fill="#ff5b4a"/><path d="M5.5 0 A5.5 5.5 0 0 1 0 5.5 V0Z" fill="#2f80ed"/></g></g>
-      <g transform="translate(690 308)"><g class="bob-float" style="animation-delay:-1.6s"><g transform="rotate(-10) scale(.5)"><path d="M-30 0 V-12 Q-28 -18 -18 -18 L-10 -28 H14 L24 -18 Q32 -16 32 -8 V0Z" fill="#e63946"/><path d="M-6 -25 H10 L18 -18 H-12Z" fill="#cfefff"/><circle cx="-16" cy="1" r="6" fill="#2b2f36"/><circle cx="18" cy="1" r="6" fill="#2b2f36"/></g></g></g>
-      <g transform="translate(80 308)"><g class="bob-float" style="animation-delay:-2.4s"><g transform="rotate(70) scale(.5)"><path d="M-4 0 L-3 -30 L3 -30 L4 0Z" fill="#9b6a3c"/><circle cx="0" cy="-44" r="18" fill="#3fa34d"/><circle cx="-13" cy="-33" r="12" fill="#2e8a3e"/><circle cx="13" cy="-34" r="13" fill="#2e8a3e"/></g></g></g>
-    </g>
-  </g>
   <g data-k="fxTop"></g>
   </g>
 </svg>`;
@@ -1443,7 +1420,6 @@ const Scene = (() => {
     const pans = container.querySelectorAll('.bd-pan');
     let vb = [0, 0, 800, 500], camFocus = 400, camFocusY = 454, follow = false;
     let camLeft = 0, camTop = 0, camKey = '', zoomSize = '';
-    let closeUp = false;   // (the flood ending: closer in on the tower roofs, on wide screens)
     const CAM_BOX = [-300, -60, 1400, 700];   // (all the camera can ever see, with room to spare)
     function slide(tx, ty, ms) {
       const key = `${tx} ${ty}`;
@@ -1475,7 +1451,6 @@ const Scene = (() => {
       // close up on phones; on wide screens (computers, tablets sideways) a little further out;
       // on the title screen further out still, under the logo
       VIEW_H = container.classList.contains('title-scene') ? 380 : r.width > r.height ? 350 : 290;
-      if (closeUp) VIEW_H = Math.min(VIEW_H, Math.max(VIEW_H * 0.62, 230 * r.height / r.width));   // (but always all four towers)
       const W = Math.min(800, VIEW_H * r.width / r.height), top = clamp(camFocusY - VIEW_H * 0.76, 90, 590 - VIEW_H);
       const want = follow ? [(800 - W) / 2, top, W, VIEW_H] : [0, 0, 800, 500];
       const size = `${r.width}x${r.height}`;
@@ -1502,7 +1477,7 @@ const Scene = (() => {
     /* Little animations the camera can't see (bees, smoke, ripples… on the other side of the island) are paused,
        so the phone only works on what's on screen; they start again as soon as the camera gets near.
        Things that travel across the whole city (trains, planes, birds, fish, the far cars) always keep going. */
-    const TRAVELS = /^(train|trainBack|plane|planeLeft|fly|flyLeft|swim|drift|driveR|toSchool|swept)$/;
+    const TRAVELS = /^(train|trainBack|plane|planeLeft|fly|flyLeft|swim|drift|driveR|toSchool)$/;
     let cullTimer = 0;
     function cullAnims() {
       clearTimeout(cullTimer);
@@ -2480,47 +2455,6 @@ const Scene = (() => {
             await s.w(900 + (k % 3) * 400);
           }
         })().catch(() => {});
-      },
-      /* The flood ending: Bobo shouts a warning, everybody gets up on the flat roofs of the towers (Bobo and his family on
-         the orange one, the friends and neighbors on the two next to it), then a giant wave rises over the whole city.
-         Everything that sticks out (school, shops, power plant, wind turbines, trees, trains) is washed away; only the
-         towers are left, and bits of the city float on the water. */
-      async flood(warn, safe) {
-        begin();
-        const g = gen;
-        const still = () => g === gen;
-        s.jump(); react('scared', 0);
-        say(warn, 2400);
-        await sleep(1900); if (!still()) return;
-        s.inside(true);
-        await sleep(450); if (!still()) return;
-        // up on the roofs
-        placeQuiet([420, 172]);
-        const fam = s.family([[395, 172], [407, 172], [431, 172]]);
-        const roofs = [['golden', '#ffd23f', [294, 190]], ['red', '#2fb35a', [306, 190]], ['grey', '#ff8c42', [318, 190]], ['tan', '#7d5fff', [451, 222]], ['dark', '#1fa7a0', [466, 222]]];
-        const friends = roofs.map(([kind, shirt, at]) => s.buddy(kind, shirt, at));
-        [...fam, ...friends].forEach((m) => { m.keep = true; m.appear(); });
-        s.inside(false);
-        // (a cut, like in a film: closer in on the roofs)
-        camTo(413, 0, 262);   // (roofs a bit below the top, so Bobo's speech bubble fits above them)
-        closeUp = true; zoomSize = ''; applyZoom();
-        await sleep(1900); if (!still()) return;
-        // the wave
-        const fl = q('flood');
-        fl.classList.remove('hide');
-        void fl.getBoundingClientRect();
-        fl.classList.add('rising');
-        sfx('storm');
-        await sleep(1500); if (!still()) return;
-        sfx('splash');
-        svg.classList.add('flooded');   // (style.css: everything that sticks out is swept away)
-        await sleep(2300); if (!still()) return;
-        fl.classList.add('calm');
-        sfx('splash');
-        await sleep(1200); if (!still()) return;
-        react('sad', 0);
-        say(safe, 4000);
-        await sleep(1500);
       },
       // where Bobo is on the screen (the middle of him) and how tall he looks, in pixels
       // (worked out from where he stands in the city: the browser's box for a scaled figure can be a bit off)

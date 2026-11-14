@@ -223,7 +223,7 @@
         <p class="muted small">${t('played', { n: store.games.length })} · ${Icon('lock')} ${t('savedLocal')}</p>
         ${games.length === 0 ? `<p class="intro-text">${Icon('monkey')} ${t('gamesEmpty')}</p><button class="btn primary" data-action="play">${Icon('play')} ${t('play')}</button>` : `
         <div class="game-list">${list.map((g) => {
-          const e = ENDINGS[g.e] ? g.e : 'warming';
+          const e = ENDINGS[g.e] ? g.e : g.t >= LOSE_T ? 'overheated' : 'warming';   // (an ending that no longer exists: by its temperature)
           return `<div class="game-row"><span class="emo">${Icon(ENDINGS[e].icon)}</span>
             <div class="info"><b>${esc(L().endings[e][0])}</b><small>${esc(dateFmt.format(new Date(g.d)))}</small></div>
             <div class="mini">${Icon('thermo')} ${deg(g.t)}<br>${Icon('check')} ${g.g}/${TURNS}</div></div>`;
@@ -574,21 +574,7 @@
   /* ═════════════════════ ENDING ═════════════════════ */
 
   async function finish(early = false) {
-    let ending = early || G.temp >= LOSE_T ? 'overheated' : G.temp <= 1.3 ? 'warrior' : G.temp <= 2.0 ? 'warming' : 'hot';
-    // Losing has two endings: the hot, dry island, or (half the games) a giant storm wave that floods the city
-    // while Bobo, his family and the neighbors watch from the tower roofs. The card waits until it's over.
-    if (ending === 'overheated' && Math.random() < 0.5) {
-      ending = 'flooded';
-      const game = G;
-      G.next = null;
-      cardWait();
-      sayLine(() => '');
-      scene.setTime('day');
-      scene.setWeather('storm');
-      await Promise.race([scene.flood(L().say.floodWarn, L().say.floodSafe), wait(16000)]);
-      if (G !== game) return;
-      $('#card').classList.remove('card-wait');
-    }
+    const ending = early || G.temp >= LOSE_T ? 'overheated' : G.temp <= 1.3 ? 'warrior' : G.temp <= 2.0 ? 'warming' : 'hot';
     if (ending === 'warrior' && !G.sawWhale) {
       // the sea is healthy, so a whale comes to say hello (the card waits so everyone can see it)
       const game = G;
@@ -628,11 +614,10 @@
     if (earned.length) setTimeout(() => Sound.play('achieve'), 900);
     $('#game').classList.add('ending');
     scene.setTime('day');
-    scene.setWeather(ending === 'hot' || ending === 'overheated' || ending === 'flooded' ? 'storm' : 'clear');
-    if (ending === 'flooded') scene.react('sad', 0);
-    else sayLine(() => '');
+    scene.setWeather(ending === 'hot' || ending === 'overheated' ? 'storm' : 'clear');
+    sayLine(() => '');
     if (ending === 'warrior') scene.react('yay', 0);
-    else if (ending !== 'flooded') {   // (after the flood everybody stays up on the towers)
+    else {
       scene.goHome().then(() => {
         if (!G || G.ending !== ending) return;
         scene.react({ warming: 'think', hot: 'hot', overheated: 'hot' }[ending], 0);
