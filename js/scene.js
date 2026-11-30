@@ -1419,7 +1419,7 @@ const Scene = (() => {
     const svgs = container.querySelectorAll('svg.scene-main, svg.scene-top');
     const pans = container.querySelectorAll('.bd-pan');
     let vb = [0, 0, 800, 500], camFocus = 400, camFocusY = 454, follow = false;
-    let camLeft = 0, camTop = 0, camKey = '', zoomSize = '';
+    let camLeft = 0, camTop = 0, camKey = '', zoomKey = '', camU = 1;   // (camU: screen pixels per city unit)
     const CAM_BOX = [-300, -60, 1400, 700];   // (all the camera can ever see, with room to spare)
     function slide(tx, ty, ms) {
       const key = `${tx} ${ty}`;
@@ -1434,7 +1434,8 @@ const Scene = (() => {
       camFocus = x; camFocusY = y;
       const r = container.getBoundingClientRect();
       if (!follow || !r.height) { camLeft = vb[0]; camTop = vb[1]; slide(0, 0, 0); return; }
-      const [, , W, H] = vb, u = Math.min(r.width / W, r.height / H);
+      // W: how much of the city shows from side to side; H: from top to bottom, in the part above the text card
+      const W = vb[2], H = Math.min(vb[3], r.height / camU);
       // sideways: keep Bobo in the middle 40% of the view
       if (W >= 800) camLeft = vb[0];
       else if (snap) camLeft = clamp(x - W / 2, 0, 800 - W);
@@ -1442,36 +1443,49 @@ const Scene = (() => {
       // up and down: Bobo's feet a little below the middle (only moves for a real change, like going to school)
       const wantTop = clamp(y - H * 0.76, 90, 590 - H);
       if (snap || Math.abs(wantTop - camTop) > H * 0.1) camTop = wantTop;
-      slide(+(-(camLeft - vb[0]) * u).toFixed(1), +(-(camTop - vb[1]) * u).toFixed(1), ms);
+      slide(+(-(camLeft - vb[0]) * camU).toFixed(1), +(-(camTop - vb[1]) * camU).toFixed(1), ms);
     }
     function applyZoom() {
       const r = container.getBoundingClientRect();
       if (!r.height) return;
       follow = container.classList.contains('scene-wrap') || container.classList.contains('title-scene');
-      // close up on phones; on wide screens (computers, tablets sideways) a little further out;
-      // on the title screen further out still, under the logo
-      VIEW_H = container.classList.contains('title-scene') ? 380 : r.width > r.height ? 350 : 290;
-      const W = Math.min(800, VIEW_H * r.width / r.height), top = clamp(camFocusY - VIEW_H * 0.76, 90, 590 - VIEW_H);
-      const want = follow ? [(800 - W) / 2, top, W, VIEW_H] : [0, 0, 800, 500];
-      const size = `${r.width}x${r.height}`;
-      if (want.join() !== vb.join() || size !== zoomSize) {
-        vb = want; zoomSize = size;
-        container.classList.toggle('zoomed', follow);
-        svgs.forEach((el) => {
-          el.dataset.view = vb.map((v) => +v.toFixed(2)).join(' ');   // (what the camera shows at rest: app.js lines the sky up with it)
-          if (!follow) { el.setAttribute('viewBox', '0 0 800 500'); el.removeAttribute('style'); return; }
-          // Zoomed in, the drawing is as big as the whole part of the city the camera can reach, so nothing
-          // ever hangs outside its box (some browsers then drop it for a moment when the colours change)
-          const u = Math.min(r.width / W, r.height / VIEW_H), ox = (r.width - W * u) / 2, oy = (r.height - VIEW_H * u) / 2;
-          const [bx, by, bw, bh] = CAM_BOX;
-          el.setAttribute('viewBox', CAM_BOX.join(' '));
-          Object.assign(el.style, { position: 'absolute', left: (ox + (bx - vb[0]) * u).toFixed(1) + 'px', top: (oy + (by - vb[1]) * u).toFixed(1) + 'px',
-            width: (bw * u).toFixed(1) + 'px', height: (bh * u).toFixed(1) + 'px' });
-          camKey = '';
-        });
-        container.dispatchEvent(new Event('scenezoom', { bubbles: true }));
-      }
-      camTo(camFocus, 0, camFocusY, true);   // (the card below changes size a lot: keep looking at the same spot)
+      const title = container.classList.contains('title-scene');
+      /* The zoom never changes when the text card does. (It used to: each new card, taller or shorter, zoomed the
+         whole city in or out, which was hard to follow on phones, and the browser had to draw the whole city again
+         every time, so houses flashed and vanished for a moment.) So the zoom is worked out for everything from the
+         top of the city down to the bottom of the game, which only changes with the screen itself. The card simply
+         covers the lower part, and the camera glides to keep Bobo in the part above it. */
+      const game = title ? null : container.parentElement;
+      const gameBottom = game ? game.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(game).paddingBottom) || 0) : r.bottom;
+      const under = gameBottom - r.bottom > 40;         // (the card is under the city: phones held upright, computers)
+      const refH = under ? gameBottom - r.top : r.height;
+      // close up on phones; on wide screens (computers, tablets sideways) a little further out; on the title
+      // screen further out still, under the logo. (With the card underneath, the city behind it counts too:
+      // on a phone about 300 units show above a question, a bit more than before, so it's easier to follow.)
+      VIEW_H = title ? 380 : under ? (r.width > refH ? 480 : 520) : r.width > r.height ? 350 : 290;
+      const key = `${follow} ${VIEW_H} ${Math.round(r.width)}x${Math.round(refH)}`;
+      if (key === zoomKey) { camTo(camFocus, 500, camFocusY); return; }   // (only the card changed: no new zoom)
+      zoomKey = key;
+      const W = Math.min(800, VIEW_H * r.width / refH);
+      camU = Math.min(r.width / W, refH / VIEW_H);
+      const seen = Math.min(VIEW_H, r.height / camU), top = clamp(camFocusY - seen * 0.76, 90, 590 - seen);
+      vb = follow ? [(800 - W) / 2, top, W, VIEW_H] : [0, 0, 800, 500];
+      container.classList.toggle('zoomed', follow);
+      svgs.forEach((el) => {
+        el.dataset.view = vb.map((v) => +v.toFixed(2)).join(' ');   // (what the camera shows at rest: app.js lines the sky up with it)
+        if (!follow) { delete el.dataset.refh; el.setAttribute('viewBox', '0 0 800 500'); el.removeAttribute('style'); return; }
+        el.dataset.refh = Math.round(refH);                          // (…in a box this tall, from the top of the city)
+        // Zoomed in, the drawing is as big as the whole part of the city the camera can reach, so nothing
+        // ever hangs outside its box (some browsers then drop it for a moment when the colours change)
+        const u = camU, ox = (r.width - W * u) / 2, oy = (refH - VIEW_H * u) / 2;
+        const [bx, by, bw, bh] = CAM_BOX;
+        el.setAttribute('viewBox', CAM_BOX.join(' '));
+        Object.assign(el.style, { position: 'absolute', left: (ox + (bx - vb[0]) * u).toFixed(1) + 'px', top: (oy + (by - vb[1]) * u).toFixed(1) + 'px',
+          width: (bw * u).toFixed(1) + 'px', height: (bh * u).toFixed(1) + 'px' });
+        camKey = '';
+      });
+      container.dispatchEvent(new Event('scenezoom', { bubbles: true }));
+      camTo(camFocus, 0, camFocusY, true);   // (a new screen size: look at the same spot right away)
     }
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(applyZoom).observe(container);
     /* Little animations the camera can't see (bees, smoke, ripples… on the other side of the island) are paused,

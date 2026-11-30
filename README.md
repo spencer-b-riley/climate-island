@@ -1,9 +1,9 @@
-# 🐒 Bobo's City 🏙️
+# Bobo's City
 
 A climate game for kids aged 8–10. Bobo the monkey lives in a busy city on an island, and the
 player helps Bobo make **12 everyday choices**: how to get to school, what to do with the lights,
 a broken toy, a birthday party, a new jacket, lunch and more. Every choice changes
-🌡️ **the city's temperature**, and the city visibly changes with the climate. Green choices "pay back" two turns later, and after every three choices players get a short
+**the city's temperature**, and the city visibly changes with the climate. Green choices "pay back" two turns later, and after every three choices players get a short
 lesson break that explains why each of those decisions mattered.
 
 *Made by students of the class "Climate Change Communication: Unraveling Communication and
@@ -26,8 +26,8 @@ Acceptance Challenges" at the University of St. Gallen (HSG).*
 - Parking: little car parks by the school (across the street), the station and the shops (right across
   the street from the thrift store and the mall). Bike racks at home, the school, the station and the mall.
 - How Bobo gets to school decides how the family gets around for the rest of the game. With the
-  car, every extra car trip warms the city a tiny bit (+0.03 °C, never enough to lose) and a
-  little message says so.
+  car, every extra car trip warms the city a tiny bit (+0.02 °C, at most +0.06 °C per game, never
+  enough to lose) and a little message says so.
 - Green choices are often better right away (biking to school with friends, a cheaper and cooler
   thrift jacket, swapping toys with a friend, cooling down in the shade)
 - A living city: Bobo's street with the school, skyscrapers, a thrift store, a mall, houses, a park,
@@ -57,8 +57,13 @@ Acceptance Challenges" at the University of St. Gallen (HSG).*
 - Endings by temperature: **Climate Warrior** (up to +1.3 °C), **Warming Island** (up to
   +2.0 °C) and **Hot Island** (above that). The game starts at +1.0 °C, about how much warmer
   Earth already is today. If the city reaches +2.5 °C, the island overheats and the game is
-  lost right away (a real loss, with Play again). It's meant to be hard: roughly, one bad choice
-  is still a Climate Warrior, five or more and the island overheats.
+  lost right away (a real loss, with Play again). It's kind to 8–10-year-olds: a not-so-green choice
+  adds only +0.10 to +0.20 °C (car trips, beef and the mall the most), so up to about three of them
+  is still a Climate Warrior, and the island only overheats when almost every choice (10 or 11 of
+  12) is the not-so-green one.
+- After a loss the ending card stays calm: a new achievement is mentioned in a plain white strip (no
+  yellow celebration and no jingle next to "Oh no!"). Players who have read the lessons once can
+  play again right from the ending card; the first time, the lessons come first.
 - The last screen says that the game exaggerates how much one choice changes the temperature, but
   that billions of choices together really matter
 - Seagulls fly like real ones: bursts of wingbeats (strong downstroke with the wing spread, quick
@@ -77,6 +82,9 @@ Acceptance Challenges" at the University of St. Gallen (HSG).*
 - The camera is close up (closest on phones, a little further out on computers) and follows Bobo,
   cars, bikes and trains around, so the action is big and easy to see. To stay smooth it only moves
   when Bobo nears the edge of the middle of the view, and it slides just a few GPU layers
+- The zoom never changes when the text card does (a question, a result or a lesson card): the card
+  just covers the lower part of the city, and the camera glides to keep Bobo above it. (Re-zooming on
+  every card made the whole city get redrawn, so houses flashed, and it was hard to follow on phones.)
 - Title screen: Bobo strolls around the island doing tricks while the camera follows him; when the
   player presses Play he hurries home and shouts "Let's go!" before the game starts
 - At the start (after "Let's go!") and when leaving a finished game, a cartoon-style circle closes in
@@ -86,6 +94,7 @@ Acceptance Challenges" at the University of St. Gallen (HSG).*
   little extras (only strong ones like Apple M-chips or gaming graphics cards get everything). It
   guesses from the CPU, memory, graphics chip and iPhone screen size, then watches the real frame
   rate and switches off little extras (flapping wings, swaying plants) as soon as it looks choppy
+  (things it leaves out, like far-away traffic and clouds, fade away instead of popping off the screen)
   (below ~45 fps, then ~33 fps). A device that stays perfectly smooth gets one level more (Safari hides
   the graphics chip's name, so strong Macs and iPhones prove it by running smoothly). Little animations
   the camera can't see are paused until it gets near. The
@@ -93,7 +102,7 @@ Acceptance Challenges" at the University of St. Gallen (HSG).*
 - All icons are our own drawings (`js/icons.js`), no emoji
 - The thermometer is one colour that warms up: blue up to the Climate Warrior line at +1.3 °C, yellow
   to orange up to +2.0 °C, then red to the overheat line, and it never turns green; every temperature
-  is shown with two decimals, so the numbers always add up (+1.00 + 0.35 = +1.35) and small rewards show
+  is shown with two decimals, so the numbers always add up (+1.00 + 0.15 = +1.15) and small rewards show
 - One font everywhere: Nunito (open licence), bundled in `assets/fonts`, so phones, Windows laptops
   and Chromebooks all look the same, with a lighter weight for reading text
 - Lessons in small bites: after every 3 choices, Bobo says "Let's see what we learned!" and the
@@ -107,8 +116,13 @@ Acceptance Challenges" at the University of St. Gallen (HSG).*
 - My Games history and achievements, saved **only on the player's own device**
   (deleting game history keeps achievements unless the player confirms a second question)
 - Privacy tab that explains this and teaches online-safety tips
-- "Play on your phone" QR code
-- Works on laptops, tablets and phones with no scrolling
+- "Play on your phone" QR code (only on computers and tablets: a phone doesn't need it)
+- Works on laptops, tablets and phones with no scrolling; on touch screens the small buttons are at
+  least 42px tall (the round ones get a bigger invisible touch area)
+- If nobody taps during a question, Bobo asks "Are you still there?" after 14 seconds (never over his
+  own lines), then about every 15 seconds
+- "Quit the game?" and "Delete?" make the safe answer (No) the big button
+- Screen readers hear what Bobo says, and the thermometer's value
 
 ## Project structure
 

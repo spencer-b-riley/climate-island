@@ -13,8 +13,8 @@
   // cool the city down a little (but only back to +1.5 °C: the rest is up to the rewards)
   const STREAK_T = -0.05, STREAK_FROM = 1.5;
   // Every extra car trip (after choosing the car for school) warms the city a tiny bit, but never
-  // enough to make the player lose: at most +0.15 °C per game, and never close to the overheat line
-  const CAR_T = 0.03, CAR_MAX = 0.15;
+  // enough to make the player lose: at most +0.06 °C per game, and never close to the overheat line
+  const CAR_T = 0.02, CAR_MAX = 0.06;
   const TURNS = CHOICES.length;          // 12
   const MIN_T = 1.0;                     // the planet is already about 1 °C warmer today
   const GAMES_PER_PAGE = 4;
@@ -49,7 +49,16 @@
   const t = (key, vars) => esc(fmt(I18N[lang].ui[key] ?? I18N.en.ui[key] ?? key, vars));
   const L = () => I18N[lang];
   const ct = (idx, key) => esc(L().choices[idx][key]);
-  const sayLine = (fn) => scene && scene.say(fn(L().say));  // speech bubble (plain text, no HTML)
+  // speech bubble (plain text, no HTML); screen readers hear it too (the bubble itself is a drawing)
+  const sayLine = (fn) => {
+    if (!scene) return;
+    const text = fn(L().say);
+    scene.say(text);
+    const sr = document.getElementById('srSay');
+    if (sr && text) sr.textContent = text;
+  };
+  // a phone (a small touch screen): it doesn't need the "Play on your phone" QR code
+  const onPhone = () => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
   // +1.35 °C (with the right decimal comma for each language). Two decimals everywhere, like the changes
   // (+0.35 °C, −0.03 °C), so the numbers on screen always add up and even a small reward shows
   const deg = (v, digits = 2) => `+${v.toFixed(digits).replace('.', lang === 'en' ? '.' : ',')} °C`;
@@ -79,8 +88,10 @@
     const box = svg.parentElement.getBoundingClientRect();
     const vb = view ? { x: view[0], y: view[1], width: view[2], height: view[3] } : svg.viewBox.baseVal;
     if (!box.width || !box.height) return;
-    const k = Math.min(box.width / vb.width, box.height / vb.height);
-    const ctm = { a: k, d: k, e: box.left + (box.width - vb.width * k) / 2 - vb.x * k, f: box.top + (box.height - vb.height * k) / 2 - vb.y * k };
+    // (the camera's box reaches down behind the text card, so it doesn't change when the card does)
+    const boxH = view && +svg.dataset.refh || box.height;
+    const k = Math.min(box.width / vb.width, boxH / vb.height);
+    const ctm = { a: k, d: k, e: box.left + (box.width - vb.width * k) / 2 - vb.x * k, f: box.top + (boxH - vb.height * k) / 2 - vb.y * k };
     const y = (v) => Math.round(ctm.f + ctm.d * v) + 'px';
     const root = document.documentElement.style;
     root.setProperty('--sky-top', y(0));
@@ -154,9 +165,10 @@
   let modalResolve = null;
   function confirmBox(text) {
     return new Promise((resolve) => {
+      // (the safe answer is the big button and has the focus, so a quick tap never quits or deletes by mistake)
       modal(`<p class="intro-text">${text}</p><div class="row">
-        <button class="btn ghost" data-action="confirmNo">${t('no')}</button>
-        <button class="btn primary" data-action="confirmYes">${t('yes')}</button></div>`);
+        <button class="btn primary" data-action="confirmNo">${t('no')}</button>
+        <button class="btn ghost" data-action="confirmYes">${t('yes')}</button></div>`);
       modalResolve = resolve;
     });
   }
@@ -211,7 +223,7 @@
           <button class="btn primary big" data-action="play">${Icon('play')} ${t('play')}</button>
           <div class="lang-chips">${Object.keys(I18N).map((k) =>
             `<button data-action="setLang" data-lang="${k}" aria-pressed="${k === lang}">${I18N[k].label}</button>`).join('')}</div>
-          <button class="btn ghost small" data-action="qr">${Icon('phone')} ${t('phone')}</button>
+          ${onPhone() ? '' : `<button class="btn ghost small" data-action="qr">${Icon('phone')} ${t('phone')}</button>`}
         </div>
         <p class="credits">${t('credits')}</p>
       </section>`, { tab: 'title', brand: false });
@@ -245,7 +257,8 @@
         }).join('')}</div>
         ${pages > 1 ? `<div class="pager"><button class="btn ghost small" data-action="pagePrev" ${gamesPage === 0 ? 'disabled' : ''} aria-label="${t('prev')}">${Icon('back')}</button>
           <span>${gamesPage + 1} / ${pages}</span>
-          <button class="btn ghost small" data-action="pageNext" ${gamesPage >= pages - 1 ? 'disabled' : ''} aria-label="${t('next')}">${Icon('next')}</button></div>` : ''}`}
+          <button class="btn ghost small" data-action="pageNext" ${gamesPage >= pages - 1 ? 'disabled' : ''} aria-label="${t('next')}">${Icon('next')}</button></div>` : ''}
+        <div class="row games-play"><button class="btn primary" data-action="play">${Icon('play')} ${t('play')}</button></div>`}
       </div></section>`, { tab: 'games' });
   }
 
@@ -357,7 +370,7 @@
         <div class="hud">
           <div class="dots" id="dots" aria-hidden="true">${'<span></span>'.repeat(TURNS)}</div>
           <div class="turn-txt" id="turnTxt"></div>
-          <div class="meter thermo" id="mt"><span class="emo">${Icon('thermo')}</span>
+          <div class="meter thermo" id="mt" role="img"><span class="emo">${Icon('thermo')}</span>
             <div class="mcol"><small data-label="tempMeter"></small><div class="bar"><i></i></div></div><b>0</b></div>
         </div>
         <div class="scene-wrap" id="sceneWrap"></div>
@@ -630,7 +643,7 @@
     G.newAch = earned;
 
     Sound.play(ending === 'warrior' ? 'win' : ending === 'warming' ? 'payoff' : 'lose');
-    if (earned.length) setTimeout(() => Sound.play('achieve'), 900);
+    if (earned.length && !LOSS[ending]) setTimeout(() => Sound.play('achieve'), 900);   // (no jingle right after "Oh no!")
     $('#game').classList.add('ending');
     scene.setTime('day');
     scene.setWeather(ending === 'hot' || ending === 'overheated' ? 'storm' : 'clear');
@@ -671,6 +684,10 @@
   }
   const toTakeaways = () => { G.cardView = takeawaysView; takeawaysView(); };
 
+  // The endings that are a loss: their card stays calm (no yellow celebration strip next to "Oh no!")
+  const LOSS = { hot: true, overheated: true };
+  // (A player who has read the lessons once can play again right from the ending card; the first time,
+  // the lessons come first, as the class wanted.)
   function endingView() {
     const e = G.ending, [title, text] = L().endings[e];
     const greens = G.picks.filter(Boolean).length;
@@ -680,13 +697,13 @@
       <p class="end-text">${esc(fmt(text, { n: deg(G.temp).replace(/^\+| °C$/g, '') }))}</p>
       <p class="note">${t('tempNote')}</p>
       <div class="chips"><span class="chip">${Icon('thermo')} ${deg(G.temp)}</span><span class="chip">${Icon('check')} ${t('greenChoices', { n: greens })}</span></div>
-      ${G.newAch.length ? `<div class="new-ach"><b>${Icon('trophy')} ${t('newAch')}</b> ${G.newAch.map((id) =>
+      ${G.newAch.length ? `<div class="new-ach${LOSS[e] ? ' calm' : ''}"><b>${LOSS[e] ? '' : Icon('trophy') + ' '}${t('newAch')}</b> ${G.newAch.map((id) =>
         G.newAch.length <= 2 ? `<span class="chip ach-chip">${Icon(achIcon(id))} ${achName(id)}</span>`
           : `<span class="ach-mini" title="${achName(id)}" aria-label="${achName(id)}">${Icon(achIcon(id))}</span>`).join('')}</div>` : ''}
       <div class="row">${lessonsLeft()
-        ? `<button class="btn primary" data-action="recap">${Icon('book')} ${t('recapBtn')}</button>
-           ${readOnce() ? `<button class="btn ghost" data-action="takeaways">${t('skip')} ${Icon('skip')}</button>` : ''}`
+        ? `<button class="btn primary" data-action="recap">${Icon('book')} ${t('recapBtn')}</button>`
         : `<button class="btn primary" data-action="takeaways">${t('next')} ${Icon('next')}</button>`}
+        ${readOnce() ? `<button class="btn ghost" data-action="playAgain">${Icon('replay')} ${t('playAgain')}</button>` : ''}
       </div>`);
   }
 
@@ -898,13 +915,21 @@
       closeModal();
       if (r) r(false);
     }
+    // while a dialog is open, Tab only moves between its own buttons
+    if (e.key === 'Tab' && !$('#modal').hidden) {
+      const items = [...$('#modal').querySelectorAll('button, [href], input, select')].filter((el) => !el.disabled);
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !$('#modal').contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (document.activeElement === last || !$('#modal').contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+    }
   });
 
   $('#langSel').addEventListener('change', (e) => setLang(e.target.value));
 
   // If nobody taps for a while during a question, Bobo asks if the player is still there
-  // and asks for help (a different line each time). Between two reminders there's always a little pause
-  // (3–5 s after the last bubble is gone), and a reminder never talks over another bubble.
+  // and asks for help (a different line each time). The first one comes 14 s after the question appears,
+  // then one about every 15 s (kids may still be reading), and a reminder never talks over another bubble.
   const IDLE_FIRST = 14000;
   const readMs = (text) => clamp(1500 + text.length * 80, 3000, 7000);   // (as long as the bubble stays, see scene.say)
   let idleTimer = 0, lastIdle = -1, idleNext = IDLE_FIRST;
@@ -921,7 +946,7 @@
         scene.react('think', 2600);
         scene.jump();
         scene.say(lines[k]);
-        idleNext = readMs(lines[k]) + 3000 + Math.random() * 2000;
+        idleNext = readMs(lines[k]) + 9000 + Math.random() * 3000;
       } else idleNext = IDLE_FIRST;
       idleCheck();
     }, idleNext);

@@ -373,8 +373,8 @@ const I18N = {
     ],
     endings: {
       warrior: ['Klima-Held!', 'Bobos Stadt blieb bei etwa +{n} °C. Überall Solarzellen, Vögel und Tiere! Deine Entscheidungen haben die Stadt kühl und fröhlich gehalten.'],
-      warming: ['Warme Insel', 'Die Stadt wurde +{n} °C wärmer. Die Sommer sind heisser und es gibt weniger Tiere. Einige grüne Entscheidungen haben geholfen. Versuch es nochmal und kühl sie ab!'],
-      hot: ['Heisse Insel', 'Die Stadt wurde +{n} °C heisser. Es ist trocken und stürmisch, überall sind Insekten und die Tiere sind weg. Kleine Entscheidungen zählen. Versuch es nochmal und sieh den Unterschied!'],
+      warming: ['Warme Insel', 'Die Stadt hat sich auf +{n} °C erwärmt. Die Sommer sind heisser und es gibt weniger Tiere. Einige grüne Entscheidungen haben geholfen. Versuch es nochmal und kühl sie ab!'],
+      hot: ['Heisse Insel', 'Die Stadt hat sich auf +{n} °C aufgeheizt. Es ist trocken und stürmisch, überall sind Insekten und die Tiere sind weg. Kleine Entscheidungen zählen. Versuch es nochmal und sieh den Unterschied!'],
       overheated: ['Insel überhitzt!', 'Oh nein! Die Stadt wurde zu heiss (+{n} °C). Es ist trocken und stürmisch, und die Tiere sind weg. Jede grüne Entscheidung hält die Insel kühler. Versuch es nochmal!'],
     },
     ach: {

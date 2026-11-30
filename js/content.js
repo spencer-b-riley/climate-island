@@ -8,18 +8,18 @@
    and Bobo never plays outside at night). */
 
 const CHOICES = [
-  { id: 'school', good: { t: 0, icon: 'bike' }, bad: { t: 0.35, icon: 'car' }, times: ['morning'] },
-  { id: 'lights', good: { t: 0, icon: 'switch' }, bad: { t: 0.2, icon: 'tv' }, times: ['day'] },
-  { id: 'bottle', good: { t: 0, icon: 'refill' }, bad: { t: 0.2, icon: 'plastic' }, times: ['morning', 'day'] },
-  { id: 'toy', good: { t: 0, icon: 'wrench' }, bad: { t: 0.3, icon: 'box' }, times: ['day'] },
-  { id: 'hot', good: { t: 0, icon: 'shade' }, bad: { t: 0.35, icon: 'ac' }, times: ['day'] },
-  { id: 'cold', good: { t: 0, icon: 'sweater' }, bad: { t: 0.35, icon: 'flame' }, times: ['morning', 'evening'] },
-  { id: 'shower', good: { t: 0, icon: 'shower' }, bad: { t: 0.2, icon: 'bath' }, times: ['night'] },
-  { id: 'party', good: { t: 0, icon: 'recycle' }, bad: { t: 0.3, icon: 'trashbag' }, times: ['day'] },
-  { id: 'jacket', good: { t: 0, icon: 'thrift' }, bad: { t: 0.35, icon: 'mall' }, times: ['day'] },
-  { id: 'trip', good: { t: 0, icon: 'train' }, bad: { t: 0.4, icon: 'car' }, times: ['morning', 'day'] },
-  { id: 'food', good: { t: 0, icon: 'veggie' }, bad: { t: 0.4, icon: 'burger' }, times: ['day'] },
-  { id: 'litter', good: { t: 0, icon: 'bin' }, bad: { t: 0.2, icon: 'splash' }, times: ['morning', 'day'] },
+  { id: 'school', good: { t: 0, icon: 'bike' }, bad: { t: 0.15, icon: 'car' }, times: ['morning'] },
+  { id: 'lights', good: { t: 0, icon: 'switch' }, bad: { t: 0.1, icon: 'tv' }, times: ['day'] },
+  { id: 'bottle', good: { t: 0, icon: 'refill' }, bad: { t: 0.1, icon: 'plastic' }, times: ['morning', 'day'] },
+  { id: 'toy', good: { t: 0, icon: 'wrench' }, bad: { t: 0.15, icon: 'box' }, times: ['day'] },
+  { id: 'hot', good: { t: 0, icon: 'shade' }, bad: { t: 0.15, icon: 'ac' }, times: ['day'] },
+  { id: 'cold', good: { t: 0, icon: 'sweater' }, bad: { t: 0.15, icon: 'flame' }, times: ['morning', 'evening'] },
+  { id: 'shower', good: { t: 0, icon: 'shower' }, bad: { t: 0.1, icon: 'bath' }, times: ['night'] },
+  { id: 'party', good: { t: 0, icon: 'recycle' }, bad: { t: 0.15, icon: 'trashbag' }, times: ['day'] },
+  { id: 'jacket', good: { t: 0, icon: 'thrift' }, bad: { t: 0.15, icon: 'mall' }, times: ['day'] },
+  { id: 'trip', good: { t: 0, icon: 'train' }, bad: { t: 0.2, icon: 'car' }, times: ['morning', 'day'] },
+  { id: 'food', good: { t: 0, icon: 'veggie' }, bad: { t: 0.2, icon: 'burger' }, times: ['day'] },
+  { id: 'litter', good: { t: 0, icon: 'bin' }, bad: { t: 0.1, icon: 'splash' }, times: ['morning', 'day'] },
 ];
 
 // Endings depend on the final temperature (see app.js). Reaching +2.5 °C ends the game right away.
