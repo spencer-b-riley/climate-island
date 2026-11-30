@@ -1,5 +1,5 @@
 /* Bobo's City – main game flow.
-   Screens: title → intro → 11 choices (with payoffs) → ending → recap → takeaways.
+   Screens: title → intro → 12 choices (with payoffs, and lessons after every 3) → ending → takeaways.
    Menu tabs: Play, My Games, Achievements, Privacy. */
 
 (() => {
@@ -15,7 +15,7 @@
   // Every extra car trip (after choosing the car for school) warms the city a tiny bit, but never
   // enough to make the player lose: at most +0.15 °C per game, and never close to the overheat line
   const CAR_T = 0.03, CAR_MAX = 0.15;
-  const TURNS = CHOICES.length;          // 11
+  const TURNS = CHOICES.length;          // 12
   const MIN_T = 1.0;                     // the planet is already about 1 °C warmer today
   const GAMES_PER_PAGE = 4;
   // How Bobo looks when each situation appears
@@ -50,8 +50,9 @@
   const L = () => I18N[lang];
   const ct = (idx, key) => esc(L().choices[idx][key]);
   const sayLine = (fn) => scene && scene.say(fn(L().say));  // speech bubble (plain text, no HTML)
-  // +1.2 °C (with the right decimal comma for each language)
-  const deg = (v, digits = 1) => `+${v.toFixed(digits).replace('.', lang === 'en' ? '.' : ',')} °C`;
+  // +1.35 °C (with the right decimal comma for each language). Two decimals everywhere, like the changes
+  // (+0.35 °C, −0.03 °C), so the numbers on screen always add up and even a small reward shows
+  const deg = (v, digits = 2) => `+${v.toFixed(digits).replace('.', lang === 'en' ? '.' : ',')} °C`;
   const degDelta = (d) => `${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d).toFixed(2).replace('.', lang === 'en' ? '.' : ',')} °C`;
 
   /* ── screen + chrome ── */
@@ -163,6 +164,8 @@
     const el = document.createElement('div');
     el.className = 'toast' + (long ? ' long' : '');
     el.innerHTML = `<span class="emo">${Icon(icon)}</span><div>${title}${sub ? `<small>${sub}</small>` : ''}</div>`;
+    const hud = $('.hud');   // (in a game: below the thermometer, so a toast never hides the temperature changing)
+    $('#toasts').style.top = (hud ? Math.round(hud.getBoundingClientRect().bottom + 8) : 60) + 'px';
     $('#toasts').appendChild(el);
     setTimeout(() => el.remove(), long ? 7300 : 3300);
   }
@@ -185,6 +188,17 @@
   /* ═════════════════════ MENU SCREENS ═════════════════════ */
 
   let titleScene = null, starting = false;
+  // The credits sit in the top left corner, beside the round buttons. On a narrow phone they wrap onto more lines,
+  // so the logo moves down just enough that they never overlap (measured, so it fits every width and language).
+  function fitCredits() {
+    const c = $('.credits'), logo = $('.title-screen .logo');
+    if (!c || !logo) return;
+    logo.style.marginTop = '';
+    const overlap = Math.ceil(c.getBoundingClientRect().bottom + 6 - logo.getBoundingClientRect().top);
+    if (overlap > 0) logo.style.marginTop = overlap + 'px';
+  }
+  window.addEventListener('resize', fitCredits);
+
   function renderTitle() {
     rerender = renderTitle;
     G = null;
@@ -208,6 +222,7 @@
     s.titleShow();     // …and Bobo playing around town (the camera follows him)
     titleScene = s;
     watchScene($('#titleScene'));
+    fitCredits();
   }
 
   function renderGames() {
@@ -219,7 +234,7 @@
     const dateFmt = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     setScreen(`
       <section class="screen"><div class="panel wide">
-        <h2>${t('gamesTitle')} ${Icon('scroll')}</h2>
+        <h2>${t('gamesTitle')}</h2>
         <p class="muted small">${t('played', { n: store.games.length })} · ${Icon('lock')} ${t('savedLocal')}</p>
         ${games.length === 0 ? `<p class="intro-text">${Icon('monkey')} ${t('gamesEmpty')}</p><button class="btn primary" data-action="play">${Icon('play')} ${t('play')}</button>` : `
         <div class="game-list">${list.map((g) => {
@@ -239,7 +254,7 @@
     const got = ACHIEVEMENTS.filter((a) => store.ach[a.id]).length;
     setScreen(`
       <section class="screen"><div class="panel wide">
-        <h2>${t('achTitle')} ${Icon('trophy')}</h2>
+        <h2>${t('achTitle')}</h2>
         <p class="muted small">${t('achCount', { a: got, b: ACHIEVEMENTS.length })} · ${Icon('lock')} ${t('savedLocal')}</p>
         <div class="ach-grid">${ACHIEVEMENTS.map((a) => {
           const has = !!store.ach[a.id];
@@ -254,11 +269,11 @@
     rerender = renderPrivacy;
     setScreen(`
       <section class="screen"><div class="panel wide privacy">
-        <h2>${t('privTitle')} ${Icon('lock')}</h2>
+        <h2>${t('privTitle')}</h2>
         <p>${Icon('home')} ${t('priv1')}</p>
         <p>${Icon('no')} ${t('priv2')}</p>
         <p>${Icon('web')} ${t('priv3')}</p>
-        <h3>${t('safeTitle')} ${Icon('shield')}</h3>
+        <h3>${t('safeTitle')}</h3>
         <ul>${L().tips.map((tip, k) => `<li>${Icon(['secret', 'mask', 'adult', 'chat'][k])} ${esc(tip)}</li>`).join('')}</ul>
         <div class="row"><button class="btn danger small" data-action="deleteData">${Icon('trash')} ${t('del')}</button></div>
       </div></section>`, { tab: 'privacy' });
@@ -274,7 +289,7 @@
       svg = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
     } catch (e) { svg = ''; }
     const local = /^(file:|https?:\/\/(localhost|127\.|\[::1\]|192\.168\.|10\.))/.test(url);
-    modal(`<h2>${Icon('phone')} ${t('phone')}</h2><div class="qr">${svg}</div><p class="intro-text">${t('qrText')}</p>
+    modal(`<h2>${t('phone')}</h2><div class="qr">${svg}</div><p class="intro-text">${t('qrText')}</p>
       ${local ? `<p class="muted small">${t('qrLocal')}</p>` : `<p class="url">${esc(url)}</p>`}
       <button class="btn primary" data-action="closeModal">${t('close')}</button>`);
   }
@@ -343,7 +358,7 @@
           <div class="dots" id="dots" aria-hidden="true">${'<span></span>'.repeat(TURNS)}</div>
           <div class="turn-txt" id="turnTxt"></div>
           <div class="meter thermo" id="mt"><span class="emo">${Icon('thermo')}</span>
-            <div class="mcol"><small data-label="tempMeter"></small><div class="bar"><i></i></div></div><b>0</b></div>
+            <div class="mcol"><small data-label="tempMeter"></small><div class="bar" style="--warrior: ${barPos(WARRIOR_T)}%; --hot: ${barPos(HOT_T)}%"><i></i><span class="mark" aria-hidden="true"></span></div></div><b>0</b></div>
         </div>
         <div class="scene-wrap" id="sceneWrap"></div>
         <div class="card" id="card" aria-live="polite"></div>
@@ -364,19 +379,22 @@
     $('#mt b').textContent = deg(G.temp).replace(' °C', '°');
   }
 
-  // The thermometer is one colour that warms up step by step: cool blue → yellow → hot red (at the overheat line)
-  const THERMO = [[1.0, [79, 195, 247]], [1.75, [255, 182, 39]], [LOSE_T, [255, 91, 74]]];
+  // The thermometer follows the endings: cool blue up to the Climate Warrior line (+1.3 °C), then yellow warming
+  // to orange (Warming Island, up to +2.0 °C), then orange to red at the overheat line. Never green: in this
+  // game green means a good choice, and blue blended into yellow would pass through green.
+  const WARRIOR_T = 1.3, HOT_T = 2.0;
+  const BLUE = [79, 195, 247], YELLOW = [255, 210, 63], ORANGE = [255, 154, 60], RED = [255, 91, 74];
+  const mix = (a, b, f) => `rgb(${a.map((v, n) => Math.round(v + (b[n] - v) * clamp(f, 0, 1))).join(', ')})`;
   function thermoColor(temp) {
-    let k = 0;
-    while (k < THERMO.length - 2 && temp > THERMO[k + 1][0]) k++;
-    const [t0, c0] = THERMO[k], [t1, c1] = THERMO[k + 1];
-    const f = clamp((temp - t0) / (t1 - t0), 0, 1);
-    return `rgb(${c0.map((v, n) => Math.round(v + (c1[n] - v) * f)).join(', ')})`;
+    if (temp <= WARRIOR_T) return mix(BLUE, BLUE, 0);
+    if (temp <= HOT_T) return mix(YELLOW, ORANGE, (temp - WARRIOR_T) / (HOT_T - WARRIOR_T));
+    return mix(ORANGE, RED, (temp - HOT_T) / (LOSE_T - HOT_T));
   }
+  // where a temperature sits on the bar: +0.8 °C = empty, +2.5 °C (the island overheats) = full
+  const barPos = (temp) => +clamp((temp - 0.8) / (LOSE_T - 0.8) * 100, 0, 100).toFixed(1);
 
   function updateHud() {
-    // thermometer: +0.8 °C = empty, +2.5 °C (the island overheats) = full
-    $('#mt .bar i').style.width = clamp((G.temp - 0.8) / (LOSE_T - 0.8) * 100, 4, 100) + '%';
+    $('#mt .bar i').style.width = Math.max(4, barPos(G.temp)) + '%';
     $('#mt .bar i').style.backgroundColor = thermoColor(G.temp);
     const dots = $('#dots').children;
     for (let k = 0; k < TURNS; k++) {
@@ -507,6 +525,7 @@
         <div class="choices">${opts.map((o) =>
           `<button class="choice-btn" data-action="pick" data-good="${o.good ? 1 : 0}"><span class="emo" aria-hidden="true">${o.emo}</span><span>${o.txt}</span></button>`).join('')}</div>`);
     });
+    idleRestart();   // (Bobo only asks "are you still there?" once the player has had time to read the question)
   }
 
   async function pick(good) {
@@ -542,7 +561,7 @@
     cardShow(() => card(`
       <div class="card-head"><span class="pill">${t('turn', { n: turn + 1 })}</span><span class="topic">${ct(idx, 'topic')}</span></div>
       <div class="result"><span class="emo">${Icon(d.icon)}</span><p>${ct(idx, good ? 'resGood' : 'resBad')}</p></div>
-      ${streak ? `<p class="note streak">${Icon('sparkle')} ${t('streak')}</p>` : ''}
+      ${streak ? `<p class="note streak">${t('streak')}</p>` : ''}
       ${deltaChips(dt)}
       <div class="row end"><button class="btn primary" data-action="cont">${t('cont')} ${Icon('next')}</button></div>`));
     G.busy = false;
@@ -563,7 +582,7 @@
     applyDelta(PAYOFF_T);
     G.next = step;
     cardShow(() => card(`
-      <div class="card-head"><span class="pill">${Icon('sparkle')} ${G.turn < TURNS ? t('remember') : t('later')}</span><span class="topic">${ct(idx, 'topic')}</span></div>
+      <div class="card-head"><span class="pill">${G.turn < TURNS ? t('remember') : t('later')}</span><span class="topic">${ct(idx, 'topic')}</span></div>
       <div class="result"><span class="emo">${Icon(ch.good.icon)}</span><div>
         <p>${ct(idx, 'payoff')}</p>
         <p class="because">${t('because')} ${ct(idx, 'good')}</p></div></div>
@@ -574,7 +593,7 @@
   /* ═════════════════════ ENDING ═════════════════════ */
 
   async function finish(early = false) {
-    const ending = early || G.temp >= LOSE_T ? 'overheated' : G.temp <= 1.3 ? 'warrior' : G.temp <= 2.0 ? 'warming' : 'hot';
+    const ending = early || G.temp >= LOSE_T ? 'overheated' : G.temp <= WARRIOR_T ? 'warrior' : G.temp <= HOT_T ? 'warming' : 'hot';
     if (ending === 'warrior' && !G.sawWhale) {
       // the sea is healthy, so a whale comes to say hello (the card waits so everyone can see it)
       const game = G;
@@ -659,7 +678,7 @@
       <div class="end-top"><span class="end-emoji">${Icon(ENDINGS[e].icon)}</span><div>
         <h2>${esc(title)}</h2></div></div>
       <p class="end-text">${esc(fmt(text, { n: deg(G.temp).replace(/^\+| °C$/g, '') }))}</p>
-      <p class="note">${Icon('globe')} ${t('tempNote')}</p>
+      <p class="note">${t('tempNote')}</p>
       <div class="chips"><span class="chip">${Icon('thermo')} ${deg(G.temp)}</span><span class="chip">${Icon('check')} ${t('greenChoices', { n: greens })}</span></div>
       ${G.newAch.length ? `<div class="new-ach"><b>${Icon('trophy')} ${t('newAch')}</b> ${G.newAch.map((id) =>
         G.newAch.length <= 2 ? `<span class="chip ach-chip">${Icon(achIcon(id))} ${achName(id)}</span>`
@@ -682,7 +701,7 @@
         <p>${t('youChose')} ${Icon(good ? ch.good.icon : ch.bad.icon)} ${ct(k, good ? 'good' : 'bad')}</p>
         <p>${ct(k, good ? 'recapGood' : 'recapBad')}</p>
         ${good ? '' : `<p><b>${t('better')}</b> ${Icon(ch.good.icon)} ${ct(k, 'good')}</p>`}
-        <div class="fact"><b>${Icon('bulb')} ${t('didYouKnow')}</b>${ct(k, 'fact')}</div>
+        <div class="fact"><b>${t('didYouKnow')}</b>${ct(k, 'fact')}</div>
         <div class="recap-nav">
           <button class="btn ghost small" data-action="recapPrev" ${pos === from ? 'disabled' : ''}>${Icon('back')} ${t('prev')}</button>
           <button class="read-check ${read ? 'on' : ''}" data-action="readIt" aria-pressed="${read}">${Icon(read ? 'check' : 'book')} ${t('readIt')}</button>
@@ -694,9 +713,9 @@
 
   function takeawaysView() {
     card(`
-      <h2 style="margin:0">${t('takeTitle')} ${Icon('globe')}</h2>
+      <h2 style="margin:0">${t('takeTitle')}</h2>
       <ul class="takeaways">${L().takeaways.map((tk, k) => `<li><span>${Icon(TAKEAWAY_ICONS[k])}</span>${esc(tk)}</li>`).join('')}</ul>
-      <p class="note">${Icon('globe')} ${t('realNote')}</p>
+      <p class="note">${t('realNote')}</p>
       <div class="row">
         <button class="btn primary" data-action="playAgain">${Icon('replay')} ${t('playAgain')}</button>
         <button class="btn ghost" data-action="menu">${Icon('home')} ${t('menu')}</button>
@@ -808,7 +827,16 @@
       }
       case 'recap': lessons(toTakeaways); break;
       case 'lessonsDone': lessonsDone(); break;
-      case 'readIt': G.readSet.add(G.recapIdx); recapView(); break;
+      case 'readIt': {
+        G.readSet.add(G.recapIdx);
+        el.classList.add('on');
+        el.setAttribute('aria-pressed', 'true');
+        el.innerHTML = `${Icon('check')} ${t('readIt')}`;
+        const next = $('#card [data-action="recapNext"]'), hint = $('#card .read-hint');
+        if (next) next.disabled = false;
+        if (hint) hint.style.visibility = 'hidden';   // (keeps its space, so nothing moves under the finger)
+        break;
+      }
       case 'recapPrev': G.recapIdx = Math.max(G.lessonFrom, G.recapIdx - 1); recapView(); break;
       case 'recapNext':
         if (!G.readSet.has(G.recapIdx) && !readOnce()) break;   // (read it first: tick "I read this")
@@ -898,7 +926,8 @@
       idleCheck();
     }, idleNext);
   }
-  ['pointerdown', 'keydown'].forEach((ev) => window.addEventListener(ev, () => { idleNext = IDLE_FIRST; idleCheck(); }));
+  function idleRestart() { idleNext = IDLE_FIRST; idleCheck(); }
+  ['pointerdown', 'keydown'].forEach((ev) => window.addEventListener(ev, idleRestart));
   idleCheck();
 
   // Browsers only allow sound after the first tap/click.

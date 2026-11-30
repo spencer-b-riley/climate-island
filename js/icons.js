@@ -75,7 +75,7 @@ const Icon = (() => {
     // ── achievements + endings ──
     paws: `<ellipse cx="11" cy="20" rx="4" ry="5" fill="#8b5a2b" ${st}/><ellipse cx="22" cy="12" rx="4" ry="5" fill="#8b5a2b" ${st}/><circle cx="7.5" cy="13.5" r="1.6" fill="#8b5a2b"/><circle cx="11" cy="12" r="1.6" fill="#8b5a2b"/><circle cx="14.5" cy="13.5" r="1.6" fill="#8b5a2b"/><circle cx="18.5" cy="5.5" r="1.6" fill="#8b5a2b"/><circle cx="22" cy="4" r="1.6" fill="#8b5a2b"/><circle cx="25.5" cy="5.5" r="1.6" fill="#8b5a2b"/>`,
     medal: `<path d="M10 3 L14 13 M22 3 L18 13" stroke="#2f80ed" stroke-width="4"/><circle cx="16" cy="20" r="9" fill="#ffd23f" ${st}/><path d="M16 14 L17.8 18 L22 18.4 L18.8 21.2 L19.8 25.4 L16 23.2 L12.2 25.4 L13.2 21.2 L10 18.4 L14.2 18Z" fill="#fff36b" stroke="#c98f00" stroke-width="1"/>`,
-    hundred: `<circle cx="16" cy="16" r="13" fill="#ff6fa8" ${st}/><text x="16" y="20.5" text-anchor="middle" font-size="11.5" font-weight="900" font-family="Arial, sans-serif" fill="#fff">11</text><path d="M8 24 H24" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
+    hundred: `<circle cx="16" cy="16" r="13" fill="#ff6fa8" ${st}/><text x="16" y="20.5" text-anchor="middle" font-size="11.5" font-weight="900" font-family="Arial, sans-serif" fill="#fff">12</text><path d="M8 24 H24" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
     balloon: `<ellipse cx="16" cy="12" rx="8" ry="9.5" fill="#ff5b4a" ${st}/><path d="M14.5 21.5 L17.5 21.5 L16 23.5Z" fill="#ff5b4a" ${st} stroke-width="1.2"/><path d="M16 23.5 Q13 26 16 29" fill="none" stroke="${O}" stroke-width="1.4"/><ellipse cx="13" cy="9" rx="2" ry="3" fill="#fff" opacity=".5"/>`,
   };
 

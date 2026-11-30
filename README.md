@@ -36,7 +36,8 @@ Acceptance Challenges" at the University of St. Gallen (HSG).*
   trees and animals also come and go with the climate.
 - Bobo really goes places: bikes or rides to school, takes the
   train to Grandma's, shops at the thrift store or the mall, throws a party with friends, and more
-- Speech bubbles stay up longer for longer text, so every language gets the same reading time
+- Speech bubbles stay up longer for longer text, so every language gets the same reading time, and a
+  line too wide for a phone's view wraps onto two or three even lines instead of being cut off
 - Bobo's outfits: backpack, bike, party hat, sweater, thrift jacket, plain jacket and a shopping bag
 - Energy you can see: electricity flows from the power plant along a wire; using more energy makes
   the plant puff more smoke, and solar panels and wind turbines make it cleaner
@@ -90,11 +91,16 @@ Acceptance Challenges" at the University of St. Gallen (HSG).*
   the camera can't see are paused until it gets near. The
   animals always stay and keep moving: they show how healthy the island is. Big changes happen one at a time (the sky changes first, then Bobo moves).
 - All icons are our own drawings (`js/icons.js`), no emoji
+- The thermometer shows its zones (blue up to the Climate Warrior line at +1.3 °C with a mark, yellow
+  to orange up to +2.0 °C, then red to the overheat line) and never turns green; every temperature
+  is shown with two decimals, so the numbers always add up (+1.00 + 0.35 = +1.35) and small rewards show
+- One font everywhere: Nunito (open licence), bundled in `assets/fonts`, so phones, Windows laptops
+  and Chromebooks all look the same, with a lighter weight for reading text
 - Lessons in small bites: after every 3 choices, Bobo says "Let's see what we learned!" and the
   cards for those 3 decisions come up ("Did you know?" facts), then the game goes on (anything left
   when the island overheats early comes at the end). Simple takeaways at the end. The first time,
   players tick "I read this" on every card before going on; after that the lessons can be skipped
-- 16 achievements
+- 17 achievements
 - English, German, Italian and French (switch anytime, top-right)
 - Music and sound effects, generated in the browser (no audio files): three tunes (Island, Breeze,
   Bounce) that take turns, each playing a few times before fading into the next
@@ -152,12 +158,13 @@ Then go to http://localhost:8000.
 - **Name:** "Bobo's City" is a plain name chosen by our group. A web search was not done as a
   formal trademark clearance. The character and city are our own.
 - **Art:** every drawing (city, Bobo, friends, animals, vehicles) is original SVG made in code
-  for this project. No images, sprites or fonts are downloaded.
+  for this project. No images or sprites are downloaded.
 - **Music and sounds:** three original melodies and effects, generated live with the Web Audio API.
   No audio files or samples are used.
 - **Text:** all game text and facts were written for this project.
-- **Emoji:** shown with the player's own device font (Unicode characters). No emoji images
-  are included.
+- **Font:** [Nunito](https://github.com/googlefonts/nunito) by The Nunito Project Authors, SIL Open
+  Font License 1.1, bundled in `assets/fonts` (see `assets/fonts/OFL.txt`). It is served with the game,
+  so nothing is loaded from Google or any other server.
 - **QR code library:** [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)
   by Kazuhiko Arase, MIT License. See `js/vendor/LICENSE-qrcode-generator.txt`.
   "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.

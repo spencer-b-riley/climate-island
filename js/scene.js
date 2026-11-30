@@ -2252,32 +2252,36 @@ const Scene = (() => {
       if (kind && ms) reactTimer = setTimeout(() => delete monkey.dataset.react, ms);
     }
     const headTop = () => [walkPos[0], walkPos[1] - HEAD_H * depthK(walkPos[1])];
-    let bubbleW = 120;
+    let bubbleW = 120, bubbleLines = 1;
+    const LINE_H = 19;   // (the bubble's line height: a long line wraps onto a second or third line)
     const bubbleScale = (feetY) => clamp(depthK(feetY) * 1.05, 0.72, 1.1);
     // keep the bubble inside the part of the city that's on screen (phones see only a slice of it)
     // The bubble always sits right above Bobo's head (its tail points at him). Only if the text box would stick out
     // of the screen does the box slide a little to the side, while the tail stays above his head.
     // the bubble's outline: a rounded box with the tail (pointing down at Bobo, at x = 0) as one shape
-    const bubbleShape = (w, dx) => {
-      const l = -w / 2 + dx, r = w / 2 + dx, t = -37, b = -6, R = 12, tx = clamp(0, l + R + 8, r - R - 8);
+    const bubbleShape = (w, dx, lines = 1) => {
+      const l = -w / 2 + dx, r = w / 2 + dx, t = -37 - (lines - 1) * LINE_H, b = -6, R = 12, tx = clamp(0, l + R + 8, r - R - 8);
       return `M${l + R} ${t} H${r - R} Q${r} ${t} ${r} ${t + R} V${b - R} Q${r} ${b} ${r - R} ${b} H${tx + 7} L${tx} ${b + 12} L${tx - 7} ${b}`
         + ` H${l + R} Q${l} ${b} ${l} ${b - R} V${t + R} Q${l} ${t} ${l + R} ${t}Z`;
     };
     const viewLeft = () => (vb[2] === 800 ? 0 : camLeft);
-    const bubbleXY = (hx, hy) => {
-      const left = viewLeft(), right = left + vb[2];
-      const cx = Math.max(left + bubbleW / 2 + 6, Math.min(right - bubbleW / 2 - 6, hx));
-      const lim = Math.max(0, bubbleW / 2 - 16), dx = clamp(cx - hx, -lim, lim);
-      q('bubbleBox').setAttribute('d', bubbleShape(bubbleW, dx));
-      q('bubbleText').setAttribute('x', dx);
+    // (sc = how big the bubble is drawn there: its box is bubbleW * sc wide in the city)
+    const bubbleXY = (hx, hy, sc) => {
+      const left = viewLeft(), right = left + vb[2], half = bubbleW * sc / 2;
+      const cx = Math.max(left + half + 6, Math.min(right - half - 6, hx));
+      const lim = Math.max(0, bubbleW / 2 - 16), dx = clamp((cx - hx) / sc, -lim, lim);
+      q('bubbleBox').setAttribute('d', bubbleShape(bubbleW, dx, bubbleLines));
+      const txt = q('bubbleText');
+      txt.setAttribute('x', dx);
+      [...txt.children].forEach((ts) => ts.setAttribute('x', dx));
       return [hx, hy - 8];
     };
     const bubbleTransform = (x, y, sc) => `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${sc.toFixed(3)})`;
     function placeBubble(ms = 0) {
-      const b = q('bubble'), [hx, hy] = headTop();
-      const [x, y] = bubbleXY(hx, hy);
+      const b = q('bubble'), [hx, hy] = headTop(), sc = bubbleScale(walkPos[1]);
+      const [x, y] = bubbleXY(hx, hy, sc);
       b.style.transition = ms ? `transform ${ms}ms ease-in-out, opacity .25s` : 'opacity .25s';
-      b.style.transform = bubbleTransform(x, y, bubbleScale(walkPos[1]));
+      b.style.transform = bubbleTransform(x, y, sc);
     }
     // If Bobo is already walking when talking, start the bubble above the head right now
     // and let it travel along for the rest of the walk.
@@ -2286,11 +2290,11 @@ const Scene = (() => {
       if (left <= 30) { placeBubble(0); return; }
       const m = new DOMMatrixReadOnly(getComputedStyle(walker).transform);
       const b = q('bubble'), cx = 400 + m.m41, cy = 400 + m.m42;
-      const [x0, y0] = bubbleXY(cx, cy - HEAD_H * m.d);
+      const [x0, y0] = bubbleXY(cx, cy - HEAD_H * m.d, bubbleScale(cy));
       b.style.transition = 'opacity .25s';
       b.style.transform = bubbleTransform(x0, y0, bubbleScale(cy));
       void b.getBoundingClientRect();
-      const [hx, hy] = headTop(), [x1, y1] = bubbleXY(hx, hy);
+      const [hx, hy] = headTop(), [x1, y1] = bubbleXY(hx, hy, bubbleScale(walkPos[1]));
       b.style.transition = `transform ${Math.round(left)}ms ease-out, opacity .25s`;
       b.style.transform = bubbleTransform(x1, y1, bubbleScale(walkPos[1]));
     }
@@ -2309,15 +2313,57 @@ const Scene = (() => {
     // How long a bubble stays: by the length of the text, so every language gets the same reading time
     // (a young reader needs about 1.5 s plus 80 ms per letter; never under 3 s, never over 7 s)
     const readMs = (text) => clamp(1500 + text.length * 80, 3000, 7000);
+    // Split a line into as few lines as fit maxW (in the bubble's own units), with the lines as even as possible
+    // (never one lonely word on the last line)
+    function wrapLines(txt, text, maxW) {
+      const seen = new Map();
+      const width = (str) => {
+        if (!seen.has(str)) { txt.textContent = str; seen.set(str, txt.getComputedTextLength() + 22); }
+        return seen.get(str);
+      };
+      if (width(text) <= maxW || !text.includes(' ')) return [text];
+      // how many lines it takes: fill each line as far as it goes
+      const words = text.split(' '), lines = [];
+      let cur = '';
+      words.forEach((w) => {
+        const next = cur ? `${cur} ${w}` : w;
+        if (cur && width(next) > maxW) { lines.push(cur); cur = w; } else cur = next;
+      });
+      lines.push(cur);
+      if (lines.length > 3 || words.length > 16) return lines;
+      // then try every way to break the words into that many lines and keep the one whose longest line is shortest
+      let best = lines, bestW = Math.max(...lines.map(width));
+      const tryBreaks = (start, left, acc) => {
+        if (left === 1) {
+          const all = [...acc, words.slice(start).join(' ')], w = Math.max(...all.map(width));
+          if (w <= maxW && w < bestW) { bestW = w; best = all; }
+          return;
+        }
+        for (let end = start + 1; end <= words.length - (left - 1); end++) tryBreaks(end, left - 1, [...acc, words.slice(start, end).join(' ')]);
+      };
+      tryBreaks(0, lines.length, []);
+      return best;
+    }
     function say(text, ms = null) {
       const b = q('bubble'), txt = q('bubbleText'), box = q('bubbleBox');
       clearTimeout(bubbleTimer);
       // (only when Bobo can be seen: not inside a car or a house, and on the screen)
       const left = viewLeft(), onScreen = walkPos[0] > left - 10 && walkPos[0] < left + vb[2] + 10;
       if (!text || walker.classList.contains('inside') || !onScreen) { b.classList.add('hide'); return; }
-      txt.textContent = text;
-      bubbleW = Math.min(420, txt.getComputedTextLength() + 22);
-      box.setAttribute('d', bubbleShape(bubbleW, 0));
+      // A line too wide for the part of the city on screen (a phone sees only a slice) wraps onto two or
+      // three lines, so Bobo's words are never cut off at the edge of the screen
+      const lines = wrapLines(txt, text, Math.min(420, vb[2] / bubbleScale(walkPos[1]) - 24));
+      txt.textContent = '';
+      lines.forEach((line, n) => {
+        const ts = document.createElementNS(NS, 'tspan');
+        ts.setAttribute('x', 0);
+        ts.setAttribute('y', -16 - (lines.length - 1 - n) * LINE_H);
+        ts.textContent = line;
+        txt.appendChild(ts);
+      });
+      bubbleLines = lines.length;
+      bubbleW = Math.min(420, Math.max(...[...txt.children].map((ts) => ts.getComputedTextLength())) + 22);
+      box.setAttribute('d', bubbleShape(bubbleW, 0, bubbleLines));
       placeBubbleWhileWalking();
       b.classList.remove('hide');
       restartAnim(b.querySelector('.bubble-in'), 'jump');
