@@ -749,8 +749,6 @@ p { text-wrap: pretty; }
 
 /* the thermometer in the HUD */
 .thermo .bar i { background: #4fc3f7; }   /* (one colour that warms up with the temperature: set in app.js) */
-.thermo .bar { position: relative; background: linear-gradient(90deg, #dcf0fb 0 var(--warrior), #fff1c7 var(--warrior) var(--hot), #ffdcd5 var(--hot) 100%); }
-.thermo .bar .mark { position: absolute; top: 0; bottom: 0; left: var(--warrior); width: 2px; margin-left: -1px; background: rgba(35, 49, 63, 0.5); }
 .meter.thermo b { min-width: 3.2em; }
 
 @media (prefers-reduced-motion: reduce) {

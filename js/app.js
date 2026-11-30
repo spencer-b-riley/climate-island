@@ -358,7 +358,7 @@
           <div class="dots" id="dots" aria-hidden="true">${'<span></span>'.repeat(TURNS)}</div>
           <div class="turn-txt" id="turnTxt"></div>
           <div class="meter thermo" id="mt"><span class="emo">${Icon('thermo')}</span>
-            <div class="mcol"><small data-label="tempMeter"></small><div class="bar" style="--warrior: ${barPos(WARRIOR_T)}%; --hot: ${barPos(HOT_T)}%"><i></i><span class="mark" aria-hidden="true"></span></div></div><b>0</b></div>
+            <div class="mcol"><small data-label="tempMeter"></small><div class="bar"><i></i></div></div><b>0</b></div>
         </div>
         <div class="scene-wrap" id="sceneWrap"></div>
         <div class="card" id="card" aria-live="polite"></div>

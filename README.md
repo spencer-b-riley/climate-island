@@ -91,8 +91,8 @@ Acceptance Challenges" at the University of St. Gallen (HSG).*
   the camera can't see are paused until it gets near. The
   animals always stay and keep moving: they show how healthy the island is. Big changes happen one at a time (the sky changes first, then Bobo moves).
 - All icons are our own drawings (`js/icons.js`), no emoji
-- The thermometer shows its zones (blue up to the Climate Warrior line at +1.3 °C with a mark, yellow
-  to orange up to +2.0 °C, then red to the overheat line) and never turns green; every temperature
+- The thermometer is one colour that warms up: blue up to the Climate Warrior line at +1.3 °C, yellow
+  to orange up to +2.0 °C, then red to the overheat line, and it never turns green; every temperature
   is shown with two decimals, so the numbers always add up (+1.00 + 0.35 = +1.35) and small rewards show
 - One font everywhere: Nunito (open licence), bundled in `assets/fonts`, so phones, Windows laptops
   and Chromebooks all look the same, with a lighter weight for reading text
