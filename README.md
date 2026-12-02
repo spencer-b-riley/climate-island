@@ -6,8 +6,8 @@ a broken toy, a birthday party, a new jacket, lunch and more. Every choice chang
 **the city's temperature**, and the city visibly changes with the climate. Green choices "pay back" two turns later, and after every three choices players get a short
 lesson break that explains why each of those decisions mattered.
 
-*Made by students of the class "Climate Change Communication: Unraveling Communication and
-Acceptance Challenges" at the University of St. Gallen (HSG).*
+*Developed by Spencer Riley and the climate team for the class "Climate Change Communication:
+Unraveling Communication and Acceptance Challenges" at the University of St. Gallen (HSG).*
 
 ## Features
 
@@ -117,6 +117,8 @@ Acceptance Challenges" at the University of St. Gallen (HSG).*
   (deleting game history keeps achievements unless the player confirms a second question)
 - Privacy tab that explains this and teaches online-safety tips
 - "Play on your phone" QR code (only on computers and tablets: a phone doesn't need it)
+- Credits in the top left corner of the title screen; on phones they sit behind an "i" button
+- Every house has white window frames (crossbars), like Bobo's
 - Works on laptops, tablets and phones with no scrolling; on touch screens the small buttons are at
   least 42px tall (the round ones get a bigger invisible touch area)
 - If nobody taps during a question, Bobo asks "Are you still there?" after 14 seconds (never over his

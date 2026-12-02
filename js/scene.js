@@ -339,6 +339,8 @@ const Scene = (() => {
       <rect x="${x}" y="-17" width="62" height="5" fill="#2f80ed"/>
       <rect class="win" x="${x + 6}" y="-34" width="14" height="11" rx="2"/><rect class="win" x="${x + 42}" y="-34" width="14" height="11" rx="2"/>
       <rect x="${x + 25}" y="-36" width="12" height="28" rx="2" fill="#9aa5b1"/>${wheel(x + 12, 5)}${wheel(x + 50, 5)}`;
+  // window frames: the white cross, like on Bobo's house ([x, y, width, height] of each window)
+  const winFrames = (wins, sw = 1.5) => `<path d="${wins.map(([x, y, w, h]) => `M${x + w / 2} ${y} V${y + h} M${x} ${y + h / 2} H${x + w}`).join(' ')}" stroke="#fff" stroke-width="${sw}"/>`;
   // little rocks and pebbles on the beach (always in the same spots: a fixed pseudo-random sequence)
   const PEBBLES = (() => {
     let seed = 7;
@@ -661,11 +663,11 @@ const Scene = (() => {
   <!-- a second friend's house, on the far left -->
   <g class="friend-house">
 <rect x="26" y="425" width="72" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="30" y="392" width="64" height="34" fill="#bde3a0"/><path d="M22 394 L62 362 L102 394Z" fill="#3fa08f"/>
-    <rect class="win" x="37" y="401" width="15" height="12" rx="1"/><rect class="win" x="74" y="401" width="14" height="12" rx="1"/><rect x="56" y="404" width="12" height="22" fill="#8b5a2b"/>
+    <rect class="win" x="37" y="401" width="15" height="12" rx="1"/><rect class="win" x="74" y="401" width="14" height="12" rx="1"/>${winFrames([[37, 401, 15, 12], [74, 401, 14, 12]])}<rect x="56" y="404" width="12" height="22" fill="#8b5a2b"/>
   </g>
   <g class="friend-house">
 <rect x="128" y="425" width="76" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="132" y="388" width="68" height="38" fill="#ffb3c7"/><path d="M124 390 L166 356 L208 390Z" fill="#c94f6d"/>
-    <rect class="win" x="139" y="398" width="16" height="13" rx="1"/><rect class="win" x="178" y="398" width="15" height="13" rx="1"/><rect x="160" y="402" width="13" height="24" fill="#8b5a2b"/>
+    <rect class="win" x="139" y="398" width="16" height="13" rx="1"/><rect class="win" x="178" y="398" width="15" height="13" rx="1"/>${winFrames([[139, 398, 16, 13], [178, 398, 15, 13]])}<rect x="160" y="402" width="13" height="24" fill="#8b5a2b"/>
     ${item('solarHeater', 172, 371, `<g transform="rotate(39)"><rect x="-4" y="-6" width="22" height="9" rx="1" fill="#2f5d9e" stroke="#9cc3ff"/><rect x="2" y="-13" width="12" height="7" rx="3" fill="#dfe5ea"/></g>`)}
   </g>
   ${lamp(212, 432, true)}

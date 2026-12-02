@@ -72,6 +72,7 @@
     tabs.hidden = !tab;
     if (tab) renderTabs(tab);
     $('#homeBtn').hidden = !home;
+    $('#infoBtn').hidden = tab !== 'title';   // (phones: the credits sit behind this "i", style.css)
     $('#brand').hidden = !brand;
     requestAnimationFrame(syncHorizon);
   }
@@ -137,6 +138,8 @@
     $('#brand').innerHTML = `${Icon('monkey')} Bobo’s City`;
     sfx.setAttribute('aria-label', I18N[lang].ui.sound); sfx.title = I18N[lang].ui.sound;
     $('#homeBtn').setAttribute('aria-label', I18N[lang].ui.home); $('#homeBtn').title = I18N[lang].ui.home;
+    $('#infoBtn').innerHTML = Icon('info');
+    $('#infoBtn').setAttribute('aria-label', I18N[lang].ui.about); $('#infoBtn').title = I18N[lang].ui.about;
   }
 
   function setLang(l) {
@@ -828,6 +831,8 @@
       }
       case 'setLang': setLang(el.dataset.lang); break;
       case 'qr': showQR(); break;
+      case 'about': modal(`<h2>${t('about')}</h2><p class="intro-text">${t('credits')}</p>
+        <button class="btn primary" data-action="closeModal">${t('close')}</button>`); break;
       case 'closeModal': closeModal(); break;
       case 'confirmYes': case 'confirmNo': {
         const r = modalResolve;
