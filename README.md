@@ -78,6 +78,9 @@ Unraveling Communication and Acceptance Challenges" at the University of St. Gal
 - The family car drives with the traffic: it speeds up, keeps its distance to the car in front and
   never drives into it; the other cars slow down behind it
 - Cars and trains have headlights (and trains lit windows) in the evening and at night
+- At dusk the houses' windows light up (warm light, the frames dark against it, a soft glow; Bobo's
+  stay dark when he switches the lights off), and so do some of the flats in the towers. They're drawn
+  above the night's dark tint, so they really shine
 - If there's a solar eclipse, Bobo jumps and says "Whoa!" before putting on his eclipse glasses
 - The camera is close up (closest on phones, a little further out on computers) and follows Bobo,
   cars, bikes and trains around, so the action is big and easy to see. To stay smooth it only moves

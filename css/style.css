@@ -648,6 +648,10 @@ p { text-wrap: pretty; }
 /* Bobo goes inside a house, a shop, a car or the train */
 .walker.inside { opacity: 0; }
 
+/* lit windows at night (scene.js: buildTopSVG): above the night's dark tint, so they really shine; they come on at
+   dusk and go off in the morning */
+.lit-wins [data-glow] { opacity: 0; transition: opacity 1.5s; pointer-events: none; }
+.lit-wins [data-glow].on { opacity: 1; }
 .glows circle { opacity: 0; transition: opacity 1.2s; pointer-events: none; }
 .glows circle.on { opacity: 1; animation: glowFlicker 2.4s ease-in-out infinite alternate; }
 @keyframes glowFlicker { 50% { opacity: 0.8; } }

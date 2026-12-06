@@ -902,10 +902,36 @@ const Scene = (() => {
   }
 
   // Lights and the speech bubble: a second transparent SVG drawn above the night tint
+  /* Lit windows at night: drawn above the night's dark tint (in the top drawing), so they really shine. Warm light,
+     the window frames dark against it, a soft glow around the houses' windows. ([x, y, width, height] of each window,
+     in the city's own numbers; the front row of houses is drawn 20 lower.) */
+  const LIT = '#ffd45a', LIT_FRAME = '#9a6a2a';
+  const litRects = (wins) => wins.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="${LIT}"/>`).join('')
+    + `<path d="${wins.map(([x, y, w, h]) => `M${x + w / 2} ${y} V${y + h} M${x} ${y + h / 2} H${x + w}`).join(' ')}" stroke="${LIT_FRAME}" stroke-width="1.4"/>`;
+  const litAttic = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${LIT}"/>
+      <path d="M${cx} ${cy - r} V${cy + r} M${cx - r} ${cy} H${cx + r}" stroke="${LIT_FRAME}" stroke-width="1.1"/>`;
+  const halos = (u, pts, r) => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${u}glow)" opacity=".55"/>`).join('');
+  // the apartments in the towers: the same windows that are lit in the day drawing (the others stay dark)
+  const TOWER_WINS = (() => {
+    const out = [];
+    const col = (rows, xs, y0, dy, w, h, off) => { for (let r = 0; r < rows; r++) xs.forEach((x, n) => { if ((r * 3 + off + n * 2) % 5 >= 2) out.push([x, y0 + r * dy, w, h]); }); };
+    col(8, [292, 310], 204, 13, 10, 7, 2);
+    col(11, [339, 353, 367], 152, 14, 10, 8, 6);
+    col(9, [397, 417], 186, 14, 12, 8, 12);
+    col(6, [448, 462], 232, 13, 9, 7, 16);
+    return out;
+  })();
   function buildTopSVG(u) {
     return `
 <svg class="scene-top" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <defs><radialGradient id="${u}glow"><stop offset="0" stop-color="#fff2a8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffcf5a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb03a" stop-opacity="0"/></radialGradient></defs>
+  <g class="lit-wins">
+    <g data-glow="lamps">${halos(u, [[44, 427], [81, 427], [147, 424], [185, 424]], 13)}
+      ${litRects([[37, 421, 15, 12], [74, 421, 14, 12], [139, 418, 16, 13], [178, 418, 15, 13]])}${litAttic(62, 399.6, 3.5)}${litAttic(166, 394.7, 3.7)}
+      ${TOWER_WINS.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${LIT}"/>`).join('')}</g>
+    <g data-glow="boboWin">${halos(u, [[314, 416], [386, 416]], 19)}
+      ${litRects([[300, 406, 28, 20], [372, 406, 28, 20]])}${litAttic(350, 377.6, 4.7)}</g>
+  </g>
   <g class="glows">
     <circle data-glow="lamps" cx="199" cy="398" r="20" fill="url(#${u}glow)"/>
     <circle data-glow="lamps" cx="476" cy="398" r="20" fill="url(#${u}glow)"/>
@@ -1609,7 +1635,9 @@ const Scene = (() => {
       const dark = time === 'night' || time === 'evening' || time === 'eclipse';
       container.querySelectorAll('[data-glow]').forEach((g) => {
         const k = g.dataset.glow;
-        g.classList.toggle('on', dark && (k === 'lamps' || visible(q(k))));
+        // (Bobo's house: lit at night, unless Bobo switched the lights off)
+        const lit = k === 'lamps' || (k === 'boboWin' ? !q('boboHouse').classList.contains('lights-off') : visible(q(k)));
+        g.classList.toggle('on', dark && lit);
       });
     }
 
