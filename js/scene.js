@@ -288,32 +288,32 @@ const Scene = (() => {
   const monkeyHead = (x, y, fur, cls = '') => `<g class="${cls}" transform="translate(${x} ${y})"><circle cx="-4.6" cy="-.5" r="2.4" fill="${fur}"/><circle r="5.2" fill="${fur}"/>
       <ellipse cx="2.2" cy="1" rx="3.4" ry="3" fill="#e8c39e"/><circle cx="1.6" cy="-1.5" r=".95" fill="#23313f"/><path d="M1.2 2.4 q1.6 1.3 3.2 -.2" stroke="#5a2d0c" stroke-width=".8" fill="none"/></g>`;
   const car = (c, fur = '#7a4a24', back = monkeyHead(-3, -23, '#8b5a2b'), driver = true) => `${exhaust(-38)}
-      <path d="M-32 -8 Q-32 -19 -24 -19 L-16 -19 L-8 -31 L12 -31 L22 -19 L28 -19 Q34 -19 34 -11 L34 -6 L-32 -6Z" fill="${c}"/>
+      <path class="cbody" d="M-32 -8 Q-32 -19 -24 -19 L-16 -19 L-8 -31 L12 -31 L22 -19 L28 -19 Q34 -19 34 -11 L34 -6 L-32 -6Z" fill="${c}"/>
       <path d="M-5 -28 L3 -28 L3 -20 L-11 -20Z M7 -28 L11 -28 L18 -20 L7 -20Z" fill="#cfefff"/>
       ${driver ? monkeyHead(11, -23, fur) : ''}<g class="passenger">${back}</g>
       <rect x="27" y="-16" width="6" height="4" rx="1" fill="#fff3a8"/><rect x="-32" y="-16" width="4" height="4" fill="#ff5b4a"/><path class="beam" d="M33 -14 L80 -24 L80 -2Z"/>
       ${wheel(-17)}${wheel(17)}`;
   // more kinds of vehicles driving around town (all facing right, wheels on y = 0, each with a monkey driver)
   const van = (c, fur) => `${exhaust(-40)}
-      <path d="M-35 -7 V-33 Q-35 -38 -30 -38 H15 Q21 -38 25 -31 L31 -21 Q36 -20 36 -12 V-7Z" fill="${c}"/>
+      <path class="cbody" d="M-35 -7 V-33 Q-35 -38 -30 -38 H15 Q21 -38 25 -31 L31 -21 Q36 -20 36 -12 V-7Z" fill="${c}"/>
       <path d="M16 -34 H19 Q22 -33 24 -29 L28 -22 H16Z" fill="#cfefff"/>
       ${[-29, -16, -3].map((x) => `<rect x="${x}" y="-33" width="10" height="9" rx="1.5" fill="#cfefff"/>`).join('')}
       ${monkeyHead(21, -26, fur)}<path d="M-35 -17 H36" stroke="#fff" stroke-width="2" opacity=".45"/>
       <rect x="31" y="-15" width="5" height="4" rx="1" fill="#fff3a8"/><rect x="-35" y="-15" width="3" height="4" fill="#ff5b4a"/><path class="beam" d="M36 -13 L82 -23 L82 -1Z"/>
       ${wheel(-21)}${wheel(21)}`;
   const pickup = (c, fur) => `${exhaust(-38)}
-      <path d="M-35 -7 V-21 H1 V-30 Q1 -34 5 -34 H15 L23 -22 Q34 -21 34 -12 V-7Z" fill="${c}"/>
+      <path class="cbody" d="M-35 -7 V-21 H1 V-30 Q1 -34 5 -34 H15 L23 -22 Q34 -21 34 -12 V-7Z" fill="${c}"/>
       <path d="M6 -31 H14 L20 -23 H6Z" fill="#cfefff"/><rect x="-31" y="-28" width="13" height="7" rx="1" fill="#c98f4f" stroke="#8b5a2b" stroke-width="1"/>
       <rect x="-15" y="-26" width="9" height="5" rx="1" fill="#2fb35a"/>${monkeyHead(11, -24, fur)}
       <rect x="29" y="-16" width="5" height="4" rx="1" fill="#fff3a8"/><rect x="-35" y="-16" width="3" height="4" fill="#ff5b4a"/><path class="beam" d="M34 -14 L80 -24 L80 -2Z"/>
       ${wheel(-21, 7.5)}${wheel(21, 7.5)}`;
   const boxTruck = (c, fur) => `${exhaust(-46)}
-      <rect x="-44" y="-42" width="52" height="35" rx="2" fill="#f7f7f7" stroke="#c8cdd3" stroke-width="1.5"/><path d="M-38 -27 h40" stroke="${c}" stroke-width="5"/>
-      <path d="M9 -33 H22 L32 -20 Q36 -19 36 -12 V-7 H8 V-31Z" fill="${c}"/><path d="M13 -30 H21 L28 -21 H13Z" fill="#cfefff"/>${monkeyHead(20, -23, fur)}
+      <rect class="cbody" x="-44" y="-42" width="52" height="35" rx="2" fill="#f7f7f7" stroke="#c8cdd3" stroke-width="1.5"/><path d="M-38 -27 h40" stroke="${c}" stroke-width="5"/>
+      <path class="cbody" d="M9 -33 H22 L32 -20 Q36 -19 36 -12 V-7 H8 V-31Z" fill="${c}"/><path d="M13 -30 H21 L28 -21 H13Z" fill="#cfefff"/>${monkeyHead(20, -23, fur)}
       <rect x="31" y="-15" width="5" height="4" rx="1" fill="#fff3a8"/><path class="beam" d="M36 -13 L82 -23 L82 -1Z"/>
       ${wheel(-31)}${wheel(-16)}${wheel(23)}`;
   const bus = (c, fur) => `${exhaust(-56)}
-      <rect x="-54" y="-42" width="104" height="36" rx="6" fill="${c}"/>
+      <rect class="cbody" x="-54" y="-42" width="104" height="36" rx="6" fill="${c}"/>
       ${[-48, -34, -20, -6, 8, 22].map((x) => `<rect x="${x}" y="-37" width="11" height="12" rx="1.5" fill="#cfefff"/>`).join('')}
       <path d="M37 -37 H45 Q49 -37 49 -32 V-23 H37Z" fill="#cfefff"/>${monkeyHead(42, -29, fur)}
       ${[[-42.5, '#a0673a'], [-14.5, '#5c3a1e'], [-0.5, '#c08850'], [27.5, '#7a4a24']].map(([x, f]) => monkeyHead(x, -29.5, f)).join('')}
@@ -326,13 +326,13 @@ const Scene = (() => {
   // a car seen from behind (driving up a driveway or the little street); heads = who's inside
   const headBack = (x, fur, sc = 1) => `<g transform="translate(${x} -27) scale(${sc})"><circle cx="-3.6" cy="0" r="1.6" fill="${fur}"/><circle cx="3.6" cy="0" r="1.6" fill="${fur}"/><circle r="3.6" fill="${fur}"/></g>`;
   const carRear = (c, heads = '') => `${exhaust(-8).replace('class="exhaust"', 'class="exhaust" transform="translate(0 2)"')}
-      <path d="M-12 -24 Q-11 -34 0 -34 Q11 -34 12 -24Z" fill="${c}"/><path d="M-9 -24.5 Q-8.5 -31.5 0 -31.5 Q8.5 -31.5 9 -24.5Z" fill="#cfefff"/>
+      <path class="cbody" d="M-12 -24 Q-11 -34 0 -34 Q11 -34 12 -24Z" fill="${c}"/><path d="M-9 -24.5 Q-8.5 -31.5 0 -31.5 Q8.5 -31.5 9 -24.5Z" fill="#cfefff"/>
       <g class="passenger">${heads}</g>
       <rect x="-17" y="-25" width="34" height="19" rx="6" fill="${c}"/><rect x="-15" y="-20" width="6" height="3.4" rx="1" fill="#ff5b4a"/><rect x="9" y="-20" width="6" height="3.4" rx="1" fill="#ff5b4a"/>
       <rect x="-5" y="-15" width="10" height="4.4" rx="1" fill="#fff" stroke="#9aa5b1" stroke-width=".6"/><rect x="-17" y="-9" width="34" height="3" fill="#23313f" opacity=".28"/>
       <rect x="-15.5" y="-7" width="7" height="7" rx="2" fill="#2b2f36"/><rect x="8.5" y="-7" width="7" height="7" rx="2" fill="#2b2f36"/>`;
   const carFront = (c, fur = '#7a4a24') => `
-      <path d="M-12 -24 Q-11 -34 0 -34 Q11 -34 12 -24Z" fill="${c}"/><path d="M-9 -24.5 Q-8.5 -31.5 0 -31.5 Q8.5 -31.5 9 -24.5Z" fill="#cfefff"/>
+      <path class="cbody" d="M-12 -24 Q-11 -34 0 -34 Q11 -34 12 -24Z" fill="${c}"/><path d="M-9 -24.5 Q-8.5 -31.5 0 -31.5 Q8.5 -31.5 9 -24.5Z" fill="#cfefff"/>
       <g transform="translate(-4 -27)"><circle r="3.6" fill="${fur}"/><ellipse cx="0" cy="1" rx="2.4" ry="2" fill="#e8c39e"/><circle cx="-1" cy="-.6" r=".6" fill="#23313f"/><circle cx="1" cy="-.6" r=".6" fill="#23313f"/></g>
       <rect x="-17" y="-25" width="34" height="19" rx="6" fill="${c}"/><circle cx="-11" cy="-17" r="3" fill="#fff3a8"/><circle cx="11" cy="-17" r="3" fill="#fff3a8"/>
       <rect x="-6" y="-16" width="12" height="5" rx="1.5" fill="#23313f" opacity=".45"/><rect x="-17" y="-9" width="34" height="3" fill="#23313f" opacity=".28"/>
@@ -609,6 +609,7 @@ const Scene = (() => {
 <rect x="186" y="329" width="94" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="188" y="321" width="90" height="9" fill="#c9c2b0"/><path d="M188 321 H278" stroke="#fff" stroke-width="2" opacity=".6"/>
     <path d="M196 321 V292 M270 321 V292" stroke="#6b5a4a" stroke-width="3"/><path d="M182 292 H284 L278 284 H188Z" fill="#e63946"/>
     <rect x="220" y="294" width="26" height="9" rx="2" fill="#2f80ed"/><path d="M226 300 h14" stroke="#fff" stroke-width="2"/>
+    <path d="M258 292 v3" stroke="#4a5563" stroke-width="1"/><path d="M255 295 h6 l-1 3.4 h-4Z" fill="#ffe9a3" stroke="#4a5563" stroke-width=".8"/>
   </g>
 
   <!-- trees in the background -->
@@ -921,6 +922,7 @@ const Scene = (() => {
      the window frames dark against it, a soft glow around the houses' windows. ([x, y, width, height] of each window,
      in the city's own numbers; the front row of houses is drawn 20 lower.) */
   const LIT = '#ffd45a', LIT_FRAME = '#9a6a2a';
+  const CAM_BOX_ALL = [-300, -60, 1400, 700];   // (everything the drawing can show, for masks; the same as CAM_BOX)
   // (each window its own group with its box in data-r, so it can be hidden while somebody walks in front of it)
   const litRects = (wins, u = '', halo = 0) => wins.map(([x, y, w, h]) => `<g class="lw" data-r="${x},${y},${w},${h}">${halo
     ? `<circle cx="${x + w / 2}" cy="${y + h / 2 + 1}" r="${halo}" fill="url(#${u}glow)" opacity=".55"/>` : ''}<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="${LIT}"/>
@@ -931,20 +933,33 @@ const Scene = (() => {
   // a train's lights at night: its headlight and beam, and a soft glow in its windows (the same spots as TRAIN)
   const trainLights = (u) => `<circle cx="6" cy="-12" r="7" fill="url(#${u}glow)"/><path d="M8 -13 L62 -25 L62 0Z" fill="url(#${u}beam)"/>
       ${[[-181, -28.5], [-145, -28.5], [-116, -28.5], [-80, -28.5], [-50, -29.5], [-32, -29.5], [-6, -31]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="url(#${u}glow)" opacity=".45"/>`).join('')}`;
+  // the flats in the towers that are lit (the same ones as in the drawing), with their glow only above the railway
+  const TOWER_GLOWS = (() => {
+    const out = [];
+    const col = (rows, xs, y0, dy, w, h, off) => { for (let r = 0; r < rows; r++) xs.forEach((x, n) => { const y = y0 + r * dy; if ((r * 3 + off + n * 2) % 5 >= 2 && y + h <= 270) out.push([x + w / 2, y + h / 2]); }); };
+    col(8, [292, 310], 204, 13, 10, 7, 2);
+    col(11, [339, 353, 367], 152, 14, 10, 8, 6);
+    col(9, [397, 417], 186, 14, 12, 8, 12);
+    col(6, [448, 462], 232, 13, 9, 7, 16);
+    return out;
+  })();
   function buildTopSVG(u) {
     return `
 <svg class="scene-top" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <defs><linearGradient id="${u}beam" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff6c4" stop-opacity=".8"/><stop offset="1" stop-color="#fff6c4" stop-opacity="0"/></linearGradient>
   <radialGradient id="${u}glow"><stop offset="0" stop-color="#fff2a8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffcf5a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb03a" stop-opacity="0"/></radialGradient></defs>
-  <!-- the trains' lights (the same motion as the trains below) -->
-  <g class="lit-wins">
+  <!-- a slight glow on the tall buildings' lit flats -->
+  <g class="lit-wins"><g data-glow="lamps">${TOWER_GLOWS.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="url(#${u}glow)" opacity=".3"/>`).join('')}</g></g>
+  <!-- the trains' lights (the same motion as the trains below); whatever stands in front of the railway (the
+       station, the school, the shops, the power plant, trees) hides them, like it hides the train: the mask -->
+  <g class="lit-wins" mask="url(#${u}railMask)">
     <g data-glow="trains"><g class="trainrun" style="animation-duration:26s;animation-delay:-6s"><g transform="translate(0 316) scale(.95)">${trainLights(u)}</g></g></g>
     <g data-glow="train2"><g class="trainrun back" style="animation-duration:26s;animation-delay:-19s"><g transform="translate(0 316) scale(-.95 .95)">${trainLights(u)}</g></g></g>
   </g>
   <!-- the electricity on the power line glows: the same dots with the same motion as below (see s.energy) -->
   <g data-k="energyGlow" class="energy energy-glow">${[0, 1, 2, 3].map((k) => `<circle cx="652" cy="269" r="5.5" style="fill:url(#${u}glow);stroke:none;opacity:.5;animation-delay:${-k * 0.75}s"/>`).join('')}</g>
   <!-- headlights: every car's beam and glow, moved along with the car (see the traffic and vehicle() code) -->
-  <g class="lit-wins"><g data-k="carLights" data-glow="lamps" transform="translate(0 20)"></g><g data-k="vehLights" data-glow="lamps"></g></g>
+  <g class="lit-wins"><g data-k="carLights" data-glow="lamps" transform="translate(0 20)"></g><g data-k="vehLights" data-glow="lamps" mask="url(#${u}railMask)"></g></g>
   <!-- the boats' lanterns: the same sailing motion as the boats below, so they stay on their masts -->
   <g class="lit-wins boat-lights"><g data-glow="boats">
     <g class="sail" style="animation-duration:90s;animation-delay:-30s"><g transform="translate(0 566) scale(.8)"><circle cx="4.2" cy="-30.2" r="9" fill="url(#${u}glow)"/><rect x="2.6" y="-32" width="3.2" height="3.6" fill="#ffe27a"/></g></g>
@@ -961,6 +976,7 @@ const Scene = (() => {
     <circle data-glow="houseLit" cx="386" cy="416" r="24" fill="url(#${u}glow)"/>
     <circle data-glow="lamps" cx="704" cy="294" r="14" fill="url(#${u}glow)"/>
     <circle data-glow="lamps" cx="720" cy="534.5" r="17" fill="url(#${u}glow)"/>
+    <circle data-glow="lamps" cx="258" cy="297" r="13" fill="url(#${u}glow)"/>
     ${[[40, 326], [422, 326], [262, 348], [602, 348]].map(([x, y]) => `<circle data-glow="lamps" cx="${x}" cy="${y}" r="13" fill="url(#${u}glow)"/>`).join('')}
     ${[110, 286, 520, 650].map((x) => `<circle data-glow="lamps" cx="${x + 14}" cy="440" r="20" fill="url(#${u}glow)"/>`).join('')}
   </g>
@@ -1405,12 +1421,9 @@ const Scene = (() => {
       const look = MODELS[model](pick(PAINT), pick(FURS));
       c.el.firstElementChild.innerHTML = `<g transform="${place}">${look}</g>`;
       if (c.glow) {
-        // the headlight's beam and glow, and a soft glow inside the cabin, around the driver (the windows themselves
-        // turn warm at night, style.css, so the driver's face stays in front of the light)
+        // the headlight's beam and glow (the windows turn warm at night, style.css: the faces stay in front of that light)
         const [hx, hy] = HEADLIGHT[model];
-        const head = /translate\((-?[\d.]+) (-?[\d.]+)\)"><circle cx="-4.6"/.exec(look);
-        const cabin = head ? `<circle cx="${head[1]}" cy="${head[2]}" r="11" fill="url(#${u}glow)" opacity=".32"/>` : '';
-        c.glow.firstElementChild.innerHTML = `<g transform="${place}">${cabin}<path d="M${hx} ${hy} L${hx + 48} ${hy - 11} L${hx + 48} ${hy + 12}Z" fill="url(#${u}beam)"/><circle cx="${hx - 1}" cy="${hy}" r="6" fill="url(#${u}glow)"/></g>`;
+        c.glow.firstElementChild.innerHTML = `<g transform="${place}"><path d="M${hx} ${hy} L${hx + 48} ${hy - 11} L${hx + 48} ${hy + 12}Z" fill="url(#${u}beam)"/><circle cx="${hx - 1}" cy="${hy}" r="6" fill="url(#${u}glow)"/></g>`;
       }
       c.model = model; c.big = BIG.includes(model); c.rear = size[0] * k; c.front = size[1] * k;
     }
@@ -1678,18 +1691,45 @@ const Scene = (() => {
     const guard = (g) => { if (g !== gen) throw CANCEL; };
 
     const visible = (el) => el && !el.classList.contains('hide');
+    // The train's lights are drawn above the night's tint, so the buildings and trees standing in front of the railway
+    // cut them out (a mask made from those buildings' own shapes, all black, on white)
+    {
+      const top = container.querySelector('svg.scene-top'), defs = top.querySelector('defs');
+      const mask = document.createElementNS(NS, 'mask');
+      mask.id = u + 'railMask';
+      mask.setAttribute('maskUnits', 'userSpaceOnUse');
+      ['x', 'y', 'width', 'height'].forEach((a, n) => mask.setAttribute(a, CAM_BOX_ALL[n]));
+      mask.innerHTML = `<rect x="${CAM_BOX_ALL[0]}" y="${CAM_BOX_ALL[1]}" width="${CAM_BOX_ALL[2]}" height="${CAM_BOX_ALL[3]}" fill="#fff"/>`;
+      const fronts = ['.station', '.school', '.thrift', '.mall', '.plant', '.powerline'].map((sel) => svg.querySelector(sel))
+        .concat([...svg.querySelectorAll('.tree')].filter((t) => /translate\(-?[\d.]+ 3[34]\d\)/.test(t.parentNode.getAttribute('transform') || '')).map((t) => t.parentNode));
+      fronts.filter(Boolean).forEach((el) => {
+        const c = el.cloneNode(true);
+        c.removeAttribute('data-k'); c.querySelectorAll('[data-k]').forEach((n) => n.removeAttribute('data-k'));
+        c.classList.add('occluder');
+        mask.appendChild(c);
+      });
+      defs.appendChild(mask);
+    }
     // (the lit windows are drawn on top of everything, so a window somebody is walking in front of is switched off
-    // for that moment; then they're in front of its light, as they should be)
-    const litWins = [...container.querySelectorAll('.lw')].map((el) => ({ el, r: el.dataset.r.split(',').map(Number), off: false }));
+    // for that moment; then they're in front of its light, as they should be. The same for a street lamp's glow.)
+    const litWins = [...container.querySelectorAll('.lw')].map((el) => ({ el, shape: el.querySelector('rect'), shrink: 0, off: false }))
+      .concat([...container.querySelectorAll('.glows circle[data-glow="lamps"]')].map((el) => ({ el, shape: el, shrink: 0.3, off: false })));
     setInterval(() => {
       if (!container.isConnected || !(time === 'night' || time === 'evening' || time === 'eclipse')) return;
-      const people = [];
-      const at = (el) => { const m = new DOMMatrixReadOnly(getComputedStyle(el).transform); return [m.m41, m.m42]; };
-      if (!walker.classList.contains('inside')) { const [x, y] = at(walker); people.push([400 + x, 400 + y]); }
-      buddies.forEach((b) => { if (b.g.isConnected && b.g.style.opacity !== '0') people.push(at(b.g)); });
+      // what's standing or driving in front: Bobo, the others, and the cars' bodies (not their beams)
+      const boxes = [];
+      if (!walker.classList.contains('inside')) boxes.push(q('boboBox').getBoundingClientRect());
+      buddies.forEach((b) => { if (b.g.isConnected && b.g.style.opacity !== '0') boxes.push(b.g.getBoundingClientRect()); });
+      svg.querySelectorAll('.tcar, .vehicle').forEach((v) => {
+        if (v.style.visibility === 'hidden' || v.closest('.hide')) return;
+        let l = Infinity, t = Infinity, r = -Infinity, bt = -Infinity;
+        v.querySelectorAll('.cbody').forEach((el) => { const k = el.getBoundingClientRect(); if (k.width) { l = Math.min(l, k.left); t = Math.min(t, k.top); r = Math.max(r, k.right); bt = Math.max(bt, k.bottom); } });
+        if (r > l) boxes.push({ left: l, top: t, right: r, bottom: bt });
+      });
       litWins.forEach((w) => {
-        const [x, y, wd, h] = w.r;
-        const off = people.some(([px, py]) => px + 13 > x && px - 13 < x + wd && py > y && py - 58 < y + h);
+        const k = w.shape.getBoundingClientRect(), dx = (k.width * w.shrink) / 2, dy = (k.height * w.shrink) / 2;
+        const x1 = k.left + dx, x2 = k.right - dx, y1 = k.top + dy, y2 = k.bottom - dy;
+        const off = boxes.some((b) => b.right > x1 && b.left < x2 && b.bottom > y1 && b.top < y2);
         if (off !== w.off) { w.off = off; w.el.classList.toggle('blocked', off); }
       });
     }, 100);

@@ -88,8 +88,10 @@ Unraveling Communication and Acceptance Challenges" at the University of St. Gal
   There's less traffic: the extra cars finish their trip and stay home till morning. The animals sleep:
   flying birds, butterflies and bees are gone for the night; fish, the turtle, songbirds and pigeons
   stop where they are, close their eyes and little z's float up; the crabs burrow into the sand
-- A lit window that somebody walks in front of switches its bright light off for that moment, so
-  they're always in front of it
+- A lit window (or a street lamp's glow) that somebody walks or a car drives in front of switches its
+  bright light off for that moment, so they're always in front of it; the trains' lights are cut out
+  by whatever stands in front of the railway (the station, the school, the shops, the power plant,
+  trees). The station has a little lamp under its roof, and the towers' lit flats glow slightly
 - If there's a solar eclipse, Bobo jumps and says "Whoa!" before putting on his eclipse glasses
 - The camera is close up (closest on phones, a little further out on computers) and follows Bobo,
   cars, bikes and trains around, so the action is big and easy to see. To stay smooth it only moves

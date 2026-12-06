@@ -683,7 +683,9 @@ p { text-wrap: pretty; }
 .vglow .win-halo { visibility: visible; }
 /* a lit window somebody walks in front of: its light goes behind them (scene.js: litWins) */
 .lw { transition: opacity .15s; }
-.lw.blocked { opacity: 0; }
+.lw.blocked, .glows circle.on.blocked { opacity: 0 !important; transition: opacity .15s; }
+/* the buildings in front of the railway, all black, cut the trains' lights out (scene.js: railMask) */
+.occluder, .occluder * { fill: #000 !important; stroke: #000 !important; animation: none !important; }
 :root[data-time="night"] :is([data-k="boats"], .boat-lights [data-glow]) > .sail:nth-child(2) { opacity: 0; }
 .glows circle { opacity: 0; transition: opacity 1.2s; pointer-events: none; }
 .glows circle.on { opacity: 1; animation: glowFlicker 2.4s ease-in-out infinite alternate; }
