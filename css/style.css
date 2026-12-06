@@ -660,6 +660,11 @@ p { text-wrap: pretty; }
   opacity: 0 !important; visibility: hidden; transition: opacity 2s, visibility 0s linear 2s;
 }
 :root[data-time="night"] :is(.swim, .hop, .pigeon-walk, .peck, .scuttle) { animation-play-state: paused !important; }
+/* crabs burrow into the sand to sleep (a little mound is left) and dig back out in the morning */
+.crab-body { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 1.4s ease-in, opacity 1.2s ease-in; }
+:root[data-time="night"] .crab-body { transform: translateY(6px) scaleY(.15); opacity: 0; }
+.crab-mound { opacity: 0; transition: opacity 1s; }
+:root[data-time="night"] .crab-mound { opacity: 1; transition: opacity 1s .9s; }
 .zzz, .eye-shut { opacity: 0; transition: opacity 1.2s; }
 :root[data-time="night"] :is(.zzz, .eye-shut) { opacity: 1; }
 :root[data-time="night"] .eye-open { opacity: 0; transition: opacity 1.2s; }
@@ -671,9 +676,14 @@ p { text-wrap: pretty; }
 .vglow * { visibility: hidden; }
 .vglow :is(.beam, .beam-dot) { visibility: visible; opacity: 0; transition: opacity .8s; }
 .vglow.moving :is(.beam, .beam-dot) { opacity: 1; }
-/* …and a soft warm light inside: their windows (and a train's) glow a little at night */
-.vglow [fill="#cfefff"] { visibility: visible; fill: #ffe6a0; opacity: .4; }
-.vglow .win { visibility: visible; fill: #ffd45a; opacity: .85; }
+/* …and a soft warm light inside: at dusk the cars' windows turn warm (behind the driver's face, which stays in front
+   of them), a soft glow around the driver comes on (the traffic, above), and a train's windows shine */
+:root:is([data-time="evening"], [data-time="night"], [data-time="eclipse"]) :is(.tcar, .vehicle) [fill="#cfefff"] { fill: #ffd977; }
+.tcar [fill="#cfefff"], .vehicle [fill="#cfefff"] { transition: fill 1.5s; }
+.vglow .win-halo { visibility: visible; }
+/* a lit window somebody walks in front of: its light goes behind them (scene.js: litWins) */
+.lw { transition: opacity .15s; }
+.lw.blocked { opacity: 0; }
 :root[data-time="night"] :is([data-k="boats"], .boat-lights [data-glow]) > .sail:nth-child(2) { opacity: 0; }
 .glows circle { opacity: 0; transition: opacity 1.2s; pointer-events: none; }
 .glows circle.on { opacity: 1; animation: glowFlicker 2.4s ease-in-out infinite alternate; }

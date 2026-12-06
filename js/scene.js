@@ -207,10 +207,11 @@ const Scene = (() => {
   const bee = (x, y, d) => `<g transform="translate(${x} ${y}) scale(.55)"><g class="beefly" style="animation-delay:${d}s">
       <ellipse class="bwing" cx="-1" cy="-5" rx="3.5" ry="2.4" fill="#e8f7ff" opacity=".9"/>
       <ellipse cx="0" cy="0" rx="5.5" ry="3.8" fill="#ffd23f"/><path d="M-1.6 -3.6 v7.2 M1.8 -3.6 v7.2" stroke="#23313f" stroke-width="1.5"/><circle cx="5" cy="-0.5" r="1.4" fill="#23313f"/></g></g>`;
-  const crab = (x, y, d) => `<g transform="translate(${x} ${y}) scale(.55)"><g class="scuttle" style="animation-delay:${d}s">
+  const crab = (x, y, d) => `<g transform="translate(${x} ${y}) scale(.55)"><g class="scuttle" style="animation-delay:${d}s"><g class="crab-body">
       <path d="M-7 2 l-5 4 M-4 3 l-3 5 M7 2 l5 4 M4 3 l3 5" stroke="#e8573f" stroke-width="2" stroke-linecap="round"/>
       <ellipse cx="0" cy="0" rx="9" ry="5.5" fill="#ff6b4a"/><path d="M-4 -4 v-5 M4 -4 v-5" stroke="#e8573f" stroke-width="1.6"/><circle cx="-4" cy="-9" r="1.8" fill="#23313f"/><circle cx="4" cy="-9" r="1.8" fill="#23313f"/>
-      <circle cx="-12" cy="-3" r="3.5" fill="#ff6b4a"/><circle cx="12" cy="-3" r="3.5" fill="#ff6b4a"/>${zz(5, -13, 11)}</g></g>`;
+      <circle cx="-12" cy="-3" r="3.5" fill="#ff6b4a"/><circle cx="12" cy="-3" r="3.5" fill="#ff6b4a"/></g>
+      <path class="crab-mound" d="M-11 5 Q-6 -1 0 -1.5 Q6 -1 11 5Z" fill="#cdb98c"/><path class="crab-mound" d="M-5 1.5 q5 -2.5 10 0" stroke="#a8956a" stroke-width="1" fill="none"/></g></g>`;
   // A hawk/eagle gliding high above the city: broad wings with spread "finger" feathers at the tips,
   // a few slow, deep flaps and then a long glide
   // a broad hawk wing (shoulder at 0,0, pointing back), with the feather "fingers" at the tip
@@ -315,6 +316,7 @@ const Scene = (() => {
       <rect x="-54" y="-42" width="104" height="36" rx="6" fill="${c}"/>
       ${[-48, -34, -20, -6, 8, 22].map((x) => `<rect x="${x}" y="-37" width="11" height="12" rx="1.5" fill="#cfefff"/>`).join('')}
       <path d="M37 -37 H45 Q49 -37 49 -32 V-23 H37Z" fill="#cfefff"/>${monkeyHead(42, -29, fur)}
+      ${[[-42.5, '#a0673a'], [-14.5, '#5c3a1e'], [-0.5, '#c08850'], [27.5, '#7a4a24']].map(([x, f]) => monkeyHead(x, -29.5, f)).join('')}
       <path d="M-54 -19 H50" stroke="#fff" stroke-width="2.5" opacity=".7"/><rect x="45" y="-15" width="5" height="4" rx="1" fill="#fff3a8"/><path class="beam" d="M50 -13 L96 -23 L96 -1Z"/>
       ${wheel(-36)}${wheel(33)}`;
   const MODELS = { car: (c, fur) => car(c, fur), van, pickup, boxTruck, bus };
@@ -919,26 +921,28 @@ const Scene = (() => {
      the window frames dark against it, a soft glow around the houses' windows. ([x, y, width, height] of each window,
      in the city's own numbers; the front row of houses is drawn 20 lower.) */
   const LIT = '#ffd45a', LIT_FRAME = '#9a6a2a';
-  const litRects = (wins) => wins.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="${LIT}"/>`).join('')
-    + `<path d="${wins.map(([x, y, w, h]) => `M${x + w / 2} ${y} V${y + h} M${x} ${y + h / 2} H${x + w}`).join(' ')}" stroke="${LIT_FRAME}" stroke-width="1.4"/>`;
+  // (each window its own group with its box in data-r, so it can be hidden while somebody walks in front of it)
+  const litRects = (wins, u = '', halo = 0) => wins.map(([x, y, w, h]) => `<g class="lw" data-r="${x},${y},${w},${h}">${halo
+    ? `<circle cx="${x + w / 2}" cy="${y + h / 2 + 1}" r="${halo}" fill="url(#${u}glow)" opacity=".55"/>` : ''}<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="${LIT}"/>
+    <path d="M${x + w / 2} ${y} V${y + h} M${x} ${y + h / 2} H${x + w}" stroke="${LIT_FRAME}" stroke-width="1.4"/></g>`).join('');
   const litAttic = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${LIT}"/>
       <path d="M${cx} ${cy - r} V${cy + r} M${cx - r} ${cy} H${cx + r}" stroke="${LIT_FRAME}" stroke-width="1.1"/>`;
   const halos = (u, pts, r) => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${u}glow)" opacity=".55"/>`).join('');
-  // the apartments in the towers: the same windows that are lit in the day drawing (the others stay dark)
-  const TOWER_WINS = (() => {
-    const out = [];
-    const col = (rows, xs, y0, dy, w, h, off) => { for (let r = 0; r < rows; r++) xs.forEach((x, n) => { if ((r * 3 + off + n * 2) % 5 >= 2) out.push([x, y0 + r * dy, w, h]); }); };
-    col(8, [292, 310], 204, 13, 10, 7, 2);
-    col(11, [339, 353, 367], 152, 14, 10, 8, 6);
-    col(9, [397, 417], 186, 14, 12, 8, 12);
-    col(6, [448, 462], 232, 13, 9, 7, 16);
-    return out;
-  })();
+  // a train's lights at night: its headlight and beam, and a soft glow in its windows (the same spots as TRAIN)
+  const trainLights = (u) => `<circle cx="6" cy="-12" r="7" fill="url(#${u}glow)"/><path d="M8 -13 L62 -25 L62 0Z" fill="url(#${u}beam)"/>
+      ${[[-181, -28.5], [-145, -28.5], [-116, -28.5], [-80, -28.5], [-50, -29.5], [-32, -29.5], [-6, -31]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="url(#${u}glow)" opacity=".45"/>`).join('')}`;
   function buildTopSVG(u) {
     return `
 <svg class="scene-top" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <defs><linearGradient id="${u}beam" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff6c4" stop-opacity=".8"/><stop offset="1" stop-color="#fff6c4" stop-opacity="0"/></linearGradient>
   <radialGradient id="${u}glow"><stop offset="0" stop-color="#fff2a8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffcf5a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb03a" stop-opacity="0"/></radialGradient></defs>
+  <!-- the trains' lights (the same motion as the trains below) -->
+  <g class="lit-wins">
+    <g data-glow="trains"><g class="trainrun" style="animation-duration:26s;animation-delay:-6s"><g transform="translate(0 316) scale(.95)">${trainLights(u)}</g></g></g>
+    <g data-glow="train2"><g class="trainrun back" style="animation-duration:26s;animation-delay:-19s"><g transform="translate(0 316) scale(-.95 .95)">${trainLights(u)}</g></g></g>
+  </g>
+  <!-- the electricity on the power line glows: the same dots with the same motion as below (see s.energy) -->
+  <g data-k="energyGlow" class="energy energy-glow">${[0, 1, 2, 3].map((k) => `<circle cx="652" cy="269" r="5.5" style="fill:url(#${u}glow);stroke:none;opacity:.5;animation-delay:${-k * 0.75}s"/>`).join('')}</g>
   <!-- headlights: every car's beam and glow, moved along with the car (see the traffic and vehicle() code) -->
   <g class="lit-wins"><g data-k="carLights" data-glow="lamps" transform="translate(0 20)"></g><g data-k="vehLights" data-glow="lamps"></g></g>
   <!-- the boats' lanterns: the same sailing motion as the boats below, so they stay on their masts -->
@@ -947,11 +951,8 @@ const Scene = (() => {
     <g class="sail" style="animation-duration:120s;animation-delay:-85s"><g transform="translate(0 598)"><circle cx="4.2" cy="-30.2" r="9" fill="url(#${u}glow)"/><rect x="2.6" y="-32" width="3.2" height="3.6" fill="#ffe27a"/></g></g>
   </g></g>
   <g class="lit-wins">
-    <g data-glow="lamps">${halos(u, [[44, 427], [81, 427], [147, 424], [185, 424]], 13)}
-      ${litRects([[37, 421, 15, 12], [74, 421, 14, 12], [139, 418, 16, 13], [178, 418, 15, 13]])}${litAttic(62, 399.6, 3.5)}${litAttic(166, 394.7, 3.7)}
-      ${TOWER_WINS.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${LIT}"/>`).join('')}</g>
-    <g data-glow="boboWin">${halos(u, [[314, 416], [386, 416]], 19)}
-      ${litRects([[300, 406, 28, 20], [372, 406, 28, 20]])}${litAttic(350, 377.6, 4.7)}</g>
+    <g data-glow="lamps">${litRects([[37, 421, 15, 12], [74, 421, 14, 12], [139, 418, 16, 13], [178, 418, 15, 13]], u, 13)}${litAttic(62, 399.6, 3.5)}${litAttic(166, 394.7, 3.7)}</g>
+    <g data-glow="boboWin">${litRects([[300, 406, 28, 20], [372, 406, 28, 20]], u, 19)}${litAttic(350, 377.6, 4.7)}</g>
   </g>
   <g class="glows">
     <circle data-glow="lamps" cx="199" cy="398" r="20" fill="url(#${u}glow)"/>
@@ -1404,9 +1405,11 @@ const Scene = (() => {
       const look = MODELS[model](pick(PAINT), pick(FURS));
       c.el.firstElementChild.innerHTML = `<g transform="${place}">${look}</g>`;
       if (c.glow) {
-        // the headlight's beam and glow, and a soft warm light inside (over its windows)
+        // the headlight's beam and glow, and a soft glow inside the cabin, around the driver (the windows themselves
+        // turn warm at night, style.css, so the driver's face stays in front of the light)
         const [hx, hy] = HEADLIGHT[model];
-        const cabin = (look.match(/<(?:path|rect)[^>]*fill="#cfefff"[^>]*\/>/g) || []).map((w) => w.replace('fill="#cfefff"', 'fill="#ffe6a0" opacity=".4"')).join('');
+        const head = /translate\((-?[\d.]+) (-?[\d.]+)\)"><circle cx="-4.6"/.exec(look);
+        const cabin = head ? `<circle cx="${head[1]}" cy="${head[2]}" r="11" fill="url(#${u}glow)" opacity=".32"/>` : '';
         c.glow.firstElementChild.innerHTML = `<g transform="${place}">${cabin}<path d="M${hx} ${hy} L${hx + 48} ${hy - 11} L${hx + 48} ${hy + 12}Z" fill="url(#${u}beam)"/><circle cx="${hx - 1}" cy="${hy}" r="6" fill="url(#${u}glow)"/></g>`;
       }
       c.model = model; c.big = BIG.includes(model); c.rear = size[0] * k; c.front = size[1] * k;
@@ -1675,6 +1678,21 @@ const Scene = (() => {
     const guard = (g) => { if (g !== gen) throw CANCEL; };
 
     const visible = (el) => el && !el.classList.contains('hide');
+    // (the lit windows are drawn on top of everything, so a window somebody is walking in front of is switched off
+    // for that moment; then they're in front of its light, as they should be)
+    const litWins = [...container.querySelectorAll('.lw')].map((el) => ({ el, r: el.dataset.r.split(',').map(Number), off: false }));
+    setInterval(() => {
+      if (!container.isConnected || !(time === 'night' || time === 'evening' || time === 'eclipse')) return;
+      const people = [];
+      const at = (el) => { const m = new DOMMatrixReadOnly(getComputedStyle(el).transform); return [m.m41, m.m42]; };
+      if (!walker.classList.contains('inside')) { const [x, y] = at(walker); people.push([400 + x, 400 + y]); }
+      buddies.forEach((b) => { if (b.g.isConnected && b.g.style.opacity !== '0') people.push(at(b.g)); });
+      litWins.forEach((w) => {
+        const [x, y, wd, h] = w.r;
+        const off = people.some(([px, py]) => px + 13 > x && px - 13 < x + wd && py > y && py - 58 < y + h);
+        if (off !== w.off) { w.off = off; w.el.classList.toggle('blocked', off); }
+      });
+    }, 100);
     function updateGlows() {
       const dark = time === 'night' || time === 'evening' || time === 'eclipse';
       container.querySelectorAll('[data-glow]').forEach((g) => {
@@ -1843,11 +1861,10 @@ const Scene = (() => {
       },
       houseLights(on) { s.q('boboHouse').classList.toggle('lit', on); s.q('boboHouse').classList.toggle('lights-off', !on); s[on ? 'show' : 'hide']('houseLit'); s[on ? 'show' : 'hide']('tv'); },
       energy(speed) {
-        const e = q('energy');
-        e.classList.remove('fast', 'slow');
-        e.classList.add(speed);
+        const es = [q('energy'), q('energyGlow')];   // (the dots and their glow move together)
+        es.forEach((e) => { e.classList.remove('fast', 'slow'); e.classList.add(speed); });
         clearTimeout(s.energyTimer);
-        s.energyTimer = setTimeout(() => e.classList.remove('fast', 'slow'), 3500);
+        s.energyTimer = setTimeout(() => es.forEach((e) => e.classList.remove('fast', 'slow')), 3500);
       },
       burst() { s.flash('plantBurst', 2600); },
       // The family car backs out of the driveway (seen from behind) and drives off along the street (dad drives)
@@ -2185,6 +2202,10 @@ const Scene = (() => {
             b.style.fill = `url(#${u}beam)`;
             const m = /M\s*(-?[\d.]+)[\s,]+(-?[\d.]+)/.exec(b.getAttribute('d') || '');
             if (m) b.insertAdjacentHTML('afterend', `<circle class="beam-dot" cx="${+m[1] - 1}" cy="${m[2]}" r="5" fill="url(#${u}glow)"/>`);
+          });
+          gl.querySelectorAll('rect.win').forEach((w) => {
+            const x = +w.getAttribute('x') + +w.getAttribute('width') / 2, y = +w.getAttribute('y') + +w.getAttribute('height') / 2;
+            w.insertAdjacentHTML('afterend', `<circle class="win-halo" cx="${x}" cy="${y}" r="10" fill="url(#${u}glow)" opacity=".45"/>`);
           });
           q('vehLights').appendChild(gl);
           const copy = () => { gl.setAttribute('class', (g.getAttribute('class') || '') + ' vglow'); gl.setAttribute('style', g.getAttribute('style') || ''); };
