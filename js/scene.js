@@ -341,6 +341,31 @@ const Scene = (() => {
       <rect x="${x + 25}" y="-36" width="12" height="28" rx="2" fill="#9aa5b1"/>${wheel(x + 12, 5)}${wheel(x + 50, 5)}`;
   // window frames: the white cross, like on Bobo's house ([x, y, width, height] of each window)
   const winFrames = (wins, sw = 1.5) => `<path d="${wins.map(([x, y, w, h]) => `M${x + w / 2} ${y} V${y + h} M${x} ${y + h / 2} H${x + w}`).join(' ')}" stroke="#fff" stroke-width="${sw}"/>`;
+  // The details of a house roof (a triangle from (l, b) up to (cx, top) and down to (r, b)): the right slope a little in
+  // the shade, rows of tiles with their joints staggered, a darker strip along the eaves, a ridge cap on top and a
+  // round attic window with a white frame (it lights up at night like the other windows)
+  const roofDetail = (l, r, top, b, dark) => {
+    const cx = (l + r) / 2, h = b - top, rows = Math.max(3, Math.round(h / 9)), edge = (y) => (b - y) / h;
+    let tiles = '', joints = '';
+    for (let k = 1; k < rows; k++) {
+      const y = b - (h * k) / rows, f = edge(y), x1 = l + (cx - l) * f + 2, x2 = r - (r - cx) * f - 2;
+      tiles += `M${x1.toFixed(1)} ${y.toFixed(1)} H${x2.toFixed(1)} `;
+    }
+    for (let k = 0; k < rows - 1; k++) {
+      const y1 = b - (h * k) / rows, y2 = b - (h * (k + 1)) / rows, f = edge(y2);
+      const x1 = l + (cx - l) * f + 5, x2 = r - (r - cx) * f - 5;
+      for (let x = x1 + (k % 2 ? 6 : 0); x < x2; x += 12) joints += `M${x.toFixed(1)} ${(y1 - 1).toFixed(1)} V${(y2 + 1).toFixed(1)} `;
+    }
+    const wy = top + h * 0.55, wr = Math.max(3.5, h * 0.11);
+    return `<path d="M${cx} ${top} L${r} ${b} H${cx}Z" fill="#000" opacity=".08"/>
+      <path d="${tiles}" stroke="${dark}" stroke-width="1.3" opacity=".55" fill="none"/>
+      <path d="${joints}" stroke="${dark}" stroke-width="1" opacity=".4" fill="none"/>
+      <path d="M${l - 2} ${b} H${r + 2}" stroke="${dark}" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="${cx}" cy="${top + 1.6}" r="2.4" fill="${dark}"/>
+      <circle class="win" cx="${cx}" cy="${wy.toFixed(1)}" r="${wr.toFixed(1)}"/>
+      <path d="M${cx} ${(wy - wr).toFixed(1)} V${(wy + wr).toFixed(1)} M${cx - wr} ${wy.toFixed(1)} H${cx + wr}" stroke="#fff" stroke-width="1.2"/>
+      <circle cx="${cx}" cy="${wy.toFixed(1)}" r="${wr.toFixed(1)}" fill="none" stroke="#fff" stroke-width="1.5"/>`;
+  };
   // little rocks and pebbles on the beach (always in the same spots: a fixed pseudo-random sequence)
   const PEBBLES = (() => {
     let seed = 7;
@@ -662,11 +687,11 @@ const Scene = (() => {
   ${item('parkedCar', 434, 422, `<g transform="scale(.94)">${carRear('#e63946')}</g>`, 'fade', false)}
   <!-- a second friend's house, on the far left -->
   <g class="friend-house">
-<rect x="26" y="425" width="72" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="30" y="392" width="64" height="34" fill="#bde3a0"/><path d="M22 394 L62 362 L102 394Z" fill="#3fa08f"/>
+<rect x="26" y="425" width="72" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="30" y="392" width="64" height="34" fill="#bde3a0"/><path d="M22 394 L62 362 L102 394Z" fill="#3fa08f"/>${roofDetail(22, 102, 362, 394, '#2b7a6c')}
     <rect class="win" x="37" y="401" width="15" height="12" rx="1"/><rect class="win" x="74" y="401" width="14" height="12" rx="1"/>${winFrames([[37, 401, 15, 12], [74, 401, 14, 12]])}<rect x="56" y="404" width="12" height="22" fill="#8b5a2b"/>
   </g>
   <g class="friend-house">
-<rect x="128" y="425" width="76" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="132" y="388" width="68" height="38" fill="#ffb3c7"/><path d="M124 390 L166 356 L208 390Z" fill="#c94f6d"/>
+<rect x="128" y="425" width="76" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="132" y="388" width="68" height="38" fill="#ffb3c7"/><path d="M124 390 L166 356 L208 390Z" fill="#c94f6d"/>${roofDetail(124, 208, 356, 390, '#9e3a54')}
     <rect class="win" x="139" y="398" width="16" height="13" rx="1"/><rect class="win" x="178" y="398" width="15" height="13" rx="1"/>${winFrames([[139, 398, 16, 13], [178, 398, 15, 13]])}<rect x="160" y="402" width="13" height="24" fill="#8b5a2b"/>
     ${item('solarHeater', 172, 371, `<g transform="rotate(39)"><rect x="-4" y="-6" width="22" height="9" rx="1" fill="#2f5d9e" stroke="#9cc3ff"/><rect x="2" y="-13" width="12" height="7" rx="3" fill="#dfe5ea"/></g>`)}
   </g>
@@ -674,7 +699,7 @@ const Scene = (() => {
   <g data-k="boboHouse" class="bobo-house">
 <rect x="286" y="425" width="128" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="290" y="374" width="120" height="52" fill="#7fd3f7"/><path d="M290 374 H410" stroke="#5fb3d7" stroke-width="3"/>
     <rect x="386" y="340" width="13" height="26" fill="#c0392b"/>
-    <path d="M280 377 L350 334 L420 377Z" fill="#ff8c42"/><path d="M280 377 L350 334 L420 377" stroke="#e06b28" stroke-width="3" fill="none"/>
+    <path d="M280 377 L350 334 L420 377Z" fill="#ff8c42"/>${roofDetail(280, 420, 334, 377, '#d4601f')}<path d="M280 377 L350 334 L420 377" stroke="#e06b28" stroke-width="3" fill="none"/>
     ${item('houseSmoke', 0, 0, puffs(392, 334, 4, 9, '#8a8f98', 4), 'fade')}
     <rect class="win hw" x="300" y="386" width="28" height="20" rx="2"/><rect class="win hw" x="372" y="386" width="28" height="20" rx="2"/>
     ${item('houseLit', 0, 0, `<rect x="300" y="386" width="28" height="20" rx="2" fill="#ffe27a"/><rect x="372" y="386" width="28" height="20" rx="2" fill="#ffe27a"/>`, 'fade')}
@@ -696,9 +721,6 @@ const Scene = (() => {
   ${item('partyChairs', 0, 0, [462, 482, 528].map((x) => `<g transform="translate(${x} 420)"><rect x="-8" y="-21" width="16" height="3.4" rx="1.5" fill="#8b5a2b"/><path d="M-6.5 -18 V0 M6.5 -18 V0" stroke="#8b5a2b" stroke-width="2.4"/><rect x="-9" y="-3" width="18" height="3.4" rx="1" fill="#a0673a"/></g>`).join(''), 'fade')}
   <g class="garden">
     <path d="M466 420 H544 M472 420 L466 434 M538 420 L544 434 M476 420 V434 M534 420 V434" stroke="#8b5a2b" stroke-width="3.5"/>
-    ${item('balloons', 0, 0, `<g class="balloon"><path d="M464 418 Q452 400 446 382" stroke="#fff" stroke-width="1.2" fill="none"/><ellipse cx="445" cy="373" rx="9" ry="11" fill="#ff5b4a"/></g>
-      <g class="balloon" style="animation-delay:-1s"><path d="M464 418 Q444 406 432 394" stroke="#fff" stroke-width="1.2" fill="none"/><ellipse cx="430" cy="386" rx="8" ry="10" fill="#ffd23f"/></g>
-      <g class="balloon" style="animation-delay:-2s"><path d="M546 418 Q560 400 566 382" stroke="#fff" stroke-width="1.2" fill="none"/><ellipse cx="567" cy="373" rx="9" ry="11" fill="#2f80ed"/></g>`)}
     ${item('sortBins', 0, 0, `<rect x="560" y="420" width="10" height="14" rx="1.5" fill="#2fb35a"/><rect x="573" y="420" width="10" height="14" rx="1.5" fill="#2f80ed"/><rect x="586" y="420" width="10" height="14" rx="1.5" fill="#ffd23f"/>
       <path d="M559 420 h12 M572 420 h12 M585 420 h12" stroke="#23313f" stroke-width="2"/>`)}
     ${item('trashBag', 572, 436, `<path d="M-10 0 Q-14 -14 -4 -18 L-2 -22 L4 -22 L5 -18 Q14 -14 10 0Z" fill="#3a3f47"/><path d="M-2 -22 l-3 -4 M4 -22 l3 -4" stroke="#3a3f47" stroke-width="2"/>`)}
@@ -727,7 +749,7 @@ const Scene = (() => {
   </g>
 
   <!-- Bobo -->
-  <g data-k="midLayer"><g data-k="walkerWrap" transform="translate(400 400)"><g class="walker"><g transform="${MONKEY_FIT}"><g data-k="monkey"><g class="mjump"><g class="bob">
+  <g data-k="midLayer"><g data-k="walkerWrap" transform="translate(400 400)"><g class="walker"><rect data-k="boboBox" x="-18" y="-56" width="36" height="56" fill="#000" opacity="0" pointer-events="none"/><g transform="${MONKEY_FIT}"><g data-k="monkey"><g class="mjump"><g class="bob">
     <path d="M16 12 C46 14 52 -18 34 -26 C26 -28 24 -18 32 -16" stroke="#7a4a24" stroke-width="6" fill="none" stroke-linecap="round"/>
     <g data-k="mPack" class="fade hide"><rect x="-29" y="-20" width="58" height="38" rx="10" fill="#ff6b4a"/><rect x="-29" y="2" width="10" height="10" rx="2" fill="#e04f30"/><rect x="19" y="2" width="10" height="10" rx="2" fill="#e04f30"/></g>
     <ellipse class="foot fl" cx="-11" cy="24" rx="9" ry="6" fill="#7a4a24"/><ellipse class="foot fr" cx="11" cy="24" rx="9" ry="6" fill="#7a4a24"/>
@@ -784,6 +806,11 @@ const Scene = (() => {
   <!-- the table top and what's on it are drawn in front of Bobo (Bobo stands behind the table) -->
   <g class="garden-top" transform="translate(0 20)"><rect x="462" y="416" width="86" height="5" rx="2" fill="#c98f4f"/>
     ${item('partyCloth', 0, 0, `<path d="M460 414 H550 V424 q-6 5 -11 0 q-6 5 -11 0 q-6 5 -12 0 q-6 5 -11 0 q-6 5 -12 0 q-6 5 -11 0 q-6 5 -11 0 q-6 5 -11 0Z" fill="#ff8ad8"/>`, 'fade')}
+    ${item('balloons', 0, 0, `<!-- tied to the corners of the party table (a little knot), and they sway around that knot -->
+      <g class="balloon" style="transform-origin:463px 415px"><path d="M463 415 Q452 401 445 385" stroke="#fff" stroke-width="1.2" fill="none"/><ellipse cx="445" cy="373" rx="9" ry="11" fill="#ff5b4a"/><path d="M443 383.5 h4 l-2 2.6Z" fill="#ff5b4a"/></g>
+      <g class="balloon" style="transform-origin:463px 415px;animation-delay:-1s"><path d="M463 415 Q446 409 430 397" stroke="#fff" stroke-width="1.2" fill="none"/><ellipse cx="430" cy="386" rx="8" ry="10" fill="#ffd23f"/><path d="M428 395.5 h4 l-2 2.4Z" fill="#ffd23f"/></g>
+      <g class="balloon" style="transform-origin:547px 415px;animation-delay:-2s"><path d="M547 415 Q560 401 567 385" stroke="#fff" stroke-width="1.2" fill="none"/><ellipse cx="567" cy="373" rx="9" ry="11" fill="#2f80ed"/><path d="M565 383.5 h4 l-2 2.6Z" fill="#2f80ed"/></g>
+      <circle cx="463" cy="415" r="2.2" fill="#fff" stroke="#c2185b" stroke-width=".9"/><circle cx="547" cy="415" r="2.2" fill="#fff" stroke="#c2185b" stroke-width=".9"/>`)}
     ${item('cake', 505, 414, `<rect x="-11" y="-12" width="22" height="12" rx="2" fill="#fff0f5" stroke="#ff8ad8" stroke-width="1.5"/><path d="M-11 -7 q4 3 7 0 q4 3 7 0 q4 3 8 0" stroke="#ff8ad8" stroke-width="1.5" fill="none"/>
       <path d="M-4 -12 v-6 M4 -12 v-6" stroke="#2f80ed" stroke-width="2"/><g class="flicker"><circle cx="-4" cy="-20" r="2" fill="#ffb627"/></g><g class="flicker"><circle cx="4" cy="-20" r="2" fill="#ffb627"/></g>`)}
     ${item('platesReal', 0, 0, `<ellipse cx="482" cy="414" rx="8" ry="2.6" fill="#fff" stroke="#2f80ed" stroke-width="1.5"/><ellipse cx="530" cy="414" rx="8" ry="2.6" fill="#fff" stroke="#2f80ed" stroke-width="1.5"/>
@@ -809,6 +836,8 @@ const Scene = (() => {
   <g data-k="traffic">${laneCar('A', 700)}</g>
   <g data-k="traffic2" class="fade hide">${laneCar('A', -300)}</g>
   <g data-k="traffic3" class="fade hide">${laneCar('A', 200)}</g>
+  <!-- the family car (and other cars of the story) in the far lane: behind the cars in the near lane -->
+  <g data-k="roadFxA"></g>
   <g data-k="trafficB">${laneCar('B', 250)}</g>
   <g data-k="traffic2B" class="fade hide">${laneCar('B', 1000)}</g>
   <g data-k="traffic3B" class="fade hide">${laneCar('B', -200)}</g>
@@ -1096,7 +1125,7 @@ const Scene = (() => {
     },
     shower: {
       // it's night: Bobo is already home (no playing outside in the dark)
-      async ev(s) { s.wear('mud'); if (s.time() === 'night' && !s.remote && s.pos()[1] >= BACK_Y) s.place(P.home); else await s.travel(P.home); },
+      async ev(s) { s.wear('mud'); await s.travel(P.home); },   // (he walks home, never pops up there)
       good: {
         async play(s) { await s.go(P.door); s.inside(true); await s.w(300); s.flash('steam', 1300); await s.w(1300); s.wear('mud', false); s.inside(false); s.sparkle(350, 420); await s.w(500); },
       },
@@ -1202,7 +1231,7 @@ const Scene = (() => {
           sfx('choo');
           await tr.move(325, 316, 3200, 'ease-out');
           people.forEach((m) => m.fade(false)); s.inside(true); await s.w(900);   // all aboard!
-          tr.cam = true;   // (Bobo's on the train: the camera goes with it to the end of the island)
+          tr.cam = true; tr.camDX = -93;   // (Bobo's on the train: the camera goes with it, centred on the carriages)
           await tr.move(1700, 316, 3400, 'ease-in'); tr.remove(); s.show('trains');
           people.forEach((m) => m.remove());
           if (s.remote) s.remote.people = [];
@@ -1236,7 +1265,12 @@ const Scene = (() => {
         async play(s) { s.show('tacos'); s.sparkle(505, 420); await s.w(800); s.jump(); await s.w(700); },
       },
       bad: {
-        async play(s) { s.show('burger'); await s.w(900); s.look(690); s.show('cows'); s.sparkle(696, 340); await s.w(1600); },
+        async play(s) {
+          s.show('burger'); await s.w(900);
+          const there = s.look(690, 9000); await s.w(there);
+          s.show('cows'); s.sparkle(696, 340); await s.w(2200);
+          await s.w(s.lookBack());
+        },
         apply(s) { s.show('cows'); },
       },
       pay(s) { s.reveal('veggieGarden', 746, 446); },
@@ -1427,6 +1461,8 @@ const Scene = (() => {
     let vb = [0, 0, 800, 500], camFocus = 400, camFocusY = 454, follow = false;
     let camLeft = 0, camTop = 0, camKey = '', zoomKey = '', camU = 1;   // (camU: screen pixels per city unit)
     let lookHold = 0;   // (until when the camera keeps looking at something else, see s.look)
+    let revealing = null;   // (the reward that's being shown, see s.reveal)
+    let wrapH = 0;      // (how tall the part of the city above the text card is, in pixels)
     const CAM_BOX = [-300, -60, 1400, 700];   // (all the camera can ever see, with room to spare)
     function slide(tx, ty, ms, ease = 'ease-in-out') {
       const key = `${tx} ${ty}`;
@@ -1435,9 +1471,10 @@ const Scene = (() => {
       const tr = ms ? `transform ${Math.round(ms)}ms ${ease}` : 'none';
       svgs.forEach((el) => { el.style.transition = tr; el.style.transform = `translate3d(${tx}px, ${ty}px, 0)`; });
       pans.forEach((el) => { el.style.transition = tr; el.style.transform = `translate3d(0, ${ty}px, 0)`; });
-      clearTimeout(cullTimer); cullTimer = setTimeout(cullAnims, ms + 60);
+      if (ms || !rideV) { clearTimeout(cullTimer); cullTimer = setTimeout(cullAnims, ms + 60); }
     }
     function camTo(x, ms = 0, y = camFocusY, snap = false, ease = 'ease-in-out') {
+      rideStop();   // (a glide takes over from the ride-along camera, from right where it is)
       camFocus = x; camFocusY = y;
       const r = container.getBoundingClientRect();
       if (!follow || !r.height) { camLeft = vb[0]; camTop = vb[1]; slide(0, 0, 0); return; }
@@ -1451,6 +1488,46 @@ const Scene = (() => {
       const wantTop = clamp(y - H * 0.76, 90, 590 - H);
       if (snap || Math.abs(wantTop - camTop) > H * 0.1) camTop = wantTop;
       slide(+(-(camLeft - vb[0]) * camU).toFixed(1), +(-(camTop - vb[1]) * camU).toFixed(1), ms, ease);
+    }
+    /* The ride-along camera: while Bobo rides in a car or a train it follows it frame by frame, keeps it near the
+       middle with a bit of room in front of it, and speeds up and slows down smoothly (like a spring), so it never
+       falls behind and never jerks. (Walking uses camTo: people are slow, gentle glides are enough.) */
+    let rideV = null, rideRAF = 0, rideLast = 0, rideX = 0, rideVX = 0, camVX = 0, camVY = 0;
+    function smoothDamp(cur, target, vel, time, dt) {
+      const om = 2 / time, x = om * dt, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+      const change = cur - target, temp = (vel + om * change) * dt;
+      let v = (vel - om * temp) * e, out = target + (change + temp) * e;
+      if ((target - cur > 0) === (out > target)) { out = target; v = 0; }
+      return [out, v];
+    }
+    function camNow() {   // where the camera really is right now (even halfway through a glide)
+      const m = new DOMMatrixReadOnly(getComputedStyle(svgs[0]).transform);
+      return [vb[0] - m.m41 / camU, vb[1] - m.m42 / camU];
+    }
+    function rideStart(v) {
+      if (!follow || rideV === v) return;
+      if (!rideV) { [camLeft, camTop] = camNow(); camVX = 0; camVY = 0; }
+      rideV = v; rideLast = performance.now(); rideX = v.where()[0] + (v.camDX || 0); rideVX = 0;
+      if (!rideRAF) rideRAF = requestAnimationFrame(rideFrame);
+    }
+    function rideStop() { rideV = null; if (rideRAF) cancelAnimationFrame(rideRAF); rideRAF = 0; }
+    function rideFrame(now) {
+      rideRAF = 0;
+      const v = rideV;
+      if (!v || !container.isConnected) { rideV = null; return; }
+      const dt = clamp((now - rideLast) / 1000, 0.001, 0.05); rideLast = now;
+      const on = v.cam && v.g.isConnected, [vx0, y] = v.where(now), x = vx0 + (v.camDX || 0);
+      rideVX += ((x - rideX) / dt - rideVX) * Math.min(1, dt * 8); rideX = x;   // (its speed, smoothed)
+      const W = vb[2], H = Math.min(vb[3], (wrapH || 300) / camU);
+      const tx = !on ? camLeft : W >= 800 ? vb[0] : clamp(x + clamp(rideVX * 0.45, -W * 0.22, W * 0.22) - W / 2, 0, 800 - W);
+      const ty = !on ? camTop : clamp(y - H * 0.72, 90, 590 - H);
+      [camLeft, camVX] = smoothDamp(camLeft, tx, camVX, 0.38, dt);
+      [camTop, camVY] = smoothDamp(camTop, ty, camVY, 0.55, dt);
+      slide(+(-(camLeft - vb[0]) * camU).toFixed(1), +(-(camTop - vb[1]) * camU).toFixed(1), 0);
+      // (keeps riding along while it moves, and a moment longer until the camera has settled)
+      const still = Math.abs(camVX) < 1.5 && Math.abs(camVY) < 1.5 && Math.abs(tx - camLeft) < 0.6 && Math.abs(ty - camTop) < 0.6;
+      if (still && (!on || !v.moving)) { rideV = null; return; }
+      rideRAF = requestAnimationFrame(rideFrame);
     }
     // the right end of what the camera can show (phones: the end of the island; wide screens: the edge of the screen)
     function viewRightEnd() {
@@ -1472,6 +1549,7 @@ const Scene = (() => {
       const gameBottom = game ? game.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(game).paddingBottom) || 0) : r.bottom;
       const under = gameBottom - r.bottom > 40;         // (the card is under the city: phones held upright, computers)
       const refH = under ? gameBottom - r.top : r.height;
+      wrapH = r.height;
       // close up on phones; on wide screens (computers, tablets sideways) a little further out; on the title
       // screen further out still, under the logo. (With the card underneath, the city behind it counts too:
       // on a phone about 300 units show above a question, a bit more than before, so it's easier to follow.)
@@ -1538,10 +1616,11 @@ const Scene = (() => {
     // back row = behind the houses; pavement = behind the cars on the road; bike lane = in front
     const layerFor = (y) => q(y < BACK_Y ? 'backLayer' : y < ROAD_Y ? 'midLayer' : 'frontLayer');
     /* Bobo walks to (x, y); resolves when there. */
-    function walkTo(x, y, msWanted = 0, ease = 'ease-in-out') {
+    // cont: more steps follow right after this one (so Bobo keeps walking: no stopping, no restarting the steps)
+    function walkTo(x, y, msWanted = 0, ease = 'ease-in-out', cont = false) {
       const [cx, cy] = walkPos;
       const dist = Math.hypot(x - cx, y - cy);
-      const ms = msWanted || Math.max(300, Math.min(2000 / Math.min(1, s.speed), dist * 5.5 / s.speed));
+      const ms = msWanted || Math.max(300, dist * PACE * 1.15 / s.speed);   // (the same pace near and far)
       walker.style.transitionTimingFunction = ease;
       // switch layers at the start of a step (always in the side street, where nothing overlaps)
       const layer = layerFor(y);
@@ -1555,17 +1634,43 @@ const Scene = (() => {
       walker.style.transitionDuration = ms + 'ms';
       walker.style.transform = `translate(${x - 400}px, ${y - 400}px) scale(${depthK(y).toFixed(3)})`;
       walkEnd = performance.now() + ms;
-      camTo(x, ms, y);
+      camTo(x, ms, y, false, ease);   // (the camera moves the same way: no stop-and-go at the corners)
       placeBubble(ms);
-      monkey.classList.toggle('walking', dist > 4);
-      monkey.classList.toggle('running', dist > 4 && s.speed > 1.2);
-      walker.classList.toggle('pedaling', dist > 4);
+      const moving = dist > 4 || cont;
+      monkey.classList.toggle('walking', moving);
+      monkey.classList.toggle('running', moving && s.speed > 1.2);
+      walker.classList.toggle('pedaling', moving);
       if (Math.abs(x - cx) > 2) rideDir.setAttribute('transform', `scale(${x < cx ? -RIDE_SC : RIDE_SC} ${RIDE_SC})`);
       const towardsUs = y - cy > Math.abs(x - cx);
       rideDir.querySelector('.rv-front').style.display = towardsUs ? '' : 'none';
       rideDir.querySelector('.rv-back').style.display = towardsUs ? 'none' : '';
       clearTimeout(walkTimer);
-      return new Promise((done) => { walkTimer = setTimeout(() => { monkey.classList.remove('walking', 'running'); walker.classList.remove('pedaling'); done(); }, ms); });
+      return new Promise((done) => { walkTimer = setTimeout(() => { if (!cont) { monkey.classList.remove('walking', 'running'); walker.classList.remove('pedaling'); } done(); }, ms); });
+    }
+    /* A walk along a path is one smooth movement: it speeds up at the start, keeps the same pace round the corners
+       (no stopping at each one) and slows down at the end. The start and end curves meet the walking pace exactly
+       (the first one ends, the last one starts, at 1.5 times their average speed, and they take 1.5 times as long). */
+    const PACE = 5.5;   // ms per city unit, walking
+    const EASE_IN = 'cubic-bezier(.4, 0, .6, .4)', EASE_OUT = 'cubic-bezier(.4, .6, .6, 1)';
+    function legPlan(from, path, pace) {
+      const legs = [];
+      let prev = from;
+      path.forEach((p) => { const d = Math.hypot(p[0] - prev[0], p[1] - prev[1]); if (d > 0.5) legs.push({ p, d }); prev = p; });
+      const n = legs.length;
+      legs.forEach((l, k) => {
+        if (n === 1) { l.ease = 'ease-in-out'; l.ms = Math.max(300, l.d * pace * 1.15); return; }
+        const end = k === 0 || k === n - 1;
+        l.ease = k === 0 ? EASE_IN : k === n - 1 ? EASE_OUT : 'linear';
+        l.ms = Math.max(end ? 150 : 50, l.d * pace * (end ? 1.5 : 1));
+      });
+      return legs;
+    }
+    // the zebra crossings on a path (the steps that go across the road)
+    function crossingsOn(from, path) {
+      const out = [];
+      let prev = from;
+      path.forEach((p) => { if ((p === CROSS_B || p === CROSS_F) && Math.abs(prev[1] - p[1]) > 20) out.push(p); prev = p; });
+      return out;
     }
     // Plan a route: between the back and front rows Bobo always goes through the side street
     function route(from, to) {
@@ -1617,13 +1722,29 @@ const Scene = (() => {
         if (on) q('bubble').classList.add('hide');
       },
       place,
-      // the camera looks at something for a moment (hold: Bobo's words don't bring it back before then).
-      // When Bobo fits on the screen too, it shows both (on a phone Bobo stays in the picture whenever he can)
+      // The camera looks at something for a moment, gliding over calmly (never a jump), and says how long that
+      // takes (ms). hold: Bobo's words don't bring it back before then. When Bobo fits on the screen too, it shows
+      // both (on a phone Bobo stays in the picture whenever he can).
       look(x, hold = 0) {
         lookHold = performance.now() + hold;
-        const W = vb[2], seen = follow && W < 800 && !walker.classList.contains('inside');
-        if (seen && Math.abs(x - walkPos[0]) < W * 0.6) x = (x + walkPos[0]) / 2;
-        camTo(x, 900, camFocusY, true);
+        const W = vb[2];
+        if (!follow || W >= 800) return 0;
+        if (!walker.classList.contains('inside') && Math.abs(x - walkPos[0]) < W * 0.6) x = (x + walkPos[0]) / 2;
+        const far = Math.abs(clamp(x - W / 2, 0, 800 - W) - camLeft);
+        if (far < 3) return 0;
+        const ms = clamp(far * 5, 1000, 2400);
+        camTo(x, ms, camFocusY, true);
+        return ms;
+      },
+      // …and back to Bobo (only if he isn't in the picture already); says how long that takes
+      lookBack() {
+        lookHold = 0;
+        const W = vb[2];
+        if (!follow || W >= 800 || walker.classList.contains('inside')) return 0;
+        if (walkPos[0] > camLeft + W * 0.15 && walkPos[0] < camLeft + W * 0.85) return 0;
+        const ms = clamp(Math.abs(clamp(walkPos[0] - W / 2, 0, 800 - W) - camLeft) * 4.5, 900, 2000);
+        camTo(walkPos[0], ms, walkPos[1], true);
+        return ms;
       },
       time: () => time,
       // wait, but stop if a new situation started meanwhile
@@ -1631,11 +1752,14 @@ const Scene = (() => {
       async go(to) {
         const g = gen, path = route(walkPos, to), id = 'walk' + ++crossIds;
         try {
-          for (const p of path) {
-            const crossing = (p === CROSS_B || p === CROSS_F) && Math.abs(walkPos[1] - p[1]) > 20;
-            if (crossing) { await claimRoad(id, CROSS_STRETCH(p[0]), s.w); guard(g); }
-            await walkTo(p[0], p[1]); guard(g);
-            if (crossing) freeRoad(id);
+          // a zebra crossing on the way: wait for a gap before setting off (then the cars stop for Bobo),
+          // so the walk itself never stops halfway
+          const cross = crossingsOn(walkPos, path);
+          if (cross.length) { await claimRoad(id, [].concat(...cross.map((p) => CROSS_STRETCH(p[0]))), s.w); guard(g); }
+          const legs = legPlan(walkPos, path, PACE / s.speed);
+          for (let k = 0; k < legs.length; k++) {
+            await walkTo(legs[k].p[0], legs[k].p[1], legs[k].ms, legs[k].ease, k < legs.length - 1); guard(g);
+            if (cross.includes(legs[k].p)) freeRoad(id);   // (across: the cars can go again)
           }
         } finally { freeRoad(id); }
       },
@@ -1687,15 +1811,26 @@ const Scene = (() => {
         s.buddies.slice().forEach((m, k) => (async () => { await s.w(300 * k); await m.go(homes[m.kind] || P.door); await m.enter(); })().catch(() => {}));
       },
       // a reward appears: it pops in, a glowing ring pulses around it and stars burst out (so it's easy to notice)
+      // (the camera first glides over to where it'll be, calmly, so you see it happen; it stays in the picture
+      // for a good moment, and then the camera glides back to Bobo)
       reveal(keys, x, y) {
-        [].concat(keys).forEach((k) => { const el = q(k); s.show(k); if (el) restartAnim(el, 'reveal'); });
-        s.look(x);
-        const g = document.createElementNS(NS, 'g');
-        g.setAttribute('transform', `translate(${x} ${y})`);
-        g.innerHTML = '<circle class="ring" r="22"/><circle class="ring" r="22" style="animation-delay:.35s"/><circle class="ring" r="22" style="animation-delay:.7s"/>';
-        q('fxTop').appendChild(g);
-        setTimeout(() => g.remove(), 2400);
-        [[0, 0], [-26, -10], [26, -12], [-12, 18], [14, 16]].forEach(([dx, dy], k) => setTimeout(() => s.sparkle(x + dx, y + dy), k * 160));
+        revealing = (async () => {
+          const there = s.look(x, 9000);   // (nothing Bobo says brings the camera back while the reward is shown)
+          if (there) await s.w(there + 200);
+          [].concat(keys).forEach((k) => { const el = q(k); s.show(k); if (el) restartAnim(el, 'reveal'); });
+          sfx('payoff');
+          const g = document.createElementNS(NS, 'g');
+          g.setAttribute('transform', `translate(${x} ${y})`);
+          g.innerHTML = '<circle class="ring" r="22"/><circle class="ring" r="22" style="animation-delay:.35s"/><circle class="ring" r="22" style="animation-delay:.7s"/>';
+          q('fxTop').appendChild(g);
+          setTimeout(() => g.remove(), 2400);
+          [[0, 0], [-26, -10], [26, -12], [-12, 18], [14, 16]].forEach(([dx, dy], k) => setTimeout(() => s.sparkle(x + dx, y + dy), k * 160));
+          await s.w(1600);
+          // (the camera stays there, the card appears, and the player looks at it as long as they like;
+          // it glides back to Bobo when the next thing starts, see event)
+        })();
+        revealing.catch(() => {});
+        return revealing;
       },
       /* ── getting around ──
          The first choice of the game (bike or car to school) decides how Bobo gets around town.
@@ -1732,21 +1867,22 @@ const Scene = (() => {
       },
       // Bobo rides along a path; the others follow in a line just behind
       async ridePath(points, others = [], speed = 0.13) {
-        const legs = [];
-        let prev = walkPos.slice();
-        points.forEach((p) => { legs.push([p, Math.max(450, Math.hypot(p[0] - prev[0], p[1] - prev[1]) / speed)]); prev = p; });
+        // (one smooth ride, like walking: speeds up, the same pace round the corners, slows down; see legPlan)
+        const plan = legPlan(walkPos.slice(), points, 1 / speed);
+        if (!plan.length) return;
+        const legs = plan.map((l) => [l.p, l.ms, l.ease]);
         const last = legs.length - 1, from = legs.length > 1 ? legs[last - 1][0] : walkPos;
         const along = [Math.sign(legs[last][0][0] - from[0]), Math.sign(legs[last][0][1] - from[1])];
         const follow = others.map((r, k) => (async () => {
           await sleep(420 * (k + 1));
           for (let n = 0; n < legs.length; n++) {
-            const [p, ms] = legs[n], back = n === last ? 20 * (k + 1) : 0;
-            await r.move(p[0] - along[0] * back, p[1] - along[1] * back, ms, n === last ? 'ease-out' : 'linear');
+            const [p, ms, ease] = legs[n], back = n === last ? 20 * (k + 1) : 0;
+            await r.move(p[0] - along[0] * back, p[1] - along[1] * back, ms, ease);
           }
         })().catch(() => {}));
         for (let n = 0; n < legs.length; n++) {
           const g = gen;
-          await walkTo(legs[n][0][0], legs[n][0][1], legs[n][1], n === 0 ? 'ease-in' : n === last ? 'ease-out' : 'linear');
+          await walkTo(legs[n][0][0], legs[n][0][1], legs[n][1], legs[n][2], n < last);
           guard(g);
         }
         await Promise.all(follow);
@@ -1921,7 +2057,7 @@ const Scene = (() => {
           placeQuiet(P.station); s.inside(true, true); s.hide('trains');
           camTo(800, 800, 316); await s.w(800);
           const tr = s.vehicle('trainFx', TRAIN, Math.min(1600, viewRightEnd() + 300), 316, -1, 0.95);
-          tr.cam = true;
+          tr.cam = true; tr.camDX = 93;   // (centred on the carriages, where Bobo is)
           sfx('choo');
           await tr.move(139, 316, 3200, 'ease-out');
           tr.cam = false;
@@ -1966,7 +2102,8 @@ const Scene = (() => {
         const g = document.createElementNS(NS, 'g');
         g.innerHTML = `<g class="veh">${inner}</g>`;
         g.classList.add('vehicle');
-        q(layer).appendChild(g);
+        // (on the main road: the far lane goes behind the near lane's cars, the near lane in front of everything)
+        q(layer === 'roadFx' && y <= (LANE_A + LANE_B) / 2 ? 'roadFxA' : layer).appendChild(g);
         const v = { g, x, y };
         const k = () => fixedScale || depthK(y);
         const set = () => { g.style.transform = `translate(${v.x}px, ${v.y}px) scale(${(k() * dir).toFixed(3)}, ${k().toFixed(3)})`; };
@@ -1986,17 +2123,11 @@ const Scene = (() => {
           let spd = v0, last = performance.now();
           v.path = null; v.vel = dx * spd;
           g.style.transition = 'opacity .6s'; g.classList.add('moving');
-          // the camera glides over to the car first (if it isn't already looking at it), then rides along with it
-          let camFrom = 0;
-          if (v.cam) {
-            const W = vb[2], l = viewLeft(), far = Math.max(0, l - v.x + W * 0.3, v.x - (l + W * 0.7));
-            const ms = clamp(far * 3.2, 450, 900);   // (also up or down to the road: never a jump)
-            camTo(v.x, ms, v.y);
-            camFrom = performance.now() + ms;
-          }
+          v.moving = true;
+          if (v.cam) rideStart(v);   // (the camera rides along, see rideFrame)
           const p = new Promise((done, fail) => {
             const frame = (now) => {
-              if (gen !== g0 || !g.isConnected) { v.vel = 0; fail(CANCEL); return; }
+              if (gen !== g0 || !g.isConnected) { v.vel = 0; v.moving = false; fail(CANCEL); return; }
               const dt = Math.min(0.05, (now - last) / 1000), rem = (x2 - v.x) * dx;
               last = now;
               let gap = Infinity, leadV = vmax;
@@ -2015,12 +2146,11 @@ const Scene = (() => {
               const step = spd * dt;
               if (stop && rem <= step + 0.3) {
                 v.x = x2; v.vel = 0; set(); g.classList.remove('moving');
-                if (v.cam) camTo(x2, 300, v.y);
+                v.moving = false;
                 done(); return;
               }
               v.x += dx * step; v.vel = dx * spd; set();
-              if (v.cam && now >= camFrom) camTo(v.x, 0, v.y);   // (follows the car where it really is, even in traffic)
-              if (!stop && rem <= step) { done(); return; }
+              if (!stop && rem <= step) { v.moving = false; done(); return; }
               requestAnimationFrame(frame);
             };
             requestAnimationFrame(frame);
@@ -2033,8 +2163,9 @@ const Scene = (() => {
           v.path = { x0, y0, x1: x2, y1: y2, t0: performance.now(), ms: Math.max(1, ms), ease };
           v.x = x2; v.y = y2;
           g.classList.add('moving');   // (exhaust puffs while it drives)
-          clearTimeout(v.stop); v.stop = setTimeout(() => g.classList.remove('moving'), ms);
-          if (v.cam) camTo(x2, ms, y2, false, ease);
+          v.moving = true;
+          clearTimeout(v.stop); v.stop = setTimeout(() => { g.classList.remove('moving'); v.moving = false; }, ms);
+          if (v.cam) rideStart(v);   // (the camera rides along, see rideFrame)
           g.style.transition = `transform ${ms}ms ${ease}, opacity .6s`; set();
           const p = s.w(ms); p.catch(() => {});   // (fine to not wait for it)
           return p;
@@ -2062,7 +2193,7 @@ const Scene = (() => {
         g.classList.add('buddy');
         q('buddies').appendChild(g);
         const b = { g, pos: from, kind };
-        const set = (x, y, ms) => {
+        const set = (x, y, ms, ease = 'linear') => {
           const layer = y < BACK_Y ? q('backLayer') : y < ROAD_Y ? q('buddies') : q('frontLayer');
           if (g.parentNode !== layer) {
             // (moving to another layer would skip the slide: settle where we are first)
@@ -2070,26 +2201,28 @@ const Scene = (() => {
             g.style.transition = 'none';
             void g.getBoundingClientRect();
           }
-          g.style.transition = ms ? `transform ${ms}ms linear, opacity .4s` : 'none'; g.style.transform = `translate(${x}px, ${y}px) scale(${depthK(y).toFixed(3)})`;
+          g.style.transition = ms ? `transform ${ms}ms ${ease}, opacity .4s` : 'none'; g.style.transform = `translate(${x}px, ${y}px) scale(${depthK(y).toFixed(3)})`;
         };
         set(from[0], from[1], 0); void g.getBoundingClientRect();
-        b.walk = (x, y) => {
-          const ms = Math.max(b.run ? 200 : 300, Math.hypot(x - b.pos[0], y - b.pos[1]) * (b.run ? 2.4 : 5.5));
-          b.pos = [x, y]; set(x, y, ms);
-          if (b.cam) camTo(x, ms, y);
+        // (a single step starts and stops gently; b.go strings steps together without stopping, like Bobo)
+        b.walk = (x, y, msWanted = 0, ease = 'ease-in-out', cont = false) => {
+          const ms = msWanted || Math.max(b.run ? 200 : 300, Math.hypot(x - b.pos[0], y - b.pos[1]) * (b.run ? 2.4 : PACE) * 1.15);
+          b.pos = [x, y]; set(x, y, ms, ease);
+          if (b.cam) camTo(x, ms, y, false, ease);
           g.classList.add('walking'); g.classList.toggle('running', !!b.run);
-          const p = (b.free ? sleep(ms) : s.w(ms)).finally(() => g.classList.remove('walking', 'running')); p.catch(() => {});
+          const p = (b.free ? sleep(ms) : s.w(ms)).finally(() => { if (!cont) g.classList.remove('walking', 'running'); }); p.catch(() => {});
           return p;
         };
         // walk somewhere, through the side street if it's between the back and the front
         b.go = async (to) => {
           const path = route(b.pos, to), id = 'walk' + ++crossIds;
           try {
-            for (const p of path) {
-              const crossing = (p === CROSS_B || p === CROSS_F) && Math.abs(b.pos[1] - p[1]) > 20;
-              if (crossing) await claimRoad(id, CROSS_STRETCH(p[0]), b.free ? sleep : s.w);
-              await b.walk(p[0], p[1]);
-              if (crossing) freeRoad(id);
+            const cross = crossingsOn(b.pos, path);
+            if (cross.length) await claimRoad(id, [].concat(...cross.map((p) => CROSS_STRETCH(p[0]))), b.free ? sleep : s.w);
+            const legs = legPlan(b.pos, path, b.run ? 2.4 : PACE);
+            for (let k = 0; k < legs.length; k++) {
+              await b.walk(legs[k].p[0], legs[k].p[1], legs[k].ms, legs[k].ease, k < legs.length - 1);
+              if (cross.includes(legs[k].p)) freeRoad(id);
             }
           } finally { freeRoad(id); }
         };
@@ -2408,7 +2541,7 @@ const Scene = (() => {
       // for a moment, to a reward or the cows, it comes back to Bobo first: on a phone he's always followed)
       if (text && follow && !walker.classList.contains('inside') && performance.now() > lookHold) {
         const l0 = viewLeft();
-        if (walkPos[0] < l0 + 12 || walkPos[0] > l0 + vb[2] - 12) camTo(walkPos[0], 700, walkPos[1]);
+        if (walkPos[0] < l0 + 12 || walkPos[0] > l0 + vb[2] - 12) s.lookBack();
       }
       const left = viewLeft(), onScreen = walkPos[0] > left - 10 && walkPos[0] < left + vb[2] + 10;
       if (!text || walker.classList.contains('inside') || !onScreen) { b.classList.add('hide'); return; }
@@ -2502,7 +2635,10 @@ const Scene = (() => {
       event(id) {
         begin();
         const g = gen;
-        return s.arrive().then(() => ACTIONS[id].ev(s)).catch((e) => { if (e !== CANCEL) throw e; }).then(() => g === gen);
+        // (if the camera is still over at a reward, it glides back to Bobo first)
+        const back = s.lookBack();
+        return (back ? s.w(back + 100) : Promise.resolve()).then(() => s.arrive()).then(() => ACTIONS[id].ev(s))
+          .catch((e) => { if (e !== CANCEL) throw e; }).then(() => g === gen);
       },
       /* Plays what the choice does. Resolves when the animation is finished. */
       outcome(id, good) {
@@ -2534,13 +2670,22 @@ const Scene = (() => {
       },
       onCarTrip: (fn) => { hooks.carTrip = fn; },   // fn() whenever Bobo gets into the car for a trip around town   // fn(key) → that speech bubble line in the current language
       /* A reward 2 turns later (if Bobo was away on a trip, Bobo comes back first) */
+      // (resolves once the reward has been seen and the camera is back on Bobo)
       payoff(id) {
         begin();
-        return s.arrive().catch((e) => { if (e !== CANCEL) throw e; }).then(() => ACTIONS[id].pay(s));
+        return s.arrive().catch((e) => { if (e !== CANCEL) throw e; })
+          .then(() => { revealing = null; ACTIONS[id].pay(s); return revealing; })
+          .catch((e) => { if (e !== CANCEL) throw e; });
       },
       eclipse,
       // the happy ending: a whale comes to say hello
-      whale() { s.hide('boats'); s.show('whale'); s.look(600, 4200); },
+      async whale() {
+        const there = s.look(600, 9000);
+        await sleep(there + 150);
+        s.hide('boats'); s.show('whale'); sfx('payoff');
+        await sleep(2600);
+        await sleep(s.lookBack());
+      },
       /* the end of the game: everyone goes home */
       goHome() { begin(); return s.travel(P.home).catch(() => {}); },
       // for the title screen: a happy, clean city
@@ -2566,18 +2711,12 @@ const Scene = (() => {
       },
       // where Bobo is on the screen (the middle of him) and how tall he looks, in pixels
       // (worked out from where he stands in the city: the browser's box for a scaled figure can be a bit off)
+      // where Bobo is on the screen: the middle of him, and how tall he looks (an invisible box around him, measured
+      // by the browser itself, so it's right on every phone: iPhones leave the camera's slide out of getScreenCTM)
       boboScreen() {
-        const m = svg.getScreenCTM();
-        if (!m) return null;
-        let [x, y] = walkPos;
-        if (performance.now() < walkEnd) {   // (mid-walk: where he is right now)
-          const t = new DOMMatrixReadOnly(getComputedStyle(walker).transform);
-          x = 400 + t.m41; y = 400 + t.m42;
-        }
-        const h = HEAD_H * depthK(y), p = svg.createSVGPoint();
-        p.x = x; p.y = y - h * 0.55;
-        const r = p.matrixTransform(m);
-        return [r.x, r.y, h * m.a];
+        const r = q('boboBox').getBoundingClientRect();
+        if (!r.height) return null;
+        return [r.left + r.width / 2, r.top + r.height * 0.5, r.height];
       },
       async titleGo(line) {
         gen++;                                                      // (stop playing…)

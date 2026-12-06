@@ -588,10 +588,11 @@
     const game = G, ch = CHOICES[idx];
     cardWait();
     sayLine(() => '');
-    await Promise.race([scene.payoff(ch.id), wait(25000)]);   // (Bobo may come back from a trip first)
+    // (Bobo may come back from a trip first; then the camera glides over, the reward appears with its chime and
+    // stays in the picture for a good moment, and the camera glides back to Bobo, see scene.js reveal)
+    await Promise.race([scene.payoff(ch.id), wait(25000)]);
     if (G !== game) return;
-    Sound.play('payoff');
-    await wait(1400);          // let the reward appear in the city first
+    await wait(250);
     if (G !== game) return;
     scene.react('yay');
     sayLine((sy) => sy.choices[idx][3]);
@@ -621,13 +622,11 @@
       scene.setWeather('clear');
       await wait(600);
       if (G !== game) return;
-      scene.whale();
-      Sound.play('payoff');
-      await wait(1200);
+      await scene.whale();   // (the camera glides out to sea, the whale comes up with a chime, and back to Bobo)
       if (G !== game) return;
       scene.react('yay');
       sayLine((sy) => sy.whale);
-      await wait(2800);
+      await wait(2400);
       if (G !== game) return;
       $('#card').classList.remove('card-wait');
     }
@@ -782,6 +781,23 @@
   }
   const frames = (n) => new Promise((done) => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : done()); f(); });
   let irisBusy = false;
+  // Leaving a finished game: the big text card steps aside first and the camera settles on Bobo, so the circle
+  // closes on him (not on the text)
+  let leaving = false;
+  async function leaveGame(render, to = null) {
+    if (leaving || irisBusy) return;
+    leaving = true;
+    try {
+      const c = $('#card');
+      if (c && scene && $('#game')) {
+        c.classList.add('card-wait');
+        await wait(280);
+        c.style.display = 'none';   // (the city gets the whole screen and the camera glides to Bobo)
+        await wait(700);
+      }
+      await iris(render, scene && $('#game') && scene.boboScreen(), to);
+    } finally { leaving = false; }
+  }
   async function iris(render, from = null, to = null) {
     if (irisBusy) return;
     irisBusy = true;
@@ -793,7 +809,7 @@
       const mid = () => [innerWidth / 2, innerHeight / 2, 0];
       const far = (x, y) => Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 4;
       const [x0, y0, h0] = from || mid();
-      const ring = Math.max(56, (h0 || 0) * 1.1);              // (just around Bobo)
+      const ring = Math.max(60, (h0 || 0) * 0.95);             // (just around Bobo: all of him, head to feet)
       await irisTo(x0, y0, far(x0, y0), ring, 800);
       await wait(from ? 450 : 120);
       await irisTo(x0, y0, ring, 0, 280);
@@ -802,7 +818,7 @@
       await frames(2);                                         // (the new screen gets drawn in the dark…)
       await wait(300);                                         // (…and settles)
       const [x1, y1, h1] = (typeof to === 'function' ? to() : to) || mid();
-      const ring1 = Math.max(56, (h1 || 0) * 1.1);
+      const ring1 = Math.max(60, (h1 || 0) * 0.95);
       await irisTo(x1, y1, 0, ring1, 280);
       await wait(to ? 300 : 80);
       await irisTo(x1, y1, ring1, far(x1, y1), 800);
@@ -866,12 +882,12 @@
         else lessonsDone();
         break;
       case 'takeaways': G.lessonFrom = G.made.length; toTakeaways(); break;
-      case 'playAgain': iris(startGame, scene && $('#game') && scene.boboScreen()); break;
-      case 'menu': iris(renderTitle, scene && $('#game') && scene.boboScreen(), () => titleScene && titleScene.boboScreen()); break;
+      case 'playAgain': leaveGame(startGame); break;
+      case 'menu': leaveGame(renderTitle, () => titleScene && titleScene.boboScreen()); break;
       case 'home':
         if (G && !G.ending && $('#game')) {
           if (await confirmBox(t('quit'))) renderTitle();
-        } else if (G && G.ending && $('#game')) iris(renderTitle, scene.boboScreen(), () => titleScene && titleScene.boboScreen());
+        } else if (G && G.ending && $('#game')) leaveGame(renderTitle, () => titleScene && titleScene.boboScreen());
         else renderTitle();
         break;
       case 'pagePrev': gamesPage--; renderGames(); break;

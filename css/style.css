@@ -637,8 +637,9 @@ p { text-wrap: pretty; }
 .spin { transform-box: fill-box; transform-origin: center; animation: spin 3.2s linear infinite; }
 .fast-spin { animation-duration: 0.4s; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.balloon { animation: balloon 3s ease-in-out infinite alternate; }
-@keyframes balloon { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-5px) rotate(2deg); } }
+/* party balloons sway on their strings, around the knot on the fence post (scene.js sets each knot as its origin) */
+.balloon { transform-box: view-box; animation: balloon 3s ease-in-out infinite alternate; }
+@keyframes balloon { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg); } }
 .ac-air path { stroke: #bfe9ff; stroke-width: 2.5; fill: none; stroke-linecap: round; animation: acAir 0.9s linear infinite; }
 @keyframes acAir { from { transform: translateX(0); opacity: 1; } to { transform: translateX(12px); opacity: 0; } }
 .bubbles-up circle { animation: bubbleUp 1.8s ease-out infinite; }

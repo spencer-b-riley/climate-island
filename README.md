@@ -82,10 +82,22 @@ Unraveling Communication and Acceptance Challenges" at the University of St. Gal
 - The camera is close up (closest on phones, a little further out on computers) and follows Bobo,
   cars, bikes and trains around, so the action is big and easy to see. To stay smooth it only moves
   when Bobo nears the edge of the middle of the view, and it slides just a few GPU layers
-- On phones Bobo is always followed: the camera rides along with every car and train he's in (frame
-  by frame, so it keeps up even in traffic), waits where he'll come back into town (the trip to
-  Grandma's), and comes back to him when he talks after a quick look at a reward. Nobody waits long
-  at the roadside: after 3 s the other cars stop for the family car
+- On phones Bobo is always followed: a ride-along camera follows every car and train he's in frame by
+  frame (like a spring: it speeds up and slows down smoothly, keeps the car near the middle with a bit
+  of room in front, and centres a train on its carriages), so it keeps up even at full speed, and it
+  waits where he'll come back into town (the trip to Grandma's). Nobody waits long at the roadside:
+  after 3 s the other cars stop for the family car
+- Walking is one smooth movement: Bobo and his friends speed up gently, keep the same pace round the
+  corners (no stopping at each one), and slow down at the end; at a zebra crossing they wait for a
+  gap before setting off, never halfway. Bobo never teleports (he always walks there)
+- A reward (two turns after a green choice): the camera glides over calmly, the reward appears once
+  it's there (with its chime and sparkles), and if it's across town the camera stays there until the
+  player taps Continue, then glides back to Bobo
+- The family car in the far lane is drawn behind the oncoming cars in the near lane
+- The circle at the end of a game: the text card steps aside first and the camera settles on Bobo,
+  then the circle closes on him (measured from what's really on the screen, so it's right on iPhones)
+- Houses have detailed roofs (rows of tiles, a shady side, eaves, a ridge cap and a round attic window
+  that lights up at night); the party balloons are tied to the corners of the party table
 - The zoom never changes when the text card does (a question, a result or a lesson card): the card
   just covers the lower part of the city, and the camera glides to keep Bobo above it. (Re-zooming on
   every card made the whole city get redrawn, so houses flashed, and it was hard to follow on phones.)
