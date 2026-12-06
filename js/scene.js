@@ -1202,6 +1202,7 @@ const Scene = (() => {
           sfx('choo');
           await tr.move(325, 316, 3200, 'ease-out');
           people.forEach((m) => m.fade(false)); s.inside(true); await s.w(900);   // all aboard!
+          tr.cam = true;   // (Bobo's on the train: the camera goes with it to the end of the island)
           await tr.move(1700, 316, 3400, 'ease-in'); tr.remove(); s.show('trains');
           people.forEach((m) => m.remove());
           if (s.remote) s.remote.people = [];
@@ -1217,9 +1218,12 @@ const Scene = (() => {
           s.inside(true);
           const ride = await s.carOut(BACK_FAMILY, headBack(-6, '#6b4423') + headBack(0, '#a0703f', .9) + headBack(6, '#8b5a2b', .85), -150);
           sfx('honk');
-          await ride.drive(-160, { stop: false });   // (off over the bridge to Grandma's)
+          ride.cam = true;   // (Bobo's in the car: the camera follows it to the end of the island)
+          await ride.drive(-60, { stop: false });
           s.roadFree();
-          await ride.drive(-650, { stop: false }); ride.remove();
+          // off over the bridge to Grandma's: the game goes on right away (it doesn't wait for the car to get far)
+          ride.cam = false;
+          ride.drive(-650, { stop: false }).then(() => ride.remove(), () => ride.remove());
           s.away = 'car';
         },
         apply(s) { s.traffic++; s.hide('parkedCar'); },
@@ -1422,17 +1426,18 @@ const Scene = (() => {
     const pans = container.querySelectorAll('.bd-pan');
     let vb = [0, 0, 800, 500], camFocus = 400, camFocusY = 454, follow = false;
     let camLeft = 0, camTop = 0, camKey = '', zoomKey = '', camU = 1;   // (camU: screen pixels per city unit)
+    let lookHold = 0;   // (until when the camera keeps looking at something else, see s.look)
     const CAM_BOX = [-300, -60, 1400, 700];   // (all the camera can ever see, with room to spare)
-    function slide(tx, ty, ms) {
+    function slide(tx, ty, ms, ease = 'ease-in-out') {
       const key = `${tx} ${ty}`;
       if (key === camKey) return;
       camKey = key;
-      const tr = ms ? `transform ${Math.round(ms)}ms ease-in-out` : 'none';
+      const tr = ms ? `transform ${Math.round(ms)}ms ${ease}` : 'none';
       svgs.forEach((el) => { el.style.transition = tr; el.style.transform = `translate3d(${tx}px, ${ty}px, 0)`; });
       pans.forEach((el) => { el.style.transition = tr; el.style.transform = `translate3d(0, ${ty}px, 0)`; });
       clearTimeout(cullTimer); cullTimer = setTimeout(cullAnims, ms + 60);
     }
-    function camTo(x, ms = 0, y = camFocusY, snap = false) {
+    function camTo(x, ms = 0, y = camFocusY, snap = false, ease = 'ease-in-out') {
       camFocus = x; camFocusY = y;
       const r = container.getBoundingClientRect();
       if (!follow || !r.height) { camLeft = vb[0]; camTop = vb[1]; slide(0, 0, 0); return; }
@@ -1445,7 +1450,13 @@ const Scene = (() => {
       // up and down: Bobo's feet a little below the middle (only moves for a real change, like going to school)
       const wantTop = clamp(y - H * 0.76, 90, 590 - H);
       if (snap || Math.abs(wantTop - camTop) > H * 0.1) camTop = wantTop;
-      slide(+(-(camLeft - vb[0]) * camU).toFixed(1), +(-(camTop - vb[1]) * camU).toFixed(1), ms);
+      slide(+(-(camLeft - vb[0]) * camU).toFixed(1), +(-(camTop - vb[1]) * camU).toFixed(1), ms, ease);
+    }
+    // the right end of what the camera can show (phones: the end of the island; wide screens: the edge of the screen)
+    function viewRightEnd() {
+      if (!follow || vb[2] < 800) return 800;
+      const r = container.getBoundingClientRect();
+      return 800 + Math.max(0, (r.width - 800 * camU) / 2) / camU;
     }
     function applyZoom() {
       const r = container.getBoundingClientRect();
@@ -1606,7 +1617,14 @@ const Scene = (() => {
         if (on) q('bubble').classList.add('hide');
       },
       place,
-      look(x) { camTo(x, 900); },
+      // the camera looks at something for a moment (hold: Bobo's words don't bring it back before then).
+      // When Bobo fits on the screen too, it shows both (on a phone Bobo stays in the picture whenever he can)
+      look(x, hold = 0) {
+        lookHold = performance.now() + hold;
+        const W = vb[2], seen = follow && W < 800 && !walker.classList.contains('inside');
+        if (seen && Math.abs(x - walkPos[0]) < W * 0.6) x = (x + walkPos[0]) / 2;
+        camTo(x, 900, camFocusY, true);
+      },
       time: () => time,
       // wait, but stop if a new situation started meanwhile
       async w(ms) { const g = gen; await sleep(ms); guard(g); },
@@ -1638,7 +1656,7 @@ const Scene = (() => {
       burst() { s.flash('plantBurst', 2600); },
       // The family car backs out of the driveway (seen from behind) and drives off along the street (dad drives)
       async carOut(back, heads = headBack(-5, '#6b4423'), toX = 232) {
-        await s.roadClear([['A', Math.min(toX, 434) - (toX < 0 ? 330 : 100), 475]]);   // (dad looks both ways and goes when it's clear)
+        await s.roadClear([['A', Math.min(toX, 434) - 100, 475]]);   // (dad looks both ways and goes when it's clear by the driveway)
         s.hide('parkedCar');
         const r = s.vehicle('roadFx', `<g transform="scale(.94)">${carRear('#e63946', heads)}</g>`, 434, 442, 1);
         r.carry(true);
@@ -1839,13 +1857,19 @@ const Scene = (() => {
       async driveHome(to) {
         let r = s.remote;
         if (!r || !r.car) {
-          // dad comes to pick Bobo up
+          // dad comes to pick Bobo up. On a phone the camera stays with Bobo (it can't show both him and the house),
+          // so dad comes round the corner from the main road; on a big screen we watch him drive over from home
           const bay = s.bayFor(walkPos);
-          const fam = s.family(P.door, ['dad']); fam[0].appear();
-          await fam[0].walk(408, 452); await fam[0].enter();
-          const v = await s.carOut('');
-          v.cam = true;
-          await v.drive(232); v.remove();
+          if (follow && vb[2] < 800) {
+            s.hide('parkedCar');   // (dad took the car)
+            await s.roadClear([['A', 170, 300]]);
+          } else {
+            const fam = s.family(P.door, ['dad']); fam[0].appear();
+            await fam[0].walk(408, 452); await fam[0].enter();
+            const v = await s.carOut('');
+            v.cam = true;
+            await v.drive(232); v.remove();
+          }
           const up = s.vehicle('roadFx', `<g transform="scale(.94)">${carRear('#e63946', headBack(-5, '#6b4423'))}</g>`, 232, LANE_A, 1);
           up.carry(true); up.cam = true;
           await up.move(232, LANE_A - 14, 400, 'ease-in');
@@ -1893,10 +1917,14 @@ const Scene = (() => {
         const how = s.away;
         s.away = null;
         if (how === 'train') {
-          place(P.station); s.inside(true, true); s.hide('trains');
-          const tr = s.vehicle('trainFx', TRAIN, 1600, 316, -1, 0.95);
+          // Bobo's on the train: the camera waits where it comes in (the right end of the island) and rides along
+          placeQuiet(P.station); s.inside(true, true); s.hide('trains');
+          camTo(800, 800, 316); await s.w(800);
+          const tr = s.vehicle('trainFx', TRAIN, Math.min(1600, viewRightEnd() + 300), 316, -1, 0.95);
+          tr.cam = true;
           sfx('choo');
           await tr.move(139, 316, 3200, 'ease-out');
+          tr.cam = false;
           // everybody gets off…
           s.inside(false);
           const fam = s.family([[206, 326], [222, 326], [258, 326]]);
@@ -1911,10 +1939,14 @@ const Scene = (() => {
           } else await s.travel(P.home);
           await leave; tr.remove(); s.show('trains');
         } else if (how === 'car') {
-          s.hide('parkedCar'); place(P.home); s.inside(true, true);
-          await s.roadClear([['A', 400, 1460]]);   // (nobody in front of us on the way in)
-          const c = s.vehicle('roadFx', familyCar('#e63946'), 1400, LANE_A, -1);
-          c.carry(true); c.vel = -140;   // (already driving when it comes into view)
+          // Bobo's in the car: the camera waits at the right end of the road, and the car comes in from just out of
+          // sight (not from far away) and the camera follows it home
+          s.hide('parkedCar'); placeQuiet(P.home); s.inside(true, true);
+          camTo(800, 800, LANE_A); await s.w(800);
+          const x0 = Math.min(1400, viewRightEnd() + 50);
+          await s.roadClear([['A', x0 - 120, x0 + 60]]);   // (room to come in)
+          const c = s.vehicle('roadFx', familyCar('#e63946'), x0, LANE_A, -1);
+          c.carry(true); c.vel = -140; c.cam = true;   // (already driving when it comes into view)
           await s.carPark(c, headBack(-6, '#6b4423') + headBack(0, '#a0703f', .9) + headBack(6, '#8b5a2b', .85));
           // the whole family gets out of the parked car and goes inside; Bobo stays out
           place([444, 456]); s.inside(false);
@@ -1954,7 +1986,14 @@ const Scene = (() => {
           let spd = v0, last = performance.now();
           v.path = null; v.vel = dx * spd;
           g.style.transition = 'opacity .6s'; g.classList.add('moving');
-          if (v.cam) camTo(x2, Math.abs(x2 - v.x) / (vmax * 0.7) * 1000, v.y);
+          // the camera glides over to the car first (if it isn't already looking at it), then rides along with it
+          let camFrom = 0;
+          if (v.cam) {
+            const W = vb[2], l = viewLeft(), far = Math.max(0, l - v.x + W * 0.3, v.x - (l + W * 0.7));
+            const ms = clamp(far * 3.2, 450, 900);   // (also up or down to the road: never a jump)
+            camTo(v.x, ms, v.y);
+            camFrom = performance.now() + ms;
+          }
           const p = new Promise((done, fail) => {
             const frame = (now) => {
               if (gen !== g0 || !g.isConnected) { v.vel = 0; fail(CANCEL); return; }
@@ -1980,6 +2019,7 @@ const Scene = (() => {
                 done(); return;
               }
               v.x += dx * step; v.vel = dx * spd; set();
+              if (v.cam && now >= camFrom) camTo(v.x, 0, v.y);   // (follows the car where it really is, even in traffic)
               if (!stop && rem <= step) { done(); return; }
               requestAnimationFrame(frame);
             };
@@ -1994,7 +2034,7 @@ const Scene = (() => {
           v.x = x2; v.y = y2;
           g.classList.add('moving');   // (exhaust puffs while it drives)
           clearTimeout(v.stop); v.stop = setTimeout(() => g.classList.remove('moving'), ms);
-          if (v.cam) camTo(x2, ms, y2);
+          if (v.cam) camTo(x2, ms, y2, false, ease);
           g.style.transition = `transform ${ms}ms ${ease}, opacity .6s`; set();
           const p = s.w(ms); p.catch(() => {});   // (fine to not wait for it)
           return p;
@@ -2066,8 +2106,9 @@ const Scene = (() => {
       chop() { restartAnim(svg.querySelector('.mjump'), 'chop'); },
       // The family car wants to drive on the main road: dad looks and goes as soon as nobody is close (no car in
       // those stretches, and none coming within ~140). The cars that catch up just slow down behind him.
+      // wait for a gap in the traffic (at most 3 s: then the cars wait for us, so nobody sits there for long)
       async roadClear(stretches) {
-        for (let k = 0; k < 40 && !stretches.every(([l, x1, x2]) => laneFree(l, x1, x2, 70)); k++) await s.w(150);
+        for (let k = 0; k < 20 && !stretches.every(([l, x1, x2]) => laneFree(l, x1, x2, 70)); k++) await s.w(150);
       },
       roadFree() {},
       // a friend walks back home by themselves and goes in (it keeps going while the next scene starts)
@@ -2363,7 +2404,12 @@ const Scene = (() => {
     function say(text, ms = null) {
       const b = q('bubble'), txt = q('bubbleText'), box = q('bubbleBox');
       clearTimeout(bubbleTimer);
-      // (only when Bobo can be seen: not inside a car or a house, and on the screen)
+      // (only when Bobo can be seen: not inside a car or a house, and on the screen. If the camera looked away
+      // for a moment, to a reward or the cows, it comes back to Bobo first: on a phone he's always followed)
+      if (text && follow && !walker.classList.contains('inside') && performance.now() > lookHold) {
+        const l0 = viewLeft();
+        if (walkPos[0] < l0 + 12 || walkPos[0] > l0 + vb[2] - 12) camTo(walkPos[0], 700, walkPos[1]);
+      }
       const left = viewLeft(), onScreen = walkPos[0] > left - 10 && walkPos[0] < left + vb[2] + 10;
       if (!text || walker.classList.contains('inside') || !onScreen) { b.classList.add('hide'); return; }
       // A line too wide for the part of the city on screen (a phone sees only a slice) wraps onto two or
@@ -2494,7 +2540,7 @@ const Scene = (() => {
       },
       eclipse,
       // the happy ending: a whale comes to say hello
-      whale() { s.hide('boats'); s.show('whale'); s.look(600); },
+      whale() { s.hide('boats'); s.show('whale'); s.look(600, 4200); },
       /* the end of the game: everyone goes home */
       goHome() { begin(); return s.travel(P.home).catch(() => {}); },
       // for the title screen: a happy, clean city

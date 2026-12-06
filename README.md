@@ -82,6 +82,10 @@ Unraveling Communication and Acceptance Challenges" at the University of St. Gal
 - The camera is close up (closest on phones, a little further out on computers) and follows Bobo,
   cars, bikes and trains around, so the action is big and easy to see. To stay smooth it only moves
   when Bobo nears the edge of the middle of the view, and it slides just a few GPU layers
+- On phones Bobo is always followed: the camera rides along with every car and train he's in (frame
+  by frame, so it keeps up even in traffic), waits where he'll come back into town (the trip to
+  Grandma's), and comes back to him when he talks after a quick look at a reward. Nobody waits long
+  at the roadside: after 3 s the other cars stop for the family car
 - The zoom never changes when the text card does (a question, a result or a lesson card): the card
   just covers the lower part of the city, and the camera glides to keep Bobo above it. (Re-zooming on
   every card made the whole city get redrawn, so houses flashed, and it was hard to follow on phones.)
