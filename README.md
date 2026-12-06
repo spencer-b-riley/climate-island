@@ -81,6 +81,12 @@ Unraveling Communication and Acceptance Challenges" at the University of St. Gal
 - At dusk the houses' windows light up (warm light, the frames dark against it, a soft glow; Bobo's
   stay dark when he switches the lights off), and so do some of the flats in the towers. They're drawn
   above the night's dark tint, so they really shine
+- A real night: a darker sky and sea; cars' headlights glow and light the road ahead (and their
+  windows glow softly inside); a lamp shines at the end of the pier; only one boat is out, with its
+  lantern on (the boats have planks, portholes and a keel stripe). There's less traffic: the extra
+  cars finish their trip and stay home till morning. The animals sleep: flying birds, butterflies and
+  bees are gone for the night, and fish, the turtle, songbirds, pigeons and crabs stop where they are,
+  close their eyes and little z's float up
 - If there's a solar eclipse, Bobo jumps and says "Whoa!" before putting on his eclipse glasses
 - The camera is close up (closest on phones, a little further out on computers) and follows Bobo,
   cars, bikes and trains around, so the action is big and easy to see. To stay smooth it only moves

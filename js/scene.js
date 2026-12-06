@@ -27,11 +27,15 @@ const Scene = (() => {
   const item = (k, x, y, inner, cls = 'pop', hidden = true) =>
     `<g transform="translate(${x} ${y})"><g data-k="${k}" class="${cls}${hidden ? ' hide' : ''}">${inner}</g></g>`;
 
+  // little z's floating up from an animal that's asleep (night only, see style.css); flip: inside a mirrored animal
+  const zz = (x, y, size = 10, flip = false) => `<g class="zzz" transform="translate(${x} ${y})${flip ? ' scale(-1 1)' : ''}">
+      <text class="z1" font-size="${size}" font-weight="900" fill="#e8f0ff">z</text><text class="z2" x="${(size * 0.6).toFixed(1)}" y="${(-size * 0.65).toFixed(1)}" font-size="${(size * 0.8).toFixed(1)}" font-weight="900" fill="#e8f0ff">z</text></g>`;
   const fish = (color = '#ff8c42') => `
     <ellipse cx="0" cy="0" rx="14" ry="8" fill="${color}"/>
     <path d="M-12 0 L-24 -8 L-22 0 L-24 8Z" fill="${color}"/>
     <path d="M-2 -7 Q2 -13 6 -7" fill="${color}" stroke="#00000022"/>
-    <circle cx="7" cy="-2" r="2.6" fill="#fff"/><circle cx="7.6" cy="-2" r="1.4" fill="#23313f"/>`;
+    <g class="eye-open"><circle cx="7" cy="-2" r="2.6" fill="#fff"/><circle cx="7.6" cy="-2" r="1.4" fill="#23313f"/></g>
+    <path class="eye-shut" d="M4.6 -2 q2.4 2.2 4.8 0" stroke="#23313f" stroke-width="1.3" fill="none" stroke-linecap="round"/>${zz(10, -10, 13)}`;
 
   const bottle = (x, y, r, sc = 1) => `
     <g transform="translate(${x} ${y}) rotate(${r}) scale(${sc})">
@@ -206,7 +210,7 @@ const Scene = (() => {
   const crab = (x, y, d) => `<g transform="translate(${x} ${y}) scale(.55)"><g class="scuttle" style="animation-delay:${d}s">
       <path d="M-7 2 l-5 4 M-4 3 l-3 5 M7 2 l5 4 M4 3 l3 5" stroke="#e8573f" stroke-width="2" stroke-linecap="round"/>
       <ellipse cx="0" cy="0" rx="9" ry="5.5" fill="#ff6b4a"/><path d="M-4 -4 v-5 M4 -4 v-5" stroke="#e8573f" stroke-width="1.6"/><circle cx="-4" cy="-9" r="1.8" fill="#23313f"/><circle cx="4" cy="-9" r="1.8" fill="#23313f"/>
-      <circle cx="-12" cy="-3" r="3.5" fill="#ff6b4a"/><circle cx="12" cy="-3" r="3.5" fill="#ff6b4a"/></g></g>`;
+      <circle cx="-12" cy="-3" r="3.5" fill="#ff6b4a"/><circle cx="12" cy="-3" r="3.5" fill="#ff6b4a"/>${zz(5, -13, 11)}</g></g>`;
   // A hawk/eagle gliding high above the city: broad wings with spread "finger" feathers at the tips,
   // a few slow, deep flaps and then a long glide
   // a broad hawk wing (shoulder at 0,0, pointing back), with the feather "fingers" at the tip
@@ -229,7 +233,7 @@ const Scene = (() => {
       <path d="M-5 -6 Q-5 -10 0 -10 Q6 -10 9 -7 L11 -5 Q6 -1 0 -1 Q-4 -1 -5 -6Z" fill="#9aa5b1"/>
       <path d="M0 -9 Q6 -9 9 -6.5 L7 -4 Q3 -6 0 -6Z" fill="#7d8691"/><path d="M5 -8 l2 1 M6 -7 l2 1" stroke="#4a5563" stroke-width=".7"/>
       <path d="M-3 -7 Q-6 -12 -4 -13.5 Q-1 -12 -1 -8Z" fill="#6aa58f"/><circle cx="-4.5" cy="-13" r="2.6" fill="#8a93a0"/>
-      <path d="M-7 -13 l-2 .7 l2 .5Z" fill="#4a5563"/><circle cx="-5" cy="-13.4" r=".55" fill="#ff8c42"/></g></g></g>`;
+      <path d="M-7 -13 l-2 .7 l2 .5Z" fill="#4a5563"/><circle cx="-5" cy="-13.4" r=".55" fill="#ff8c42"/>${zz(-2, -18, 10, flip)}</g></g></g>`;
   // A nest in a tree with two hungry chicks (and mom bringing food)
   const NEST = `<g class="nest">
       <path d="M-9 0 Q-9 6 0 6 Q9 6 9 0Z" fill="#8b5a2b"/><path d="M-9 0 Q0 3 9 0 M-8 2 L7 4 M-6 4 L8 1" stroke="#c98f4f" stroke-width="1" fill="none"/>
@@ -238,7 +242,8 @@ const Scene = (() => {
       <g transform="translate(11 -1) scale(.8)">MOM</g></g></g>`;
   const songbird = (x, y, c, d) => `<g transform="translate(${x} ${y}) scale(.7)"><g class="hop" style="animation-delay:${d}s">
       <ellipse cx="0" cy="-5" rx="6" ry="4.6" fill="${c}"/><circle cx="5" cy="-9" r="3.4" fill="${c}"/><path d="M8 -9.5 l3.5 1 l-3.5 1Z" fill="#ffb627"/>
-      <circle cx="6" cy="-10" r=".9" fill="#23313f"/><path d="M-5 -6 l-6 -3 l1 5Z" fill="${c}"/><path d="M-1 -1 v2 M2 -1 v2" stroke="#8b5a2b" stroke-width="1"/></g></g>`;
+      <circle class="eye-open" cx="6" cy="-10" r=".9" fill="#23313f"/><path class="eye-shut" d="M5 -10 q1 .9 2 0" stroke="#23313f" stroke-width=".8" fill="none"/>
+      <path d="M-5 -6 l-6 -3 l1 5Z" fill="${c}"/><path d="M-1 -1 v2 M2 -1 v2" stroke="#8b5a2b" stroke-width="1"/>${zz(7, -15, 9)}</g></g>`;
   const cow = (x, y, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -1 : 1} 1)">
       <rect x="-16" y="-24" width="30" height="16" rx="7" fill="#fff" stroke="#23313f" stroke-width="1.5"/>
       <path d="M-8 -24 q4 6 -2 10 q-6 -2 -4 -10Z M6 -21 q5 2 3 8 q-6 0 -3 -8Z" fill="#23313f"/>
@@ -395,7 +400,11 @@ const Scene = (() => {
       <rect x="-48" y="-46" width="22" height="16" fill="#e63946"/><rect x="-24" y="-46" width="22" height="16" fill="#2f80ed"/><rect x="0" y="-46" width="22" height="16" fill="#ffb627"/>
       <rect x="38" y="-38" width="18" height="24" fill="#f4f6f8"/><rect x="-40" y="-60" width="8" height="14" fill="#555b63"/></g>`;
 
-  const sailboat = (c, fur) => `<g class="boat-rock"><path d="M-26 -6 H26 L18 6 H-20Z" fill="${c}"/><path d="M-26 -6 H26" stroke="#fff" stroke-width="2"/>
+  const sailboat = (c, fur) => `<g class="boat-rock"><path d="M-26 -6 H26 L18 6 H-20Z" fill="${c}"/>
+      <path d="M-24.6 -2 H24.2 M-22.6 2 H21.4" stroke="#000" stroke-width=".7" opacity=".22"/><path d="M-20 6 H18 L17 3.6 H-21Z" fill="#000" opacity=".25"/>
+      <circle cx="-12" cy="-1" r="1.6" fill="#cfefff" stroke="#fff" stroke-width=".8"/><circle cx="-4" cy="-1" r="1.6" fill="#cfefff" stroke="#fff" stroke-width=".8"/>
+      <path d="M-26 -6 H26" stroke="#fff" stroke-width="2"/><path d="M-27 -6 L-24.5 -9 M27 -6 L24.5 -9" stroke="#fff" stroke-width="1.4"/>
+      <path d="M2.6 -32 h3.2 v3.6 h-3.2Z" fill="#ffd45a" stroke="#6b5a4a" stroke-width=".8"/><path d="M2.2 -32.6 h4 M4.2 -32.6 v-1.6" stroke="#6b5a4a" stroke-width=".8"/>
       <path d="M-2 -6 V-52" stroke="#6b5a4a" stroke-width="2.5"/><path d="M0 -50 L22 -10 H0Z" fill="#fff"/><path d="M-4 -46 L-22 -10 H-4Z" fill="#f4f6f8"/><path d="M-2 -52 l10 3 l-10 3Z" fill="#ffd23f"/>
       ${monkeyHead(12, -11, fur)}</g>`;
   const WHALE = `<g class="whale-bob"><path d="M-34 0 L-50 -16 L-45 0 L-52 10Z" fill="#4a6fa5"/>
@@ -836,8 +845,9 @@ const Scene = (() => {
   <g data-k="traffic">${laneCar('A', 700)}</g>
   <g data-k="traffic2" class="fade hide">${laneCar('A', -300)}</g>
   <g data-k="traffic3" class="fade hide">${laneCar('A', 200)}</g>
-  <!-- the family car (and other cars of the story) in the far lane: behind the cars in the near lane -->
-  <g data-k="roadFxA"></g>
+  <!-- the family car (and other cars of the story) in the far lane: behind the cars in the near lane
+       (this part of the drawing is 20 lower; the story's cars use the plain numbers, so it's moved back up) -->
+  <g data-k="roadFxA" transform="translate(0 -20)"></g>
   <g data-k="trafficB">${laneCar('B', 250)}</g>
   <g data-k="traffic2B" class="fade hide">${laneCar('B', 1000)}</g>
   <g data-k="traffic3B" class="fade hide">${laneCar('B', -200)}</g>
@@ -862,6 +872,9 @@ const Scene = (() => {
   <g class="harbor">
     <path d="M700 512 H724 V566 H700Z" fill="#b5773f"/><path d="M700 520 H724 M700 530 H724 M700 540 H724 M700 550 H724 M700 560 H724" stroke="#8b5a2b" stroke-width="1.2"/>
     <path d="M703 566 V578 M721 566 V578" stroke="#6b4423" stroke-width="3"/>
+    <!-- a lamp at the end of the pier (it shines at night) -->
+    <path d="M720 564 V538" stroke="#4a5563" stroke-width="2"/><path d="M716.5 531 h7 l-1 7 h-5Z" fill="#ffe9a3" stroke="#4a5563" stroke-width="1.2"/>
+    <path d="M715.5 531 h9 l-4.5 -3.5Z" fill="#4a5563"/>
     <path d="M708 548 V498 L742 498 M708 512 L722 498 M742 498 V512" stroke="#ffb627" stroke-width="3" fill="none"/><rect x="738" y="512" width="8" height="6" fill="#555b63"/>
     <!-- a trash bin on the beach by the pier -->
     <g transform="translate(684 507)"><path d="M-5 -12 H5 L4.2 0 H-4.2Z" fill="#2fb35a" stroke="#23863e" stroke-width="1.2"/><rect x="-6" y="-14.5" width="12" height="3" rx="1" fill="#23863e"/><path d="M-1.8 -9 V-3 M1.8 -9 V-3" stroke="#fff" stroke-width=".9" opacity=".8"/></g>
@@ -924,7 +937,15 @@ const Scene = (() => {
   function buildTopSVG(u) {
     return `
 <svg class="scene-top" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-  <defs><radialGradient id="${u}glow"><stop offset="0" stop-color="#fff2a8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffcf5a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb03a" stop-opacity="0"/></radialGradient></defs>
+  <defs><linearGradient id="${u}beam" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff6c4" stop-opacity=".8"/><stop offset="1" stop-color="#fff6c4" stop-opacity="0"/></linearGradient>
+  <radialGradient id="${u}glow"><stop offset="0" stop-color="#fff2a8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffcf5a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb03a" stop-opacity="0"/></radialGradient></defs>
+  <!-- headlights: every car's beam and glow, moved along with the car (see the traffic and vehicle() code) -->
+  <g class="lit-wins"><g data-k="carLights" data-glow="lamps" transform="translate(0 20)"></g><g data-k="vehLights" data-glow="lamps"></g></g>
+  <!-- the boats' lanterns: the same sailing motion as the boats below, so they stay on their masts -->
+  <g class="lit-wins boat-lights"><g data-glow="boats">
+    <g class="sail" style="animation-duration:90s;animation-delay:-30s"><g transform="translate(0 566) scale(.8)"><circle cx="4.2" cy="-30.2" r="9" fill="url(#${u}glow)"/><rect x="2.6" y="-32" width="3.2" height="3.6" fill="#ffe27a"/></g></g>
+    <g class="sail" style="animation-duration:120s;animation-delay:-85s"><g transform="translate(0 598)"><circle cx="4.2" cy="-30.2" r="9" fill="url(#${u}glow)"/><rect x="2.6" y="-32" width="3.2" height="3.6" fill="#ffe27a"/></g></g>
+  </g></g>
   <g class="lit-wins">
     <g data-glow="lamps">${halos(u, [[44, 427], [81, 427], [147, 424], [185, 424]], 13)}
       ${litRects([[37, 421, 15, 12], [74, 421, 14, 12], [139, 418, 16, 13], [178, 418, 15, 13]])}${litAttic(62, 399.6, 3.5)}${litAttic(166, 394.7, 3.7)}
@@ -938,6 +959,7 @@ const Scene = (() => {
     <circle data-glow="houseLit" cx="314" cy="416" r="24" fill="url(#${u}glow)"/>
     <circle data-glow="houseLit" cx="386" cy="416" r="24" fill="url(#${u}glow)"/>
     <circle data-glow="lamps" cx="704" cy="294" r="14" fill="url(#${u}glow)"/>
+    <circle data-glow="lamps" cx="720" cy="534.5" r="17" fill="url(#${u}glow)"/>
     ${[[40, 326], [422, 326], [262, 348], [602, 348]].map(([x, y]) => `<circle data-glow="lamps" cx="${x}" cy="${y}" r="13" fill="url(#${u}glow)"/>`).join('')}
     ${[110, 286, 520, 650].map((x) => `<circle data-glow="lamps" cx="${x + 14}" cy="440" r="20" fill="url(#${u}glow)"/>`).join('')}
   </g>
@@ -1374,15 +1396,29 @@ const Scene = (() => {
     const SMALL = ['car', 'car', 'car', 'pickup'], BIG = ['van', 'bus', 'boxTruck'];
     const PAINT = ['#ff6fa8', '#2f80ed', '#ffb627', '#7d5fff', '#2fb35a', '#1fa7a0', '#e8a33d', '#9aa5b1'], FURS = ['#7a4a24', '#a0673a', '#5c3a1e', '#c08850'];
     const pick = (list) => list[Math.floor(Math.random() * list.length)];
+    // (where each model's headlight is, facing right)
+    const HEADLIGHT = { car: [33, -14], van: [36, -13], pickup: [34, -14], boxTruck: [36, -13], bus: [50, -13] };
     function setModel(c, model) {
       const k = (c.lane === 'A' ? 0.92 : 0.96) * MODEL_SCALE[model], size = MODEL_SIZE[model];
-      c.el.firstElementChild.innerHTML = `<g transform="translate(0 ${(c.lane === 'A' ? LANE_A : LANE_B) - 20}) scale(${c.lane === 'A' ? -k : k} ${k})">${MODELS[model](pick(PAINT), pick(FURS))}</g>`;
+      const place = `translate(0 ${(c.lane === 'A' ? LANE_A : LANE_B) - 20}) scale(${c.lane === 'A' ? -k : k} ${k})`;
+      const look = MODELS[model](pick(PAINT), pick(FURS));
+      c.el.firstElementChild.innerHTML = `<g transform="${place}">${look}</g>`;
+      if (c.glow) {
+        // the headlight's beam and glow, and a soft warm light inside (over its windows)
+        const [hx, hy] = HEADLIGHT[model];
+        const cabin = (look.match(/<(?:path|rect)[^>]*fill="#cfefff"[^>]*\/>/g) || []).map((w) => w.replace('fill="#cfefff"', 'fill="#ffe6a0" opacity=".4"')).join('');
+        c.glow.firstElementChild.innerHTML = `<g transform="${place}">${cabin}<path d="M${hx} ${hy} L${hx + 48} ${hy - 11} L${hx + 48} ${hy + 12}Z" fill="url(#${u}beam)"/><circle cx="${hx - 1}" cy="${hy}" r="6" fill="url(#${u}glow)"/></g>`;
+      }
       c.model = model; c.big = BIG.includes(model); c.rear = size[0] * k; c.front = size[1] * k;
     }
     const cars = [...container.querySelectorAll('.tcar')].map((el) => {
       const lane = el.dataset.lane, L = LANES[lane], group = el.parentNode.closest('[data-k]');
       const c = { el, lane, dir: L.dir, vmax: L.v, p: L.dir * +el.dataset.x, v: L.v, rear: -10, front: 10, group, on: !group.classList.contains('hide') };
-      if (lane === 'bike') { c.rear = -30 * 0.32; c.front = 30 * 0.32; } else setModel(c, pick(SMALL));
+      if (lane === 'bike') { c.rear = -30 * 0.32; c.front = 30 * 0.32; } else {
+        // its headlights, in the top drawing (above the night's dark tint), moved along with it
+        c.glow = document.createElementNS(NS, 'g'); c.glow.innerHTML = '<g></g>'; q('carLights').appendChild(c.glow);
+        setModel(c, pick(SMALL));
+      }
       return c;
     });
     const zones = new Map();   // things the cars have to stop for: id → { lane, x1, x2 } (or a moving one: get() → [x1, x2, speed])
@@ -1421,9 +1457,13 @@ const Scene = (() => {
         const L = LANES[lane];
         const list = cars.filter((c) => c.lane === lane);
         list.forEach((c) => {
-          // (hidden extra traffic, also on the slowest devices, isn't on the road at all)
-          const on = !c.group.classList.contains('hide') && !(/^traffic[23]/.test(c.group.dataset.k) && document.documentElement.dataset.perf === 'low');
+          // (hidden extra traffic, also on the slowest devices, isn't on the road at all; at night the extra cars
+          // finish their trip and stay home till morning, see below)
+          const extra = /^traffic[23]/.test(c.group.dataset.k);
+          if (time !== 'night') c.resting = false;
+          const on = !c.group.classList.contains('hide') && !(extra && document.documentElement.dataset.perf === 'low') && !c.resting;
           if (on && !c.on) { c.p = L.from - 300; c.v = L.v; }   // (more traffic: it drives in from off-screen)
+          if (on !== c.on) { c.el.style.visibility = on ? '' : 'hidden'; if (c.glow) c.glow.style.display = on ? '' : 'none'; }
           c.on = on;
         });
         const going = list.filter((c) => c.on).sort((a, b) => b.p - a.p);
@@ -1444,6 +1484,10 @@ const Scene = (() => {
         // off-screen: come back round at the other end, behind the last car. (Only after everybody has moved:
         // otherwise the car behind would see it as "the car in front" for a moment and stop dead.)
         going.filter((c) => c.p + c.rear > L.to).forEach((c) => {
+          // at night there's less traffic: an extra car that reaches the end of the road stays away till morning
+          if (time === 'night' && /^traffic[23]/.test(c.group.dataset.k)) {
+            c.resting = true; c.on = false; c.el.style.visibility = 'hidden'; if (c.glow) c.glow.style.display = 'none'; return;
+          }
           const rest = going.filter((o) => o !== c && o.p + o.rear <= L.to), last = rest[rest.length - 1];
           if (lane !== 'bike') setModel(c, !cars.some((o) => o !== c && o.on && o.big) && Math.random() < 0.1 ? pick(BIG) : pick(SMALL));
           c.p = Math.min(L.from, last ? last.p + last.rear - c.front - 40 : L.from);
@@ -1451,7 +1495,7 @@ const Scene = (() => {
         });
         going.forEach((c) => {
           const x = (c.dir * c.p).toFixed(1);
-          if (x !== c.shown) { c.shown = x; c.el.style.transform = `translateX(${x}px)`; }
+          if (x !== c.shown) { c.shown = x; c.el.style.transform = `translateX(${x}px)`; if (c.glow) c.glow.style.transform = c.el.style.transform; }
         });
       });
       requestAnimationFrame(tick);
@@ -2133,6 +2177,20 @@ const Scene = (() => {
         // (on the main road: the far lane goes behind the near lane's cars, the near lane in front of everything)
         q(layer === 'roadFx' && y <= (LANE_A + LANE_B) / 2 ? 'roadFxA' : layer).appendChild(g);
         const v = { g, x, y };
+        let gl = null, mo = null;
+        if (inner.includes('class="beam"')) {
+          gl = document.createElementNS(NS, 'g');
+          gl.innerHTML = `<g class="veh">${inner}</g>`;
+          gl.querySelectorAll('.beam').forEach((b) => {
+            b.style.fill = `url(#${u}beam)`;
+            const m = /M\s*(-?[\d.]+)[\s,]+(-?[\d.]+)/.exec(b.getAttribute('d') || '');
+            if (m) b.insertAdjacentHTML('afterend', `<circle class="beam-dot" cx="${+m[1] - 1}" cy="${m[2]}" r="5" fill="url(#${u}glow)"/>`);
+          });
+          q('vehLights').appendChild(gl);
+          const copy = () => { gl.setAttribute('class', (g.getAttribute('class') || '') + ' vglow'); gl.setAttribute('style', g.getAttribute('style') || ''); };
+          mo = new MutationObserver(copy); mo.observe(g, { attributes: true, attributeFilter: ['style', 'class'] });
+          copy();
+        }
         const k = () => fixedScale || depthK(y);
         const set = () => { g.style.transform = `translate(${v.x}px, ${v.y}px) scale(${(k() * dir).toFixed(3)}, ${k().toFixed(3)})`; };
         g.style.transition = 'none'; set(); void g.getBoundingClientRect();
@@ -2202,7 +2260,7 @@ const Scene = (() => {
         v.carry = (on) => g.classList.toggle('with-bobo', on);
         v.fadeIn = () => { g.style.opacity = '0'; void g.getBoundingClientRect(); g.style.transition = 'opacity .6s'; g.style.opacity = '1'; return v; };
         const tracked = layer === 'roadFx' ? trackOnRoad(v) : null;
-        v.remove = () => { g.remove(); if (tracked) freeRoad(tracked); };
+        v.remove = () => { g.remove(); if (gl) { mo.disconnect(); gl.remove(); } if (tracked) freeRoad(tracked); };
         vehicles.push(v);
         return v;
       },

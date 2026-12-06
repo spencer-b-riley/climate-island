@@ -31,7 +31,7 @@ html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout
 .bd-morning { background: linear-gradient(#7cc8ef calc(var(--sky-top, 0%) + var(--bd-shift, 0px)), #ffe3c4 calc(var(--horizon, 58%) + var(--bd-shift, 0px)), #45b4dc calc(var(--horizon, 58%) + var(--bd-shift, 0px)), #1a7fb6 calc(var(--deep, 80%) + var(--bd-shift, 0px)), #0e406e calc(var(--abyss, 100%) + var(--bd-shift, 0px))); }
 .bd-day     { background: linear-gradient(#5ec8f5 calc(var(--sky-top, 0%) + var(--bd-shift, 0px)), #c4f0ff calc(var(--horizon, 58%) + var(--bd-shift, 0px)), #2bb3e0 calc(var(--horizon, 58%) + var(--bd-shift, 0px)), #1279b8 calc(var(--deep, 80%) + var(--bd-shift, 0px)), #0b3a66 calc(var(--abyss, 100%) + var(--bd-shift, 0px))); }
 .bd-evening { background: linear-gradient(#5b5fb0 calc(var(--sky-top, 0%) + var(--bd-shift, 0px)), #ffae80 calc(var(--horizon, 58%) + var(--bd-shift, 0px)), #3f86b8 calc(var(--horizon, 58%) + var(--bd-shift, 0px)), #1b4f86 calc(var(--deep, 80%) + var(--bd-shift, 0px)), #0c2a52 calc(var(--abyss, 100%) + var(--bd-shift, 0px))); }
-.bd-night   { background: linear-gradient(#142a5e calc(var(--sky-top, 0%) + var(--bd-shift, 0px)), #3e5aa6 calc(var(--horizon, 58%) + var(--bd-shift, 0px)), #2a5f95 calc(var(--horizon, 58%) + var(--bd-shift, 0px)), #133a6c calc(var(--deep, 80%) + var(--bd-shift, 0px)), #071a36 calc(var(--abyss, 100%) + var(--bd-shift, 0px))); }
+.bd-night   { background: linear-gradient(#0a1a42 calc(var(--sky-top, 0%) + var(--bd-shift, 0px)), #263d7a calc(var(--horizon, 58%) + var(--bd-shift, 0px)), #1d4675 calc(var(--horizon, 58%) + var(--bd-shift, 0px)), #0f2c55 calc(var(--deep, 80%) + var(--bd-shift, 0px)), #04122a calc(var(--abyss, 100%) + var(--bd-shift, 0px))); }
 .bd-eclipse { background: linear-gradient(#1c2850 calc(var(--sky-top, 0%) + var(--bd-shift, 0px)), #4a5590 calc(var(--horizon, 58%) + var(--bd-shift, 0px)), #2a5480 calc(var(--horizon, 58%) + var(--bd-shift, 0px)), #133a6c calc(var(--deep, 80%) + var(--bd-shift, 0px)), #071a36 calc(var(--abyss, 100%) + var(--bd-shift, 0px))); }
 :root[data-time="morning"] .bd-morning, :root[data-time="day"] .bd-day, :root:not([data-time]) .bd-day,
 :root[data-time="evening"] .bd-evening, :root[data-time="night"] .bd-night, :root[data-time="eclipse"] .bd-eclipse { opacity: 1; }
@@ -115,7 +115,7 @@ html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout
 .fxh-tint { background: #071230; transition: opacity 2s ease-in-out, background-color 2s ease-in-out; }
 :root[data-time="morning"] .fxh-tint { background: #ffb070; opacity: 0.08; }
 :root[data-time="evening"] .fxh-tint { background: #5a2a5a; opacity: 0.2; }
-:root[data-time="night"] .fxh-tint { background: #071230; opacity: 0.58; }
+:root[data-time="night"] .fxh-tint { background: #050d26; opacity: 0.68; }   /* (a real night: the lights shine above it) */
 :root[data-time="eclipse"] .fxh-tint { background: #0b1430; opacity: 0.45; }
 .fxh-heat { background: #ff7a2e; transition: opacity 2s; }
 .fxh-dark { background: #1d2533; }
@@ -145,7 +145,7 @@ html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout
 :root[data-time="morning"] { --sky-top-c: #7cc8ef; --sky-bot-c: #ffe3c4; --sea-top-c: #45b4dc; --sea-bot-c: #1a7fb6; --cloud-c: #fff6ec; --sea-deep-c: #0e406e; }
 :root[data-time="evening"] { --sky-top-c: #5b5fb0; --sky-bot-c: #ffae80; --sea-top-c: #3f86b8; --sea-bot-c: #1b4f86; --cloud-c: #ffd9c7; --sea-deep-c: #0c2a52; }
 :root[data-time="eclipse"] { --sky-top-c: #1c2850; --sky-bot-c: #4a5590; --sea-top-c: #2a5480; --sea-bot-c: #133a6c; --cloud-c: #7480a0; --sea-deep-c: #071a36; }
-:root[data-time="night"]   { --sky-top-c: #142a5e; --sky-bot-c: #3e5aa6; --sea-top-c: #2a5f95; --sea-bot-c: #133a6c; --cloud-c: #8a96b6; --sea-deep-c: #071a36; }
+:root[data-time="night"]   { --sky-top-c: #0a1a42; --sky-bot-c: #263d7a; --sea-top-c: #1d4675; --sea-bot-c: #0f2c55; --cloud-c: #6c7896; --sea-deep-c: #04122a; }
 
 :root {
   --sky: #7fd3f7;
@@ -652,6 +652,29 @@ p { text-wrap: pretty; }
    dusk and go off in the morning */
 .lit-wins [data-glow] { opacity: 0; transition: opacity 1.5s; pointer-events: none; }
 .lit-wins [data-glow].on { opacity: 1; }
+/* ── night: the animals sleep ──
+   Flying birds, butterflies and bees are gone for the night (a bird hanging still in the air looks broken);
+   fish, the turtle, songbirds, pigeons and crabs stop where they are, close their eyes, and little z's float up.
+   And there are fewer boats out (one, with its lantern on). */
+:root[data-time="night"] :is([data-k^="birds"], [data-k="hawk"], [data-k="butterflies"], [data-k="bees"]) {
+  opacity: 0 !important; visibility: hidden; transition: opacity 2s, visibility 0s linear 2s;
+}
+:root[data-time="night"] :is(.swim, .hop, .pigeon-walk, .peck, .scuttle) { animation-play-state: paused !important; }
+.zzz, .eye-shut { opacity: 0; transition: opacity 1.2s; }
+:root[data-time="night"] :is(.zzz, .eye-shut) { opacity: 1; }
+:root[data-time="night"] .eye-open { opacity: 0; transition: opacity 1.2s; }
+.zzz text { animation: zzz 3.2s ease-in-out infinite; }
+.zzz .z2 { animation-delay: -1.6s; }
+@keyframes zzz { 0% { transform: translate(0, 2px); opacity: 0; } 30% { opacity: .95; } 100% { transform: translate(3px, -8px); opacity: 0; } }
+[data-k="boats"] > .sail, .boat-lights .sail { transition: opacity 2s; }
+/* the story's cars and trains: only their headlights are drawn in the top copy, and only while they drive */
+.vglow * { visibility: hidden; }
+.vglow :is(.beam, .beam-dot) { visibility: visible; opacity: 0; transition: opacity .8s; }
+.vglow.moving :is(.beam, .beam-dot) { opacity: 1; }
+/* …and a soft warm light inside: their windows (and a train's) glow a little at night */
+.vglow [fill="#cfefff"] { visibility: visible; fill: #ffe6a0; opacity: .4; }
+.vglow .win { visibility: visible; fill: #ffd45a; opacity: .85; }
+:root[data-time="night"] :is([data-k="boats"], .boat-lights [data-glow]) > .sail:nth-child(2) { opacity: 0; }
 .glows circle { opacity: 0; transition: opacity 1.2s; pointer-events: none; }
 .glows circle.on { opacity: 1; animation: glowFlicker 2.4s ease-in-out infinite alternate; }
 @keyframes glowFlicker { 50% { opacity: 0.8; } }
