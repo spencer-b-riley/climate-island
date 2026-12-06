@@ -1712,24 +1712,26 @@ const Scene = (() => {
     }
     // (the lit windows are drawn on top of everything, so a window somebody is walking in front of is switched off
     // for that moment; then they're in front of its light, as they should be. The same for a street lamp's glow.)
-    const litWins = [...container.querySelectorAll('.lw')].map((el) => ({ el, shape: el.querySelector('rect'), shrink: 0, off: false }))
-      .concat([...container.querySelectorAll('.glows circle[data-glow="lamps"]')].map((el) => ({ el, shape: el, shrink: 0.3, off: false })));
+    // (windows: people and cars in front of them; street lamps: only people, their light simply shines on passing cars)
+    const litWins = [...container.querySelectorAll('.lw')].map((el) => ({ el, shape: el.querySelector('rect'), shrink: 0, cars: true, off: false }))
+      .concat([...container.querySelectorAll('.glows circle[data-glow="lamps"]')].map((el) => ({ el, shape: el, shrink: 0.3, cars: false, off: false })));
     setInterval(() => {
       if (!container.isConnected || !(time === 'night' || time === 'evening' || time === 'eclipse')) return;
       // what's standing or driving in front: Bobo, the others, and the cars' bodies (not their beams)
-      const boxes = [];
-      if (!walker.classList.contains('inside')) boxes.push(q('boboBox').getBoundingClientRect());
-      buddies.forEach((b) => { if (b.g.isConnected && b.g.style.opacity !== '0') boxes.push(b.g.getBoundingClientRect()); });
+      const people = [], cars = [];
+      if (!walker.classList.contains('inside')) people.push(q('boboBox').getBoundingClientRect());
+      buddies.forEach((b) => { if (b.g.isConnected && b.g.style.opacity !== '0') people.push(b.g.getBoundingClientRect()); });
       svg.querySelectorAll('.tcar, .vehicle').forEach((v) => {
         if (v.style.visibility === 'hidden' || v.closest('.hide')) return;
         let l = Infinity, t = Infinity, r = -Infinity, bt = -Infinity;
         v.querySelectorAll('.cbody').forEach((el) => { const k = el.getBoundingClientRect(); if (k.width) { l = Math.min(l, k.left); t = Math.min(t, k.top); r = Math.max(r, k.right); bt = Math.max(bt, k.bottom); } });
-        if (r > l) boxes.push({ left: l, top: t, right: r, bottom: bt });
+        if (r > l) cars.push({ left: l, top: t, right: r, bottom: bt });
       });
       litWins.forEach((w) => {
         const k = w.shape.getBoundingClientRect(), dx = (k.width * w.shrink) / 2, dy = (k.height * w.shrink) / 2;
         const x1 = k.left + dx, x2 = k.right - dx, y1 = k.top + dy, y2 = k.bottom - dy;
-        const off = boxes.some((b) => b.right > x1 && b.left < x2 && b.bottom > y1 && b.top < y2);
+        const hit = (b) => b.right > x1 && b.left < x2 && b.bottom > y1 && b.top < y2;
+        const off = people.some(hit) || (w.cars && cars.some(hit));
         if (off !== w.off) { w.off = off; w.el.classList.toggle('blocked', off); }
       });
     }, 100);
