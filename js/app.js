@@ -510,8 +510,9 @@
         if (G !== game) return;
       }
     }
-    // …then Bobo goes to where the new situation happens…
-    await Promise.race([scene.event(ch.id), wait(30000)]);
+    // …then Bobo goes to where the new situation happens (a long ride home plus TV time fits; the limit only
+    // keeps the game going if something ever got stuck)…
+    await Promise.race([scene.event(ch.id), wait(45000)]);
     if (G !== game) return;
     // …and only then the question appears
     scene.react(REACT[ch.id], 0);
@@ -600,9 +601,8 @@
     G.next = step;
     cardShow(() => card(`
       <div class="card-head"><span class="pill">${G.turn < TURNS ? t('remember') : t('later')}</span><span class="topic">${ct(idx, 'topic')}</span></div>
-      <div class="result"><span class="emo">${Icon(ch.good.icon)}</span><div>
-        <p>${ct(idx, 'payoff')}</p>
-        <p class="because">${t('because')} ${ct(idx, 'good')}</p></div></div>
+      <div class="result"><span class="emo">${Icon(ch.good.icon)}</span><p>${ct(idx, 'payoff')}</p></div>
+      <p class="because">${ct(idx, 'why')}</p>
       ${deltaChips(PAYOFF_T)}
       <div class="row end"><button class="btn primary" data-action="cont">${t('cont')} ${Icon('next')}</button></div>`));
   }

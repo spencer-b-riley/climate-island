@@ -46,7 +46,13 @@ Unraveling Communication and Acceptance Challenges" at the University of St. Gal
   the plant puff more smoke, and solar panels and wind turbines make it cleaner
 - Rewards two turns later: a bike group, solar panels, a sea turtle on a clean beach, a toy swap box,
   shady trees, wind turbines, a solar water heater, a recycling center, a clothes rack, an extra
-  train, a veggie garden with bees and a beach clean-up
+  train, a veggie garden with bees and a beach clean-up. Each reward card says why it happened: which
+  choice the player made instead of the other one, and what that changed ("Because earlier you chose to
+  save energy by taking a quick shower instead of a bath, Bobo's family saw how much energy it takes
+  to heat water")
+- TV time before the lights question: Bobo gets home, says "TV time!" and goes in, the lights and the
+  TV go on, and a little clock over the house goes from four to five o'clock (an hour of TV) before he
+  comes out to play
 - The climate changes the city step by step (no disasters):
   - cooler: green grass, birds, butterflies, bees, crabs, fish and a sea turtle, a long colourful coral
     corals of many kinds scattered over the shallow water all around the island (the deep water further out is

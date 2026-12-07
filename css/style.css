@@ -363,7 +363,8 @@ p { text-wrap: pretty; }
 .result { display: flex; align-items: center; gap: 12px; }
 .result .emo { font-size: clamp(36px, 6vh, 54px); line-height: 1; }
 .result p { margin: 0; font-size: clamp(16px, 2.5vh, 21px); font-weight: 700; line-height: 1.35; }
-.because { font-size: 13px; color: var(--ink2); font-weight: 700; margin-top: 4px !important; }
+/* a reward's "why": which choice it came from and what it changed (full width under the reward) */
+.because { font-size: clamp(14px, 1.9vh, 16px); color: var(--ink2); font-weight: 700; line-height: 1.4; margin: 8px 0 0; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
 .chip { background: #fff; border-radius: 999px; padding: 4px 12px; font-weight: 900; font-size: 15px; box-shadow: 0 2px 0 rgba(35, 49, 63, 0.12); }
 .chip.up { color: #1a7f3c; }
@@ -637,6 +638,11 @@ p { text-wrap: pretty; }
 .spin { transform-box: view-box; transform-origin: 0 0; animation: spin 3.2s linear infinite; }   /* (round the hub: 0,0) */
 .fast-spin { animation-duration: 0.4s; }
 @keyframes spin { to { transform: rotate(360deg); } }
+/* TV time (scene.js: lights): the clock above Bobo's house goes from four to five o'clock, an hour of TV */
+.tvc-h, .tvc-m { transform-box: view-box; transform-origin: 0 0; }
+.tv-clock.run .tvc-m { animation: spin 4.2s linear forwards; }
+.tv-clock.run .tvc-h { animation: tvc-hour 4.2s linear forwards; }
+@keyframes tvc-hour { to { transform: rotate(30deg); } }
 /* party balloons sway on their strings, around the knot on the fence post (scene.js sets each knot as its origin) */
 .balloon { transform-box: view-box; animation: balloon 3s ease-in-out infinite alternate; }
 @keyframes balloon { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg); } }

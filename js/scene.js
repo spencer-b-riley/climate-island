@@ -725,6 +725,11 @@ const Scene = (() => {
     ${item('houseLit', 0, 0, `<rect x="300" y="386" width="28" height="20" rx="2" fill="#ffe27a"/><rect x="372" y="386" width="28" height="20" rx="2" fill="#ffe27a"/>`, 'fade')}
     <path d="M314 386 V406 M300 396 H328 M386 386 V406 M372 396 H400" stroke="#fff" stroke-width="2"/>
     ${item('tv', 0, 0, `<rect x="303" y="390" width="14" height="9" rx="1" fill="#6fd0ff" class="tv-flicker"/>`, 'fade')}
+    <!-- TV time: a little clock above the TV window; its hands go round once (an hour of TV) while Bobo is inside -->
+    ${item('tvClock', 316, 327, `<circle r="12" fill="#fff" stroke="#23313f" stroke-width="2.2"/>
+      <path d="M0 -9.4 V-7.4 M9.4 0 H7.4 M0 9.4 V7.4 M-9.4 0 H-7.4" stroke="#23313f" stroke-width="1.7" stroke-linecap="round"/>
+      <path class="tvc-h" d="M0 0 L4.5 2.6" stroke="#23313f" stroke-width="2.4" stroke-linecap="round"/>
+      <path class="tvc-m" d="M0 0 V-8.4" stroke="#e63946" stroke-width="1.8" stroke-linecap="round"/><circle r="1.7" fill="#23313f"/>`, 'pop tv-clock')}
     <rect x="341" y="396" width="18" height="30" rx="2" fill="#8b5a2b"/><circle cx="355" cy="412" r="1.6" fill="#ffd23f"/>
     ${item('solarRoof', 0, 0, `<g transform="translate(356 341) rotate(31.5)">${solar(11, 4)}</g><g transform="translate(296 368) rotate(-31.5)">${solar(11, 3)}</g>`, 'fade')}
     ${item('acUnit', 0, 0, `<rect x="276" y="400" width="18" height="14" rx="2" fill="#dfe5ea" stroke="#9aa5b1" stroke-width="1.5"/><path d="M279 404 h12 M279 408 h12" stroke="#9aa5b1" stroke-width="1.5"/>`, 'fade')}
@@ -1102,7 +1107,20 @@ const Scene = (() => {
       pay(s) { s.show('cyclists'); s.reveal('bikeFriends', 330, 360); },
     },
     lights: {
-      async ev(s) { await s.travel(P.home); s.houseLights(true); },
+      // TV time first: Bobo goes in, the lights and the TV go on, and the little clock above the house shows an
+      // hour going by. Then he comes back out to play (and the game asks about the lights he left on)
+      async ev(s) {
+        await s.travel(P.home);
+        s.line('tvTime'); s.jump(); await s.w(1400);
+        await s.go(P.door); s.inside(true); await s.w(400);
+        s.houseLights(true);
+        const clock = s.q('tvClock');   // (the hands start at four o'clock every time)
+        clock.classList.remove('run'); clock.querySelectorAll('.offcam').forEach((h) => h.classList.remove('offcam'));
+        void clock.getBoundingClientRect(); clock.classList.add('run');
+        s.show('tvClock'); await s.w(4400);
+        s.hide('tvClock'); await s.w(500);
+        s.inside(false); await s.w(500);
+      },
       good: {
         async play(s) {
           await s.go(P.door); s.chop(); await s.w(500);
