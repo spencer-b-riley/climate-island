@@ -14,8 +14,11 @@ Unraveling Communication and Acceptance Challenges" at the University of St. Gal
 - 12 everyday choices kids really face: getting to school (bike or car), lights and TV,
   a water bottle, a broken toy, a hot day, a cold day, bath time, a birthday party with monkey
   friends, a new jacket (thrift store or fast fashion), a weekend trip (train or car), lunch
-  (a yummy veggie meal or a beef burger every day), and a friend about to throw his trash into
-  the sea from the pier (stop him and use the bin, or let him). Eating green is never about eating less.
+  (a yummy veggie meal or a beef burger again), and a friend about to throw his trash into
+  the sea from the pier (stop him and use the bin, or say nothing). Eating green is never about eating less.
+- The less green answers are honest everyday choices to think about, not silly exaggerations:
+  "Turn the heating up by 5°" (not "way up"), "Turn the air conditioning 5° colder", "Leave the TV and
+  lights on, just in case", "Take a bath", "A beef burger again"
 - Bobo bikes on the bike lane on the houses' side of the road, so he never rides into the cars, and
   a smart traffic model drives every car, van, truck and bus: they keep a safe distance, brake and start
   smoothly, stop for people on the zebra crossing in front of Bobo's house (people wait for a gap
@@ -88,11 +91,23 @@ Unraveling Communication and Acceptance Challenges" at the University of St. Gal
   There's less traffic: the extra cars finish their trip and stay home till morning. The animals sleep:
   flying birds, butterflies and bees are gone for the night; fish, the turtle, songbirds and pigeons
   stop where they are, close their eyes and little z's float up; the crabs burrow into the sand
-- A lit window that somebody walks or a car drives in front of (or a street lamp's glow that somebody
-  walks in front of; passing cars just get lit) switches its bright light off for that moment, so they're
-  always in front of it; the trains' lights are cut out
+- Lit windows stay on when somebody walks or a car or bus drives in front of them: the person's or the
+  vehicle's own shape is cut out of the window's light (black copies of them that move along, in a mask),
+  so they're always in front of it. A street lamp's glow goes behind somebody standing right in front of
+  it (passing cars just get lit). The trains' lights are cut out
   by whatever stands in front of the railway (the station, the school, the shops, the power plant,
   trees). The station has a little lamp under its roof, and the towers' lit flats glow slightly
+- Lights never float on their own: the headlights of the extra cars are off while those cars are away,
+  a car that's parked when it gets dark gets its lights right where it is, and in a storm at night the
+  darkening is lighter, so the train stays visible under its lights
+- Two trains are never on the screen at once: the second train (a reward) runs half a lap behind the
+  first, also while it's still hidden, and every train's lights always move with it
+- Little waves break on the bridge and railway pillars that stand in the water and fade away, and the
+  sea washes gently up and down along the beach (its ends fade into the water)
+- The wind turbines stand in front of the sea and turn around their hubs; the side street ends at the
+  station platform's curb (the platform has a curb and an outline, so it stands apart); the recycling
+  center's sign has three arrows chasing each other; the thrift store has a hanger on its sign and an
+  awning across the whole shop; the bottles floating in the sea stay clear of the pier
 - If there's a solar eclipse, Bobo jumps and says "Whoa!" before putting on his eclipse glasses
 - The camera is close up (closest on phones, a little further out on computers) and follows Bobo,
   cars, bikes and trains around, so the action is big and easy to see. To stay smooth it only moves
@@ -124,12 +139,16 @@ Unraveling Communication and Acceptance Challenges" at the University of St. Gal
 - Animation scaler (`js/perf.js`): to go easy on graphics chips, most devices start with fewer
   little extras (only strong ones like Apple M-chips or gaming graphics cards get everything). It
   guesses from the CPU, memory, graphics chip and iPhone screen size, then watches the real frame
-  rate and switches off little extras (flapping wings, swaying plants) as soon as it looks choppy
+  rate and switches off little extras (swaying plants, flags, flickers) as soon as it looks choppy
   (things it leaves out, like far-away traffic and clouds, fade away instead of popping off the screen)
   (below ~45 fps, then ~33 fps). A device that stays perfectly smooth gets one level more (Safari hides
   the graphics chip's name, so strong Macs and iPhones prove it by running smoothly). Little animations
   the camera can't see are paused until it gets near. The
-  animals always stay and keep moving: they show how healthy the island is. Big changes happen one at a time (the sky changes first, then Bobo moves).
+  animals (and their wings), the electricity, the turbines and the waves always keep moving, on every level:
+  they show how healthy the island is. Big changes happen one at a time (the sky changes first, then Bobo moves).
+  The city's drawing only covers what the camera can ever show (the island, plus the screen's sides on a
+  wide screen), so the graphics chip has much less to handle (the city flashed on some Intel Macs), and in
+  the daytime the cars' headlights and window shadows aren't moved along at all.
 - All icons are our own drawings (`js/icons.js`), no emoji
 - The thermometer is one colour that warms up: blue up to the Climate Warrior line at +1.3 °C, yellow
   to orange up to +2.0 °C, then red to the overheat line, and it never turns green; every temperature

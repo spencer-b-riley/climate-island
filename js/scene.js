@@ -523,6 +523,7 @@ const Scene = (() => {
 <svg class="scene-main" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Bobo's City" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <clipPath id="${u}beachClip"><rect x="-200" y="486" width="1200" height="200"/></clipPath>
+    <linearGradient id="${u}shoreFade" gradientUnits="userSpaceOnUse" x1="62" y1="0" x2="734" y2="0"><stop offset="0" stop-color="#f2fcff" stop-opacity="0"/><stop offset=".07" stop-color="#f2fcff"/><stop offset=".93" stop-color="#f2fcff"/><stop offset="1" stop-color="#f2fcff" stop-opacity="0"/></linearGradient>
     <pattern id="${u}tufts" width="26" height="17" patternUnits="userSpaceOnUse"><path d="M3 13 l1.4 -4 l1.4 4 M7 13 l.8 -3 M15 6 l1.2 -3.6 l1.2 3.6 M21 15 l1 -3 l1 3 M11 16 l.7 -2.5" stroke="#2e6b2a" stroke-width=".9" fill="none" opacity=".5"/></pattern>
     <linearGradient id="${u}sea" gradientUnits="userSpaceOnUse" x1="0" y1="285" x2="0" y2="900"><stop offset="0" class="st-sea-top"/><stop offset=".35" class="st-sea-bot"/><stop offset="1" class="st-sea-deep"/></linearGradient>
   </defs>
@@ -541,14 +542,13 @@ const Scene = (() => {
   <g class="waves"><path d="M-260 320 q15 -8 30 0 q15 8 30 0 M900 318 q15 -8 30 0 q15 8 30 0 M-120 480 q15 -8 30 0 q15 8 30 0 M960 490 q15 -8 30 0 q15 8 30 0 M120 560 q15 -8 30 0 q15 8 30 0 M560 580 q15 -8 30 0 q15 8 30 0"/></g>
   <g data-k="seaFx"></g>
 
-  <!-- offshore wind turbines (a reward) -->
-  ${item('turbines', 0, 0, `${turbine(36, 300, 1, 0)}${turbine(82, 296, 0.85, -0.7)}${turbine(122, 293, 0.7, -1.3)}`, 'fade')}
-
   <!-- far away: a volcano island; its trees and animals come and go with the climate -->
   <g data-k="boltsBack"></g>
   ${VOLCANO}
   <g data-k="boltsFar"></g>
   ${DEEP}<ellipse class="lagoon" cx="${LAGOON.cx}" cy="${LAGOON.cy}" rx="${LAGOON.rx}" ry="${LAGOON.ry}"/>
+  <!-- offshore wind turbines (a reward): standing in the sea, in front of its darker deep water -->
+  ${item('turbines', 0, 0, `${turbine(36, 300, 1, 0)}${turbine(82, 296, 0.85, -0.7)}${turbine(122, 293, 0.7, -1.3)}`, 'fade')}
   <g data-k="farFish" class="fade"><g class="swim" style="animation-duration:60s;animation-delay:-10s"><g transform="translate(0 346) scale(.28)">${fish('#ffd23f')}</g></g>
     <g class="swim" style="animation-duration:66s;animation-delay:-25s"><g transform="translate(0 360) scale(.3)">${fish('#7ad3ff')}</g></g></g>
 
@@ -560,11 +560,16 @@ const Scene = (() => {
   <path class="foam" d="M30 298 C160 284 640 284 770 298 C808 304 814 360 812 432 C810 508 790 538 744 538 L56 538 C10 538 -10 508 -12 432 C-14 360 -6 304 30 298Z" fill="none" stroke="#e6f9ff" stroke-width="5" opacity=".7"/>
   <path d="M34 296 C160 282 640 282 766 296 C800 302 808 360 806 430 C804 502 786 534 744 534 L56 534 C14 534 -4 502 -6 430 C-8 360 0 302 34 296Z" fill="#fbe3a2"/>
   <path data-k="seaRise" class="sea-rise" clip-path="url(#${u}beachClip)" d="M34 296 C160 282 640 282 766 296 C800 302 808 360 806 430 C804 502 786 534 744 534 L56 534 C14 534 -4 502 -6 430 C-8 360 0 302 34 296Z" fill="none" stroke="url(#${u}sea)"/>
+  <g class="shore-waves">${[0, 1].map((n) => `<path class="shore-wave" stroke="url(#${u}shoreFade)" style="animation-delay:${-n * 2.6}s" d="M62 ${535.5 + n * 2}${Array.from({ length: 28 }, (_, k) => ` q6 ${k % 2 ? 2 : -2} 12 0 q6 ${k % 2 ? -2 : 2} 12 0`).join('')}"/>`).join('')}</g>
   <path class="grass" d="M44 304 C170 292 630 292 756 304 C786 310 792 360 790 430 C788 478 770 490 738 490 L62 490 C30 490 12 478 10 430 C8 360 14 310 44 304Z"/>
   <path class="grass light" d="M60 310 C180 300 620 300 740 310 C766 316 770 340 760 352 L40 352 C30 340 34 316 60 310Z"/>
   <path d="M44 304 C170 292 630 292 756 304 C786 310 792 360 790 430 C788 478 770 490 738 490 L62 490 C30 490 12 478 10 430 C8 360 14 310 44 304Z" fill="url(#${u}tufts)"/>
   <!-- the bridge pillars: they stand on the beach and in the water -->
   ${piers(320, 50)}${piers(478, 70)}
+  <!-- little waves break on the pillars that stand in the water and fade away (the railway's pillar at the island's
+       left end stands on the beach: none there) -->
+  <g class="pillar-waves">${[[370, 0], [548, -1.3]].map(([y, d]) => [-300, -200, -100, -10, 870, 960, 1060, 1160].map((x, k) => y === 370 && x === -10 ? '' :
+    `<g transform="translate(${x + 6} ${y})"><ellipse rx="8" ry="2" fill="#e6f9ff" opacity=".5"/><ellipse class="pw-ring" rx="9" ry="2.4" style="animation-delay:${(d - k * 0.37).toFixed(2)}s"/><ellipse class="pw-ring" rx="9" ry="2.4" style="animation-delay:${(d - k * 0.37 - 1.4).toFixed(2)}s"/><path class="pw-splash" d="M-8 0 q8 -8 16 0" style="animation-delay:${(d - k * 0.37).toFixed(2)}s"/></g>`).join('')).join('')}</g>
 
   <!-- lightning behind the skyscrapers (the buildings hide the bottom of it, so it looks far away) -->
   <g data-k="boltsMid"></g>
@@ -607,6 +612,8 @@ const Scene = (() => {
 
   <g class="station closed">
 <rect x="186" y="329" width="94" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="188" y="321" width="90" height="9" fill="#c9c2b0"/><path d="M188 321 H278" stroke="#fff" stroke-width="2" opacity=".6"/>
+    <rect x="188" y="327.6" width="90" height="2.6" fill="#9a9284"/><rect x="188" y="321" width="90" height="9.2" fill="none" stroke="#7e766a" stroke-width="1"/>
+    <path d="M190.5 323.6 H275.5" stroke="#ffd23f" stroke-width="1.1" stroke-dasharray="3 2"/>
     <path d="M196 321 V292 M270 321 V292" stroke="#6b5a4a" stroke-width="3"/><path d="M182 292 H284 L278 284 H188Z" fill="#e63946"/>
     <rect x="220" y="294" width="26" height="9" rx="2" fill="#2f80ed"/><path d="M226 300 h14" stroke="#fff" stroke-width="2"/>
     <path d="M258 292 v3" stroke="#4a5563" stroke-width="1"/><path d="M255 295 h6 l-1 3.4 h-4Z" fill="#ffe9a3" stroke="#4a5563" stroke-width=".8"/>
@@ -619,7 +626,7 @@ const Scene = (() => {
   <!-- the streets up to the school, the station and the shops: asphalt, just like the main road -->
   <rect x="26" y="362" width="612" height="4" class="pave"/>
   <rect x="26" y="366" width="612" height="11" class="road"/><path d="M30 371.5 H214 M250 371.5 H634" stroke="#fff" stroke-width="1.1" stroke-dasharray="8 7" opacity=".8"/>
-  <rect x="218" y="324" width="28" height="134" class="road"/><path d="M232 328 V364 M232 380 V440" stroke="#fff" stroke-width="1.1" stroke-dasharray="7 6" opacity=".8"/>
+  <rect x="218" y="330.7" width="28" height="127.3" class="road"/><path d="M232 336 V364 M232 380 V440" stroke="#fff" stroke-width="1.1" stroke-dasharray="7 6" opacity=".8"/>
   <!-- parking bays on the street (school, station, shops) and bike racks -->
   <!-- the school's car park, across the street from the school -->
   <rect x="98" y="375" width="56" height="21" class="road"/><path d="M98.5 377 V395.5 H153.5 V377" stroke="#d6dbe0" stroke-width="1" fill="none"/>
@@ -633,7 +640,7 @@ const Scene = (() => {
   ${rack(182, 365, 'school')}${rack(304, 356, 'station')}
   <!-- the recycling center (a reward) behind Bobo's house -->
   ${item('recycling', 372, 362, `<rect x="-24" y="-34" width="48" height="34" rx="3" fill="#2fb35a"/><path d="M-28 -34 H28 L24 -41 H-24Z" fill="#23863e"/>
-      <g transform="translate(0 -18)" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><path d="M-7 5 A8 8 0 0 1 -5 -7"/><path d="M5 -7 A8 8 0 0 1 8 4"/><path d="M4 8 A8 8 0 0 1 -7 7"/></g>
+      <g transform="translate(0 -20.5) scale(1.25) translate(-16 -16)"><path d="M14.87 9.6 A6.5 6.5 0 0 1 21.63 12.75 M22.11 18.22 A6.5 6.5 0 0 1 16 22.5 M11.02 20.18 A6.5 6.5 0 0 1 10.37 12.75" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/><path d="M19.52 13.71 L23.38 11.21 L22.5 15.77Z M16.22 20.19 L16.46 24.79 L12.95 21.74Z M12.26 14.09 L8.16 12 L12.56 10.49Z" fill="#fff" stroke="#fff" stroke-width=".5" stroke-linejoin="round"/></g>
       <rect x="-22" y="-7" width="11" height="7" fill="#2f80ed"/><rect x="-6" y="-7" width="11" height="7" fill="#ffd23f"/><rect x="10" y="-7" width="11" height="7" fill="#9aa5b1"/>`)}
   <g class="school closed">
 <rect x="36" y="361" width="144" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="40" y="312" width="136" height="50" fill="#ffcf5a"/><rect x="36" y="306" width="144" height="7" rx="2" fill="#c98f4f"/>
@@ -648,8 +655,9 @@ const Scene = (() => {
   </g>
   <g class="thrift closed">
 <rect x="420" y="361" width="84" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="424" y="324" width="76" height="38" fill="#b388ff"/><rect x="420" y="308" width="84" height="15" rx="3" fill="#7e57c2"/>
-    <path d="M454 320 q8 -9 16 0 M462 311 v4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M450 320 h24" stroke="#fff" stroke-width="2.2"/>
-    ${[0, 1, 2, 3, 4, 5, 6].map((k) => `<path d="M${422 + k * 12} 323 h12 v6 q-6 5 -12 0Z" fill="${k % 2 ? '#fff' : '#ff6fa8'}"/>`).join('')}
+    <path d="M462 315.5 V313.6 q0 -2.4 2.3 -2.4 q2.1 0 2.1 2" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+    <path d="M462 315.5 L450.5 320.5 H473.5Z" stroke="#fff" stroke-width="1.9" fill="none" stroke-linejoin="round"/>
+    ${[0, 1, 2, 3, 4, 5, 6].map((k) => `<path d="M${420 + k * 12} 323 h12 v6 q-6 5 -12 0Z" fill="${k % 2 ? '#fff' : '#ff6fa8'}"/>`).join('')}
     <rect class="win" x="430" y="336" width="20" height="18" rx="2"/><path d="M434 340 l3 -2 h6 l3 2 l-2 3 v8 h-8 v-8Z" fill="#2fb35a"/>
     <rect x="455" y="338" width="16" height="24" fill="#5e35b1"/><rect class="win" x="476" y="336" width="18" height="18" rx="2"/>
     ${item('clothesRack', 505, 362, `<path d="M-14 0 V-24 H14 V0" stroke="#6b5a4a" stroke-width="2" fill="none"/><path d="M-11 -24 l-2 4 v12 h8 v-12 l-2 -4Z" fill="#ff6fa8"/><path d="M-1 -24 l-2 4 v12 h8 v-12 l-2 -4Z" fill="#ffd23f"/><path d="M8 -24 l-2 4 v12 h7 v-12 l-2 -4Z" fill="#2f80ed"/>`)}
@@ -890,8 +898,8 @@ const Scene = (() => {
     <g class="swim" style="animation-delay:-24s;animation-duration:30s"><g transform="translate(0 616) scale(.55)">${fish('#ff6fa8')}</g></g>
   </g>
   <g data-k="seaTurtle" class="fade"><g class="swim" style="animation-duration:75s;animation-delay:-50s"><g transform="translate(0 600) scale(1.1)"><g class="float">${turtle(0, 0, 1)}</g></g></g></g>
-  ${item('seaBottles', 0, 0, [[52, 548, 80], [735, 556, -60], [300, 570, 100], [560, 560, 30]].map(([x, y, r], k) =>
-    `<g class="wander" style="--wx:${k % 2 ? -1 : 1};animation-duration:${34 + k * 6}s;animation-delay:${-k * 9}s"><g class="float" style="animation-delay:-${k}s">${bottle(x, y, r, 1.3)}</g></g>`).join(''), 'fade')}
+  ${item('seaBottles', 0, 0, [[52, 548, 80, 1], [772, 558, -60, 0.3], [300, 570, 100, 1], [560, 560, 30, -1]].map(([x, y, r, wx], k) =>
+    `<g class="wander" style="--wx:${wx};animation-duration:${34 + k * 6}s;animation-delay:${-k * 9}s"><g class="float" style="animation-delay:-${k}s">${bottle(x, y, r, 1.3)}</g></g>`).join(''), 'fade')}
   <g data-k="boats" class="fade">
     <g class="sail" style="animation-duration:90s;animation-delay:-30s"><g transform="translate(0 566) scale(.8)">${sailboat('#2f80ed', '#a0673a')}</g></g>
     <g class="sail" style="animation-duration:120s;animation-delay:-85s"><g transform="translate(0 598)">${sailboat('#ff5b4a', '#7a4a24')}</g></g>
@@ -930,9 +938,8 @@ const Scene = (() => {
   const litAttic = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${LIT}"/>
       <path d="M${cx} ${cy - r} V${cy + r} M${cx - r} ${cy} H${cx + r}" stroke="${LIT_FRAME}" stroke-width="1.1"/>`;
   const halos = (u, pts, r) => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${u}glow)" opacity=".55"/>`).join('');
-  // a train's lights at night: its headlight and beam, and a soft glow in its windows (the same spots as TRAIN)
-  const trainLights = (u) => `<circle cx="6" cy="-12" r="7" fill="url(#${u}glow)"/><path d="M8 -13 L62 -25 L62 0Z" fill="url(#${u}beam)"/>
-      ${[[-181, -28.5], [-145, -28.5], [-116, -28.5], [-80, -28.5], [-50, -29.5], [-32, -29.5], [-6, -31]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="url(#${u}glow)" opacity=".45"/>`).join('')}`;
+  // a train's lights at night: its headlight and beam (the same spot as TRAIN's lamp; its windows glow in the drawing itself)
+  const trainLights = (u) => `<circle cx="6" cy="-12" r="7" fill="url(#${u}glow)"/><path d="M8 -13 L62 -25 L62 0Z" fill="url(#${u}beam)"/>`;
   // the flats in the towers that are lit (the same ones as in the drawing), with their glow only above the railway
   const TOWER_GLOWS = (() => {
     const out = [];
@@ -946,7 +953,9 @@ const Scene = (() => {
   function buildTopSVG(u) {
     return `
 <svg class="scene-top" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-  <defs><linearGradient id="${u}beam" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff6c4" stop-opacity=".8"/><stop offset="1" stop-color="#fff6c4" stop-opacity="0"/></linearGradient>
+  <defs><mask id="${u}winMask" maskUnits="userSpaceOnUse" x="-300" y="-60" width="1400" height="700"><rect x="-300" y="-60" width="1400" height="700" fill="#fff"/>
+    <g data-k="occCars" class="occluder" transform="translate(0 20)"></g><g data-k="occVeh" class="occluder"></g><g data-k="occPeople" class="occluder"></g></mask>
+  <linearGradient id="${u}beam" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff6c4" stop-opacity=".8"/><stop offset="1" stop-color="#fff6c4" stop-opacity="0"/></linearGradient>
   <radialGradient id="${u}glow"><stop offset="0" stop-color="#fff2a8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffcf5a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb03a" stop-opacity="0"/></radialGradient></defs>
   <!-- a slight glow on the tall buildings' lit flats -->
   <g class="lit-wins"><g data-glow="lamps">${TOWER_GLOWS.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="url(#${u}glow)" opacity=".3"/>`).join('')}</g></g>
@@ -966,8 +975,8 @@ const Scene = (() => {
     <g class="sail" style="animation-duration:120s;animation-delay:-85s"><g transform="translate(0 598)"><circle cx="4.2" cy="-30.2" r="9" fill="url(#${u}glow)"/><rect x="2.6" y="-32" width="3.2" height="3.6" fill="#ffe27a"/></g></g>
   </g></g>
   <g class="lit-wins">
-    <g data-glow="lamps">${litRects([[37, 421, 15, 12], [74, 421, 14, 12], [139, 418, 16, 13], [178, 418, 15, 13]], u, 13)}${litAttic(62, 399.6, 3.5)}${litAttic(166, 394.7, 3.7)}</g>
-    <g data-glow="boboWin">${litRects([[300, 406, 28, 20], [372, 406, 28, 20]], u, 19)}${litAttic(350, 377.6, 4.7)}</g>
+    <g data-glow="lamps" mask="url(#${u}winMask)">${litRects([[37, 421, 15, 12], [74, 421, 14, 12], [139, 418, 16, 13], [178, 418, 15, 13]], u, 13)}${litAttic(62, 399.6, 3.5)}${litAttic(166, 394.7, 3.7)}</g>
+    <g data-glow="boboWin" mask="url(#${u}winMask)">${litRects([[300, 406, 28, 20], [372, 406, 28, 20]], u, 19)}${litAttic(350, 377.6, 4.7)}</g>
   </g>
   <g class="glows">
     <circle data-glow="lamps" cx="199" cy="398" r="20" fill="url(#${u}glow)"/>
@@ -1387,10 +1396,8 @@ const Scene = (() => {
     const svg = container.querySelector('svg.scene-main');
     const q = (k) => container.querySelector(`[data-k="${k}"]`);
     container.insertAdjacentHTML('beforeend', '<div class="rain-fx" aria-hidden="true"></div>');
-    // the slowest devices: the wing flaps stand still too
-    // the birds' flapping wings (SMIL shape morphing) stop only on 'low', where the flying birds are hidden
-    // (a bird hanging still in the sky looks broken)
-    const wings = (t) => { if (!svg.pauseAnimations) return; if (t === 'low') svg.pauseAnimations(); else svg.unpauseAnimations(); };
+    // the birds' flapping wings (SMIL shape morphing) keep flapping on every device: a bird hanging still in the sky looks broken
+    const wings = () => { if (svg.unpauseAnimations) svg.unpauseAnimations(); };
     if (typeof Perf !== 'undefined') { wings(Perf.tier); Perf.onChange(wings); }
     // A random sky every game: sometimes clear, sometimes a few clouds drifting by
     q('skyClouds').innerHTML = Array.from({ length: [0, 1, 1, 2, 2, 3][Math.floor(Math.random() * 6)] }, () => {
@@ -1420,6 +1427,7 @@ const Scene = (() => {
       const place = `translate(0 ${(c.lane === 'A' ? LANE_A : LANE_B) - 20}) scale(${c.lane === 'A' ? -k : k} ${k})`;
       const look = MODELS[model](pick(PAINT), pick(FURS));
       c.el.firstElementChild.innerHTML = `<g transform="${place}">${look}</g>`;
+      if (c.occ) c.occ.firstElementChild.innerHTML = `<g transform="${place}">${(look.match(/<(?:path|rect) class="cbody"[^>]*\/>/g) || []).join('')}</g>`;
       if (c.glow) {
         // the headlight's beam and glow (the windows turn warm at night, style.css: the faces stay in front of that light)
         const [hx, hy] = HEADLIGHT[model];
@@ -1433,7 +1441,12 @@ const Scene = (() => {
       if (lane === 'bike') { c.rear = -30 * 0.32; c.front = 30 * 0.32; } else {
         // its headlights, in the top drawing (above the night's dark tint), moved along with it
         c.glow = document.createElementNS(NS, 'g'); c.glow.innerHTML = '<g></g>'; q('carLights').appendChild(c.glow);
+        c.occ = document.createElementNS(NS, 'g'); c.occ.innerHTML = '<g></g>'; q('occCars').appendChild(c.occ);   // (see winMask)
         setModel(c, pick(SMALL));
+        // (in its place from the start, and gone while the car is: the extra traffic starts hidden, and its lights
+        // must not be left shining at the end of the road)
+        c.glow.style.transform = c.occ.style.transform = el.style.transform;
+        if (!c.on) c.glow.style.display = c.occ.style.display = 'none';
       }
       return c;
     });
@@ -1464,11 +1477,15 @@ const Scene = (() => {
       zones.set(id + ':B', { lane: 'B', get: zone(LANE_B) });
       return id;
     }
-    let lastTick = performance.now();
+    let lastTick = performance.now(), wasDark = false;
     function tick(now) {
       const dt = Math.min(0.05, (now - lastTick) / 1000);
       lastTick = now;
       if (!svg.isConnected) return;
+      // (the headlights and window shadows only follow the cars once it gets dark: then every car, a parked one
+      // too, is put in its place right away, so no light is left floating where a car was in the morning)
+      const dark = time !== 'day' && time !== 'morning';
+      if (dark !== wasDark) { wasDark = dark; cars.forEach((c) => { c.shown = null; }); }
       Object.keys(LANES).forEach((lane) => {
         const L = LANES[lane];
         const list = cars.filter((c) => c.lane === lane);
@@ -1479,7 +1496,7 @@ const Scene = (() => {
           if (time !== 'night') c.resting = false;
           const on = !c.group.classList.contains('hide') && !(extra && document.documentElement.dataset.perf === 'low') && !c.resting;
           if (on && !c.on) { c.p = L.from - 300; c.v = L.v; }   // (more traffic: it drives in from off-screen)
-          if (on !== c.on) { c.el.style.visibility = on ? '' : 'hidden'; if (c.glow) c.glow.style.display = on ? '' : 'none'; }
+          if (on !== c.on) { c.el.style.visibility = on ? '' : 'hidden'; if (c.glow) { c.glow.style.display = on ? '' : 'none'; c.occ.style.display = on ? '' : 'none'; } }
           c.on = on;
         });
         const going = list.filter((c) => c.on).sort((a, b) => b.p - a.p);
@@ -1502,7 +1519,7 @@ const Scene = (() => {
         going.filter((c) => c.p + c.rear > L.to).forEach((c) => {
           // at night there's less traffic: an extra car that reaches the end of the road stays away till morning
           if (time === 'night' && /^traffic[23]/.test(c.group.dataset.k)) {
-            c.resting = true; c.on = false; c.el.style.visibility = 'hidden'; if (c.glow) c.glow.style.display = 'none'; return;
+            c.resting = true; c.on = false; c.el.style.visibility = 'hidden'; if (c.glow) { c.glow.style.display = 'none'; c.occ.style.display = 'none'; } return;
           }
           const rest = going.filter((o) => o !== c && o.p + o.rear <= L.to), last = rest[rest.length - 1];
           if (lane !== 'bike') setModel(c, !cars.some((o) => o !== c && o.on && o.big) && Math.random() < 0.1 ? pick(BIG) : pick(SMALL));
@@ -1511,7 +1528,10 @@ const Scene = (() => {
         });
         going.forEach((c) => {
           const x = (c.dir * c.p).toFixed(1);
-          if (x !== c.shown) { c.shown = x; c.el.style.transform = `translateX(${x}px)`; if (c.glow) c.glow.style.transform = c.el.style.transform; }
+          if (x !== c.shown) {
+            c.shown = x; c.el.style.transform = `translateX(${x}px)`;
+            if (c.glow && dark) { c.glow.style.transform = c.el.style.transform; c.occ.style.transform = c.el.style.transform; }
+          }
         });
       });
       requestAnimationFrame(tick);
@@ -1655,8 +1675,11 @@ const Scene = (() => {
         // Zoomed in, the drawing is as big as the whole part of the city the camera can reach, so nothing
         // ever hangs outside its box (some browsers then drop it for a moment when the colours change)
         const u = camU, ox = (r.width - W * u) / 2, oy = (refH - VIEW_H * u) / 2;
-        const [bx, by, bw, bh] = CAM_BOX;
-        el.setAttribute('viewBox', CAM_BOX.join(' '));
+        // (the drawing only needs to cover what the camera can ever show: the island's width, plus the screen's sides
+        // on a wide screen. Smaller = much less work for the graphics chip; it flashed on some Macs)
+        const side = Math.max(0, ox) / u + 30;
+        const bx = Math.max(CAM_BOX[0], -side), bw = Math.min(CAM_BOX[0] + CAM_BOX[2], 800 + side) - bx, [, by, , bh] = CAM_BOX;
+        el.setAttribute('viewBox', [bx, by, bw, bh].join(' '));
         Object.assign(el.style, { position: 'absolute', left: (ox + (bx - vb[0]) * u).toFixed(1) + 'px', top: (oy + (by - vb[1]) * u).toFixed(1) + 'px',
           width: (bw * u).toFixed(1) + 'px', height: (bh * u).toFixed(1) + 'px' });
         camKey = '';
@@ -1710,28 +1733,32 @@ const Scene = (() => {
       });
       defs.appendChild(mask);
     }
-    // (the lit windows are drawn on top of everything, so a window somebody is walking in front of is switched off
-    // for that moment; then they're in front of its light, as they should be. The same for a street lamp's glow.)
-    // (windows: people and cars in front of them; street lamps: only people, their light simply shines on passing cars)
-    const litWins = [...container.querySelectorAll('.lw')].map((el) => ({ el, shape: el.querySelector('rect'), shrink: 0, cars: true, off: false }))
-      .concat([...container.querySelectorAll('.glows circle[data-glow="lamps"]')].map((el) => ({ el, shape: el, shrink: 0.3, cars: false, off: false })));
+    // (the lit windows are drawn on top of everything, so Bobo's black copy in winMask cuts his shape out of their
+    // light: he's in front of a window he walks past, as he should be, and the window stays lit)
+    {
+      const twin = wrap.cloneNode(true);
+      twin.removeAttribute('data-k'); twin.querySelectorAll('[data-k]').forEach((n) => n.removeAttribute('data-k'));
+      q('occPeople').appendChild(twin);
+      const tw = twin.querySelector('.walker');
+      const copy = () => {
+        tw.setAttribute('style', walker.getAttribute('style') || ''); tw.setAttribute('class', walker.getAttribute('class') || '');
+        twin.style.display = walkPos[1] >= BACK_Y ? '' : 'none';   // (behind the houses he doesn't cover their windows)
+      };
+      new MutationObserver(copy).observe(walker, { attributes: true, attributeFilter: ['style', 'class'] });
+      copy();
+    }
+    // Street lamps: a lamp's glow goes out while somebody stands right in front of it (no glow behind a face).
+    // Cars don't matter: the light simply shines on them. (The house windows don't need this: see winMask.)
+    const litWins = [...container.querySelectorAll('.glows circle[data-glow="lamps"]')].map((el) => ({ el, shape: el, shrink: 0.3, off: false }));
     setInterval(() => {
       if (!container.isConnected || !(time === 'night' || time === 'evening' || time === 'eclipse')) return;
-      // what's standing or driving in front: Bobo, the others, and the cars' bodies (not their beams)
-      const people = [], cars = [];
+      const people = [];
       if (!walker.classList.contains('inside')) people.push(q('boboBox').getBoundingClientRect());
       buddies.forEach((b) => { if (b.g.isConnected && b.g.style.opacity !== '0') people.push(b.g.getBoundingClientRect()); });
-      svg.querySelectorAll('.tcar, .vehicle').forEach((v) => {
-        if (v.style.visibility === 'hidden' || v.closest('.hide')) return;
-        let l = Infinity, t = Infinity, r = -Infinity, bt = -Infinity;
-        v.querySelectorAll('.cbody').forEach((el) => { const k = el.getBoundingClientRect(); if (k.width) { l = Math.min(l, k.left); t = Math.min(t, k.top); r = Math.max(r, k.right); bt = Math.max(bt, k.bottom); } });
-        if (r > l) cars.push({ left: l, top: t, right: r, bottom: bt });
-      });
       litWins.forEach((w) => {
         const k = w.shape.getBoundingClientRect(), dx = (k.width * w.shrink) / 2, dy = (k.height * w.shrink) / 2;
         const x1 = k.left + dx, x2 = k.right - dx, y1 = k.top + dy, y2 = k.bottom - dy;
-        const hit = (b) => b.right > x1 && b.left < x2 && b.bottom > y1 && b.top < y2;
-        const off = people.some(hit) || (w.cars && cars.some(hit));
+        const off = people.some((b) => b.right > x1 && b.left < x2 && b.bottom > y1 && b.top < y2);
         if (off !== w.off) { w.off = off; w.el.classList.toggle('blocked', off); }
       });
     }, 100);
@@ -1742,6 +1769,7 @@ const Scene = (() => {
         // (Bobo's house: lit at night, unless Bobo switched the lights off)
         const lit = k === 'lamps' || (k === 'boboWin' ? !q('boboHouse').classList.contains('lights-off') : visible(q(k)));
         g.classList.toggle('on', dark && lit);
+        if (k !== 'lamps' && k !== 'boboWin' && k !== 'train2') g.classList.toggle('paused-copy', !lit);
       });
     }
 
@@ -2236,7 +2264,18 @@ const Scene = (() => {
         // (on the main road: the far lane goes behind the near lane's cars, the near lane in front of everything)
         q(layer === 'roadFx' && y <= (LANE_A + LANE_B) / 2 ? 'roadFxA' : layer).appendChild(g);
         const v = { g, x, y };
-        let gl = null, mo = null;
+        let gl = null, mo = null, oc = null, mo2 = null;
+        // (a black copy in the windows' mask, moving with it: only on the main road, in front of the houses; a car on
+        // the back street is behind them, so it mustn't cut their windows' light)
+        if (layer === 'roadFx' && inner.includes('class="cbody"')) {
+          oc = document.createElementNS(NS, 'g');
+          oc.innerHTML = `<g class="veh">${inner}</g>`;
+          oc.querySelectorAll(':not(.cbody)').forEach((n) => { if (!n.querySelector('.cbody') && n.tagName !== 'g') n.remove(); });
+          q('occVeh').appendChild(oc);
+          const copy2 = () => { oc.setAttribute('style', g.getAttribute('style') || ''); };
+          mo2 = new MutationObserver(copy2); mo2.observe(g, { attributes: true, attributeFilter: ['style'] });
+          copy2();
+        }
         if (inner.includes('class="beam"')) {
           gl = document.createElementNS(NS, 'g');
           gl.innerHTML = `<g class="veh">${inner}</g>`;
@@ -2244,10 +2283,6 @@ const Scene = (() => {
             b.style.fill = `url(#${u}beam)`;
             const m = /M\s*(-?[\d.]+)[\s,]+(-?[\d.]+)/.exec(b.getAttribute('d') || '');
             if (m) b.insertAdjacentHTML('afterend', `<circle class="beam-dot" cx="${+m[1] - 1}" cy="${m[2]}" r="5" fill="url(#${u}glow)"/>`);
-          });
-          gl.querySelectorAll('rect.win').forEach((w) => {
-            const x = +w.getAttribute('x') + +w.getAttribute('width') / 2, y = +w.getAttribute('y') + +w.getAttribute('height') / 2;
-            w.insertAdjacentHTML('afterend', `<circle class="win-halo" cx="${x}" cy="${y}" r="10" fill="url(#${u}glow)" opacity=".45"/>`);
           });
           q('vehLights').appendChild(gl);
           const copy = () => { gl.setAttribute('class', (g.getAttribute('class') || '') + ' vglow'); gl.setAttribute('style', g.getAttribute('style') || ''); };
@@ -2323,7 +2358,7 @@ const Scene = (() => {
         v.carry = (on) => g.classList.toggle('with-bobo', on);
         v.fadeIn = () => { g.style.opacity = '0'; void g.getBoundingClientRect(); g.style.transition = 'opacity .6s'; g.style.opacity = '1'; return v; };
         const tracked = layer === 'roadFx' ? trackOnRoad(v) : null;
-        v.remove = () => { g.remove(); if (gl) { mo.disconnect(); gl.remove(); } if (tracked) freeRoad(tracked); };
+        v.remove = () => { g.remove(); if (gl) { mo.disconnect(); gl.remove(); } if (oc) { mo2.disconnect(); oc.remove(); } if (tracked) freeRoad(tracked); };
         vehicles.push(v);
         return v;
       },
@@ -2342,6 +2377,11 @@ const Scene = (() => {
         g.classList.add('buddy');
         q('buddies').appendChild(g);
         const b = { g, pos: from, kind };
+        // a black copy in the windows' mask (winMask), moving with them, while they're in front of the houses
+        const twin = g.cloneNode(true);
+        q('occPeople').appendChild(twin);
+        const twinCopy = () => { twin.setAttribute('style', g.getAttribute('style') || ''); twin.style.display = b.pos[1] >= BACK_Y ? '' : 'none'; };
+        const twinMo = new MutationObserver(twinCopy); twinMo.observe(g, { attributes: true, attributeFilter: ['style'] });
         const set = (x, y, ms, ease = 'linear') => {
           const layer = y < BACK_Y ? q('backLayer') : y < ROAD_Y ? q('buddies') : q('frontLayer');
           if (g.parentNode !== layer) {
@@ -2377,7 +2417,7 @@ const Scene = (() => {
         };
         b.chop = () => restartAnim(g.querySelector('.mjump'), 'chop');
         b.jump = () => restartAnim(g.querySelector('.mjump'), 'jump');
-        b.remove = () => { g.remove(); const k = buddies.indexOf(b); if (k >= 0) buddies.splice(k, 1); };
+        b.remove = () => { g.remove(); twinMo.disconnect(); twin.remove(); const k = buddies.indexOf(b); if (k >= 0) buddies.splice(k, 1); };
         b.fade = (on) => { g.style.transition = 'opacity .4s'; g.style.opacity = on ? '1' : '0'; };
         // come out of a door (fade in where they are) / go in through a door (fade out, then gone)
         b.appear = () => { g.style.transition = 'none'; g.style.opacity = '0'; void g.getBoundingClientRect(); b.fade(true); };

@@ -634,7 +634,7 @@ p { text-wrap: pretty; }
 @keyframes train { 0% { transform: translateX(-750px); } 60%, 100% { transform: translateX(1700px); } }
 @keyframes trainBack { 0% { transform: translateX(1550px); } 60%, 100% { transform: translateX(-900px); } }
 .vehicle, .buddy { transform-box: view-box; }
-.spin { transform-box: fill-box; transform-origin: center; animation: spin 3.2s linear infinite; }
+.spin { transform-box: view-box; transform-origin: 0 0; animation: spin 3.2s linear infinite; }   /* (round the hub: 0,0) */
 .fast-spin { animation-duration: 0.4s; }
 @keyframes spin { to { transform: rotate(360deg); } }
 /* party balloons sway on their strings, around the knot on the fence post (scene.js sets each knot as its origin) */
@@ -680,12 +680,22 @@ p { text-wrap: pretty; }
    of them), a soft glow around the driver comes on (the traffic, above), and a train's windows shine */
 :root:is([data-time="evening"], [data-time="night"], [data-time="eclipse"]) :is(.tcar, .vehicle) [fill="#cfefff"] { fill: #ffd977; }
 .tcar [fill="#cfefff"], .vehicle [fill="#cfefff"] { transition: fill 1.5s; }
-.vglow .win-halo { visibility: visible; }
-/* a lit window somebody walks in front of: its light goes behind them (scene.js: litWins) */
-.lw { transition: opacity .15s; }
-.lw.blocked, .glows circle.on.blocked { opacity: 0 !important; transition: opacity .15s; }
+/* a street lamp somebody stands right in front of: its glow goes behind them (scene.js: litWins) */
+.glows circle.on.blocked { opacity: 0 !important; transition: opacity .15s; }
 /* the buildings in front of the railway, all black, cut the trains' lights out (scene.js: railMask) */
 .occluder, .occluder * { fill: #000 !important; stroke: #000 !important; animation: none !important; }
+.paused-copy, .paused-copy * { animation-play-state: paused !important; }
+[data-k="train2"].hide .trainrun { animation-play-state: running !important; }   /* (it keeps its place behind the first train) */
+/* at night the storm's darkening is lighter (the night is dark already: the train and the houses stay visible) */
+:root[data-time="night"] .fx-storm .fxh-dark { animation: none; opacity: 0.08; }
+/* waves at the bridges' pillars: little foam rings and splashes that fade into the sea */
+.pillar-waves .pw-ring { fill: none; stroke: #e6f9ff; stroke-width: 1.3; opacity: 0; transform-box: fill-box; transform-origin: center; animation: pwRing 2.8s ease-out infinite; }
+@keyframes pwRing { 0% { transform: scale(.55); opacity: .9; } 100% { transform: scale(1.9); opacity: 0; } }
+.pillar-waves .pw-splash { fill: none; stroke: #fff; stroke-width: 1.5; stroke-linecap: round; opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; animation: pwSplash 2.8s ease-in-out infinite; }
+@keyframes pwSplash { 0% { transform: scaleY(.2); opacity: 0; } 18% { opacity: .85; } 42% { transform: scaleY(1); opacity: .6; } 68% { transform: scaleY(.3); opacity: 0; } 100% { opacity: 0; } }
+/* the sea washing up and down the beach (only a few units, so nothing on the beach is covered) */
+.shore-wave { fill: none; stroke-width: 2; stroke-linecap: round; opacity: .5; animation: shoreWave 5.2s ease-in-out infinite; }
+@keyframes shoreWave { 0%, 100% { transform: translateY(1.5px); opacity: .35; } 50% { transform: translateY(-2.5px); opacity: .9; } }
 :root[data-time="night"] :is([data-k="boats"], .boat-lights [data-glow]) > .sail:nth-child(2) { opacity: 0; }
 .glows circle { opacity: 0; transition: opacity 1.2s; pointer-events: none; }
 .glows circle.on { opacity: 1; animation: glowFlicker 2.4s ease-in-out infinite alternate; }
@@ -812,10 +822,9 @@ p { text-wrap: pretty; }
 /* ── animation scaler (js/perf.js) ──
    mid: the little extras stand still; low: only the animations the story needs */
 :root[data-perf="mid"] :is(.kelp, .sway-soft, .flag, .balloon, .boat-rock, .v-steam .smoke, .flicker, .tv-flicker, .glows circle.on) { animation: none !important; }
-:root[data-perf="mid"] .fwing { animation: none !important; }
-/* (the animals always stay and keep moving around on every level: they show how healthy the island is.
-   The lowest level only stops little extras, like flapping and fluttering wings and swaying plants) */
-:root[data-perf="low"] :is(.kelp, .sway-soft, .flutter, .bfly, .beefly .bwing, .vwing, .flag, .balloon, .boat-rock, .wing, .flicker, .tv-flicker, .glows circle.on, .bob, .heat-lines path, .cow-gas .smoke, .v-steam .smoke, .energy circle, .wheelspin) { animation: none !important; }
+/* (the animals, their wings, the electricity and the turbines keep moving on every level: they show how healthy the island is.
+   The lowest level only stops little extras, like swaying plants, flags and flickers) */
+:root[data-perf="low"] :is(.kelp, .sway-soft, .flag, .balloon, .boat-rock, .flicker, .tv-flicker, .glows circle.on, .bob, .heat-lines path, .cow-gas .smoke, .v-steam .smoke) { animation: none !important; }
 /* What a level leaves out (hidden rather than frozen) fades away gently, and comes back the same way: the level can
    change in the middle of a game (when the device struggles), and things popping off the screen look like a glitch */
 :is(.flies, .heat-lines, .ripples, [data-k="skyClouds"], [data-k^="traffic2"], [data-k^="traffic3"], .tcar .exhaust) { transition: opacity 1.2s, visibility 0s; }
@@ -859,8 +868,6 @@ p { text-wrap: pretty; }
 @keyframes pigeonWalk { 0%, 100% { transform: translateX(0); } 45%, 55% { transform: translateX(-12px); } }
 .chick { transform-box: fill-box; transform-origin: 50% 100%; animation: chick 0.7s ease-in-out infinite alternate; }
 @keyframes chick { to { transform: translateY(-1.6px) scale(1.05); } }
-:root[data-perf="mid"] :is(.pigeon-walk, .chick) { animation: none !important; }
-:root[data-perf="low"] :is(.orbit, .peck, .pigeon-walk, .chick) { animation: none !important; }
 
 /* Bobo on the bike from behind: the legs go up and down */
 .pedal-l { animation: pedalUp 0.45s ease-in-out infinite alternate; }
