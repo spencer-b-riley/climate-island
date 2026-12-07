@@ -593,8 +593,7 @@ p { text-wrap: pretty; }
 @keyframes gasRise { 0% { transform: translate(0, 0) scale(0.4); opacity: 0; } 20% { opacity: 0.8; } 100% { transform: translate(-6px, -40px) scale(1.4); opacity: 0; } }
 /* electricity flowing along the wire from the power plant */
 .energy circle { fill: #ffd23f; stroke: #ff9f1c; stroke-width: 1; animation: energy 3s linear infinite; }
-.energy.fast circle { animation-duration: 0.8s; }
-.energy.slow circle { animation-duration: 7s; opacity: 0.5; }
+.energy.slow circle { opacity: 0.5; }   /* (faster and slower: scene.js s.energy) */
 @keyframes energy { from { transform: translateX(0); } to { transform: translateX(-172px); } }
 
 /* moving things */

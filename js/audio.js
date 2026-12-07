@@ -10,7 +10,8 @@ const Sound = (() => {
 
   function init() {
     if (ctx) {
-      if (ctx.state === 'suspended') ctx.resume();
+      // (paused until a tap allows sound, or by the phone itself, e.g. for a call: 'interrupted' on iPhones)
+      if (ctx.state !== 'running' && ctx.state !== 'closed') { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); }
       return true;
     }
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -160,6 +161,7 @@ const Sound = (() => {
 
   return {
     unlock: init,
+    running: () => !!ctx && ctx.state === 'running',
     play,
     duck,
     setSfx(on) { sfxOn = on; },

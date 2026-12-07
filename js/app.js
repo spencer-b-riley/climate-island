@@ -976,15 +976,16 @@
   ['pointerdown', 'keydown'].forEach((ev) => window.addEventListener(ev, idleRestart));
   idleCheck();
 
-  // Browsers only allow sound after the first tap/click.
-  const firstTouch = () => {
+  // Browsers only allow sound after the first tap/click. On phones a finger touching the screen doesn't count yet,
+  // only lifting it does, so the sound starts on the first of these that counts, and they stay until it really plays.
+  const UNLOCK_EVENTS = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+  const firstTouch = (e) => {
+    if (e.type === 'pointerdown' && e.pointerType !== 'mouse') return;
     Sound.unlock();
     if (store.settings.music) Sound.startMusic();
-    window.removeEventListener('pointerdown', firstTouch);
-    window.removeEventListener('keydown', firstTouch);
+    if (Sound.running()) UNLOCK_EVENTS.forEach((ev) => window.removeEventListener(ev, firstTouch, true));
   };
-  window.addEventListener('pointerdown', firstTouch);
-  window.addEventListener('keydown', firstTouch);
+  UNLOCK_EVENTS.forEach((ev) => window.addEventListener(ev, firstTouch, true));
 
   /* ── boot ── */
   Sound.setSfx(store.settings.sfx);

@@ -704,7 +704,6 @@ const Scene = (() => {
   <g class="friend-house">
 <rect x="128" y="425" width="76" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="132" y="388" width="68" height="38" fill="#ffb3c7"/><path d="M124 390 L166 356 L208 390Z" fill="#c94f6d"/>${roofDetail(124, 208, 356, 390, '#9e3a54')}
     <rect class="win" x="139" y="398" width="16" height="13" rx="1"/><rect class="win" x="178" y="398" width="15" height="13" rx="1"/>${winFrames([[139, 398, 16, 13], [178, 398, 15, 13]])}<rect x="160" y="402" width="13" height="24" fill="#8b5a2b"/>
-    ${item('solarHeater', 172, 371, `<g transform="rotate(39)"><rect x="-4" y="-6" width="22" height="9" rx="1" fill="#2f5d9e" stroke="#9cc3ff"/><rect x="2" y="-13" width="12" height="7" rx="3" fill="#dfe5ea"/></g>`)}
   </g>
   ${lamp(212, 432, true)}
   <g data-k="boboHouse" class="bobo-house">
@@ -723,6 +722,8 @@ const Scene = (() => {
       <path class="tvc-m" d="M0 0 V-8.4" stroke="#e63946" stroke-width="1.8" stroke-linecap="round"/><circle r="1.7" fill="#23313f"/>`, 'pop tv-clock')}
     <rect x="341" y="396" width="18" height="30" rx="2" fill="#8b5a2b"/><circle cx="355" cy="412" r="1.6" fill="#ffd23f"/>
     ${item('solarRoof', 0, 0, `<g transform="translate(356 341) rotate(31.5)">${solar(11, 4)}</g><g transform="translate(296 368) rotate(-31.5)">${solar(11, 3)}</g>`, 'fade')}
+    <!-- the solar water heater (a reward for the quick shower): on the roof's left side, near the top (the solar panels go below it) -->
+    ${item('solarHeater', 336.2, 351.7, `<g transform="rotate(-31.6)"><rect x="-4" y="-6" width="22" height="9" rx="1" fill="#2f5d9e" stroke="#9cc3ff"/><rect x="2" y="-13" width="12" height="7" rx="3" fill="#dfe5ea"/></g>`)}
     ${item('acUnit', 0, 0, `<rect x="276" y="400" width="18" height="14" rx="2" fill="#dfe5ea" stroke="#9aa5b1" stroke-width="1.5"/><path d="M279 404 h12 M279 408 h12" stroke="#9aa5b1" stroke-width="1.5"/>`, 'fade')}
     ${item('acAir', 0, 0, `<g class="ac-air" transform="translate(696 0) scale(-1 1)"><path d="M426 404 q8 -3 16 0 M426 410 q9 -3 18 0"/></g>`, 'fade')}
     ${item('fan', 384, 426, `<path d="M0 0 V-18" stroke="#4a5563" stroke-width="2.5"/><ellipse cx="0" cy="0" rx="7" ry="2" fill="#4a5563"/><circle cx="0" cy="-24" r="9" fill="none" stroke="#4a5563" stroke-width="1.5"/>
@@ -734,6 +735,10 @@ const Scene = (() => {
       <circle cx="-6" cy="-18" r="2.2" fill="#fff"/><circle cx="-1" cy="-19.5" r="2.2" fill="#f4f6f8"/><circle cx="5" cy="-18" r="2.2" fill="#fff"/><path d="M-26 0 q4 -6 9 -2 q3 2 6 0" stroke="#dfe5ea" stroke-width="3" fill="none" stroke-linecap="round"/>`)}
   </g>
   ${item('shadeTrees', 0, 0, `${tree(270, 434, 0.95)}${tree(608, 434, 0.9)}`)}
+  <!-- the veggie garden (a reward for the veggie meal): behind the garden table, where the party and the lunch are -->
+  ${item('veggieGarden', -242, -41, `<rect x="708" y="440" width="78" height="10" rx="3" fill="#8b5a2b"/>${[714, 730, 746, 762, 778].map((x, k) =>
+    `<g transform="translate(${x} 441)"><path d="M0 0 q-6 -8 -2 -14 M0 0 q6 -8 2 -14 M0 0 V-12" stroke="#3d9a2e" stroke-width="2.4" fill="none"/>${k % 2 ? '<circle cx="0" cy="-2" r="3" fill="#ff8c42"/>' : '<circle cx="0" cy="-6" r="5" fill="#7fe06a"/>'}</g>`).join('')}
+      ${flower(704, 438, '#ff6fa8')}${bee(728, 416, 0)}${bee(760, 420, -1.4)}`)}
   ${item('partyChairs', 0, 0, [462, 482, 528].map((x) => `<g transform="translate(${x} 420)"><rect x="-8" y="-21" width="16" height="3.4" rx="1.5" fill="#8b5a2b"/><path d="M-6.5 -18 V0 M6.5 -18 V0" stroke="#8b5a2b" stroke-width="2.4"/><rect x="-9" y="-3" width="18" height="3.4" rx="1" fill="#a0673a"/></g>`).join(''), 'fade')}
   <g class="garden">
     <path d="M466 420 H544 M472 420 L466 434 M538 420 L544 434 M476 420 V434 M534 420 V434" stroke="#8b5a2b" stroke-width="3.5"/>
@@ -751,9 +756,6 @@ const Scene = (() => {
     <path d="M692 432 V414" stroke="#9aa5b1" stroke-width="5"/><path d="M682 414 H702 Q702 420 692 420 Q682 420 682 414Z" fill="#9aa5b1"/><path d="M692 414 Q694 404 699 410" stroke="#7fd3f7" stroke-width="2" fill="none"/>
     ${bush(722, 432, 0.8)}<ellipse cx="760" cy="437" rx="24" ry="4.5" fill="#23313f" opacity=".16"/>${tree(770, 436, 0.85)}
   </g>
-  ${item('veggieGarden', 0, 0, `<rect x="708" y="440" width="78" height="10" rx="3" fill="#8b5a2b"/>${[714, 730, 746, 762, 778].map((x, k) =>
-    `<g transform="translate(${x} 441)"><path d="M0 0 q-6 -8 -2 -14 M0 0 q6 -8 2 -14 M0 0 V-12" stroke="#3d9a2e" stroke-width="2.4" fill="none"/>${k % 2 ? '<circle cx="0" cy="-2" r="3" fill="#ff8c42"/>' : '<circle cx="0" cy="-6" r="5" fill="#7fe06a"/>'}</g>`).join('')}
-      ${flower(704, 438, '#ff6fa8')}${bee(728, 416, 0)}${bee(760, 420, -1.4)}`)}
 
   ${rack(298, 426, 'home')}
   <!-- pigeons pecking on the pavement (behind the road, so the cars drive in front of them) -->
@@ -842,9 +844,9 @@ const Scene = (() => {
   <g transform="translate(0 20)">
   <rect x="-800" y="438" width="2600" height="21" class="road"/><path d="M-800 448.5 H1800" stroke="#fff" stroke-width="2" stroke-dasharray="14 12" opacity=".8"/>
   <path d="M-800 437.5 H1800 M-800 459.5 H1800" stroke="#c8cdd3" stroke-width="2"/>
-  <!-- the zebra crossing in front of Bobo's house (to the beach) -->
-  <rect x="317" y="437" width="26" height="32" class="road"/>
-  <g fill="#fff" opacity=".92">${[440, 445, 450, 455, 460, 465].map((y) => `<rect x="320" y="${y}" width="20" height="2.2"/>`).join('')}</g>
+  <!-- the zebra crossings in front of Bobo's house and in front of the pier (to the beach) -->
+  ${[317, 699].map((x) => `<rect x="${x}" y="437" width="26" height="32" class="road"/>
+  <g fill="#fff" opacity=".92">${[440, 445, 450, 455, 460, 465].map((y) => `<rect x="${x + 3}" y="${y}" width="20" height="2.2"/>`).join('')}</g>`).join('')}
   <rect x="-800" y="459" width="2600" height="9" fill="#4c9a6a"/><path d="M-800 459.5 H1800" stroke="#fff" stroke-width="1.6"/><path d="M-800 468 H1800" stroke="#c8cdd3" stroke-width="2"/>
   ${[100, 300, 500, 700].map((x) => `<g transform="translate(${x} 463.7) scale(.1)" opacity=".6"><circle cx="-28" cy="0" r="14" fill="none" stroke="#fff" stroke-width="7"/><circle cx="28" cy="0" r="14" fill="none" stroke="#fff" stroke-width="7"/><path d="M-28 0 L-6 0 L10 -18 L28 0" stroke="#fff" stroke-width="7" fill="none"/></g>`).join('')}
   <!-- cars, vans, a pickup, a delivery truck and a bus (more of them come when the family drives a lot) -->
@@ -916,6 +918,9 @@ const Scene = (() => {
   <g data-k="fx"></g>
 
   <g data-k="frontLayer"></g>
+  <!-- the crane stands in the middle of the pier, so whoever waits on the pier behind it (Pip, Bobo) is behind it:
+       its upper part again, over the people (exactly on top of the one in the harbor, so it looks the same) -->
+  <path d="M708 523 V498 L742 498 M708 512 L722 498 M742 498 V512" stroke="#ffb627" stroke-width="3" fill="none"/><rect x="738" y="512" width="8" height="6" fill="#555b63"/>
   <g data-k="fxTop"></g>
   </g>
 </svg>`;
@@ -1033,6 +1038,7 @@ const Scene = (() => {
   };
   const BACK_Y = 400;   // above this line = the back row
   const CROSS_F = [330, 458], CROSS_B = [330, 494];   // the zebra crossing between the pavement and the beach
+  const PIER_F = [712, 458], PIER_B = [712, 494];     // …and the one in front of the pier
   const HOME_ROUTE = [['A', 195, 270], ['B', 195, 470]];   // from the little street across lane A, then along lane B
   const ROAD_Y = 465;   // below this line = in front of the cars
 
@@ -1235,7 +1241,7 @@ const Scene = (() => {
         async play(s) { await s.go(P.door); s.inside(true); await s.w(300); s.show('bathBubbles'); s.energy('fast'); s.burst(); await s.w(2600); s.hide('bathBubbles'); s.wear('mud', false); s.inside(false); await s.w(300); },
         apply(s) { s.energyBad++; },
       },
-      pay(s) { s.reveal('solarHeater', 178, 386); s.renew++; s.updatePlant(); },
+      pay(s) { s.reveal('solarHeater', 338, 340); s.renew++; s.updatePlant(); },
     },
     party: {
       async ev(s) {
@@ -1375,7 +1381,7 @@ const Scene = (() => {
         },
         apply(s) { s.show('cows'); },
       },
-      pay(s) { s.reveal('veggieGarden', 746, 446); },
+      pay(s) { s.reveal('veggieGarden', 504, 405); },
     },
     litter: {
       // Pip (Bobo's friend from the green house) walks onto the pier with his trash… Bobo follows him
@@ -1736,8 +1742,9 @@ const Scene = (() => {
     addEventListener('resize', onWinResize);
     /* Little animations the camera can't see (bees, smoke, seaweed… on the other side of the island) are paused,
        so the phone only works on what's on screen; they start again as soon as the camera gets near.
-       Things that travel across the whole city (trains, planes, birds, fish, the far cars) always keep going. */
-    const TRAVELS = /^(train|trainBack|plane|planeLeft|fly|flyLeft|swim|drift|driveR|toSchool)$/;
+       Things that travel across the whole city (trains, planes, birds, fish, the far cars) always keep going, and so does
+       the electricity on the power line (its dots would bunch up if some of them stopped while the others went on). */
+    const TRAVELS = /^(train|trainBack|plane|planeLeft|fly|flyLeft|swim|drift|driveR|toSchool|energy)$/;
     let cullTimer = 0;
     function cullAnims() {
       clearTimeout(cullTimer);
@@ -1875,14 +1882,16 @@ const Scene = (() => {
     function crossingsOn(from, path) {
       const out = [];
       let prev = from;
-      path.forEach((p) => { if ((p === CROSS_B || p === CROSS_F) && Math.abs(prev[1] - p[1]) > 20) out.push(p); prev = p; });
+      path.forEach((p) => { if ([CROSS_B, CROSS_F, PIER_B, PIER_F].includes(p) && Math.abs(prev[1] - p[1]) > 20) out.push(p); prev = p; });
       return out;
     }
     // Plan a route: between the back and front rows Bobo always goes through the side street
     function route(from, to) {
       const beach = (p) => p[1] > 488;
-      if (beach(from) && !beach(to)) return [CROSS_B, CROSS_F, ...route(CROSS_F, to)];
-      if (!beach(from) && beach(to)) return [...route(from, CROSS_F), CROSS_B, to];
+      // (to and from the beach over whichever zebra crossing is on the way: the one by the house or the one by the pier)
+      const [cf, cb] = Math.abs(from[0] - PIER_F[0]) + Math.abs(to[0] - PIER_F[0]) < Math.abs(from[0] - CROSS_F[0]) + Math.abs(to[0] - CROSS_F[0]) ? [PIER_F, PIER_B] : [CROSS_F, CROSS_B];
+      if (beach(from) && !beach(to)) return [cb, cf, ...route(cf, to)];
+      if (!beach(from) && beach(to)) return [...route(from, cf), cb, to];
       const back = (p) => p[1] < BACK_Y;
       if (back(from) === back(to)) return [to];
       return back(from) ? [[P.gapB[0], P.gapB[1]], [P.gapF[0], P.gapF[1]], to] : [[P.gapF[0], P.gapF[1]], [P.gapB[0], P.gapB[1]], to];
@@ -1978,9 +1987,13 @@ const Scene = (() => {
       houseLights(on) { s.q('boboHouse').classList.toggle('lit', on); s.q('boboHouse').classList.toggle('lights-off', !on); s[on ? 'show' : 'hide']('houseLit'); s[on ? 'show' : 'hide']('tv'); },
       energy(speed) {
         const es = [q('energy'), q('energyGlow')];   // (the dots and their glow move together)
+        // (faster or slower by speeding up their own motion, so they carry on from where they are, evenly spaced:
+        // a different animation length made them jump and bunch up)
+        const rate = (r) => es.forEach((e) => e.querySelectorAll('circle').forEach((c) => (c.getAnimations ? c.getAnimations() : []).forEach((a) => { a.playbackRate = r; })));
         es.forEach((e) => { e.classList.remove('fast', 'slow'); e.classList.add(speed); });
+        rate(speed === 'fast' ? 2 : speed === 'slow' ? 3 / 7 : 1);
         clearTimeout(s.energyTimer);
-        s.energyTimer = setTimeout(() => es.forEach((e) => e.classList.remove('fast', 'slow')), 3500);
+        s.energyTimer = setTimeout(() => { es.forEach((e) => e.classList.remove('fast', 'slow')); rate(1); }, 3500);
       },
       burst() { s.flash('plantBurst', 2600); },
       // The family car backs out of the driveway (seen from behind) and drives off along the street (dad drives)
@@ -2052,7 +2065,8 @@ const Scene = (() => {
         g.innerHTML = `<g class="cv-side">${sideRider(fur, look[kind])}</g><g class="cv-back" style="display:none">${backRider(fur)}</g><g class="cv-front" style="display:none">${frontRider(fur, look[kind])}</g>`;
         const c = { g, x: at[0], y: at[1], dir: 1 };
         const set = (ms, ease) => {
-          const layer = c.y < BACK_Y ? q('backFx') : q('roadFx');
+          // (on our side of the road: behind the cars driving past, like the people on the pavement)
+          const layer = c.y < BACK_Y ? q('backFx') : c.y < ROAD_Y ? q('buddies') : q('roadFx');
           if (g.parentNode !== layer) { layer.appendChild(g); g.style.transition = 'none'; void g.getBoundingClientRect(); }
           g.style.transition = ms ? `transform ${ms}ms ${ease}, opacity .4s` : 'none';
           g.style.transform = `translate(${c.x}px, ${c.y}px) scale(${(depthK(c.y) * size * c.dir).toFixed(3)}, ${(depthK(c.y) * size).toFixed(3)})`;
