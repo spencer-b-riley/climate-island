@@ -56,7 +56,8 @@ Unraveling Communication and Acceptance Challenges" at the University of St. Gal
 - The climate changes the city step by step (no disasters):
   - cooler: green grass, birds, butterflies, bees, crabs, fish and a sea turtle, a long colourful coral
     corals of many kinds scattered over the shallow water all around the island (the deep water further out is
-    darker), little seaweed swaying between them, and ripples on the water (the seaweed dies off when it's hot)
+    darker), and little seaweed swaying between them (the seaweed dies off when it's hot). The sea itself is calm:
+    no wave lines or ripples
   - hotter: dry brown grass, hazy sky, a bigger sun, bugs and flies, the animals leave, the sea
     rises over the beach, the coral bleaches, plastic and dead fish wash up, heat shimmers off the
     roads, and the weather gets wilder (more rain, then storms, with lightning near and far)
@@ -108,8 +109,6 @@ Unraveling Communication and Acceptance Challenges" at the University of St. Gal
   darkening is lighter, so the train stays visible under its lights
 - Two trains are never on the screen at once: the second train (a reward) runs half a lap behind the
   first, also while it's still hidden, and every train's lights always move with it
-- Little waves break on the bridge and railway pillars that stand in the water and fade away, and the
-  sea washes gently up and down along the beach (its ends fade into the water)
 - The wind turbines stand in front of the sea and turn around their hubs; the side street ends at the
   station platform's curb (the platform has a curb and an outline, so it stands apart); the recycling
   center's sign has three arrows chasing each other; the thrift store has a hanger on its sign and an
@@ -150,10 +149,10 @@ Unraveling Communication and Acceptance Challenges" at the University of St. Gal
   (below ~45 fps, then ~33 fps). A device that stays perfectly smooth gets one level more (Safari hides
   the graphics chip's name, so strong Macs and iPhones prove it by running smoothly). Little animations
   the camera can't see are paused until it gets near. The
-  animals (and their wings), the electricity, the turbines and the waves always keep moving, on every level:
+  animals (and their wings), the electricity and the turbines always keep moving, on every level:
   they show how healthy the island is. Big changes happen one at a time (the sky changes first, then Bobo moves).
-  The city's drawing only covers what the camera can ever show (the island, plus the screen's sides on a
-  wide screen), so the graphics chip has much less to handle (the city flashed on some Intel Macs), and in
+  The city's drawing only covers what the camera can ever show (the island, plus whatever the window shows
+  beside it, out to the window's edges: on a wide screen the game's box is narrower than the window), so the graphics chip has much less to handle (the city flashed on some Intel Macs), and in
   the daytime the cars' headlights and window shadows aren't moved along at all.
 - All icons are our own drawings (`js/icons.js`), no emoji
 - The thermometer is one colour that warms up: blue up to the Climate Warrior line at +1.3 °C, yellow

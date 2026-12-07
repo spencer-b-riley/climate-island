@@ -523,7 +523,6 @@ const Scene = (() => {
 <svg class="scene-main" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Bobo's City" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <clipPath id="${u}beachClip"><rect x="-200" y="486" width="1200" height="200"/></clipPath>
-    <linearGradient id="${u}shoreFade" gradientUnits="userSpaceOnUse" x1="62" y1="0" x2="734" y2="0"><stop offset="0" stop-color="#f2fcff" stop-opacity="0"/><stop offset=".07" stop-color="#f2fcff"/><stop offset=".93" stop-color="#f2fcff"/><stop offset="1" stop-color="#f2fcff" stop-opacity="0"/></linearGradient>
     <pattern id="${u}tufts" width="26" height="17" patternUnits="userSpaceOnUse"><path d="M3 13 l1.4 -4 l1.4 4 M7 13 l.8 -3 M15 6 l1.2 -3.6 l1.2 3.6 M21 15 l1 -3 l1 3 M11 16 l.7 -2.5" stroke="#2e6b2a" stroke-width=".9" fill="none" opacity=".5"/></pattern>
     <linearGradient id="${u}sea" gradientUnits="userSpaceOnUse" x1="0" y1="285" x2="0" y2="900"><stop offset="0" class="st-sea-top"/><stop offset=".35" class="st-sea-bot"/><stop offset="1" class="st-sea-deep"/></linearGradient>
   </defs>
@@ -537,9 +536,6 @@ const Scene = (() => {
   <!-- one hawk circling high above the city -->
   <g data-k="hawk" class="fade"><g class="hawk-fly"><g class="alt" style="--alt:40px;animation-duration:17s"><g transform="translate(0 165) scale(-0.55 0.55)">${HAWK}</g></g></g></g>
 
-  <g class="ripples" fill="none" stroke="#ffffff" stroke-width="1.4">${[[120, 560, 0], [300, 590, -1.6], [470, 556, -3.1], [610, 600, -0.8], [760, 566, -2.3], [-30, 420, -1.2], [835, 380, -2.7], [40, 640, -3.6], [540, 646, -0.4], [230, 630, -2.9]]
-    .map(([x, y, d]) => `<ellipse class="ripple" cx="${x}" cy="${y}" rx="12" ry="3.2" style="animation-delay:${d}s"/>`).join('')}</g>
-  <g class="waves"><path d="M-260 320 q15 -8 30 0 q15 8 30 0 M900 318 q15 -8 30 0 q15 8 30 0 M-120 480 q15 -8 30 0 q15 8 30 0 M960 490 q15 -8 30 0 q15 8 30 0 M120 560 q15 -8 30 0 q15 8 30 0 M560 580 q15 -8 30 0 q15 8 30 0"/></g>
   <g data-k="seaFx"></g>
 
   <!-- far away: a volcano island; its trees and animals come and go with the climate -->
@@ -560,16 +556,11 @@ const Scene = (() => {
   <path class="foam" d="M30 298 C160 284 640 284 770 298 C808 304 814 360 812 432 C810 508 790 538 744 538 L56 538 C10 538 -10 508 -12 432 C-14 360 -6 304 30 298Z" fill="none" stroke="#e6f9ff" stroke-width="5" opacity=".7"/>
   <path d="M34 296 C160 282 640 282 766 296 C800 302 808 360 806 430 C804 502 786 534 744 534 L56 534 C14 534 -4 502 -6 430 C-8 360 0 302 34 296Z" fill="#fbe3a2"/>
   <path data-k="seaRise" class="sea-rise" clip-path="url(#${u}beachClip)" d="M34 296 C160 282 640 282 766 296 C800 302 808 360 806 430 C804 502 786 534 744 534 L56 534 C14 534 -4 502 -6 430 C-8 360 0 302 34 296Z" fill="none" stroke="url(#${u}sea)"/>
-  <g class="shore-waves">${[0, 1].map((n) => `<path class="shore-wave" stroke="url(#${u}shoreFade)" style="animation-delay:${-n * 2.6}s" d="M62 ${535.5 + n * 2}${Array.from({ length: 28 }, (_, k) => ` q6 ${k % 2 ? 2 : -2} 12 0 q6 ${k % 2 ? -2 : 2} 12 0`).join('')}"/>`).join('')}</g>
   <path class="grass" d="M44 304 C170 292 630 292 756 304 C786 310 792 360 790 430 C788 478 770 490 738 490 L62 490 C30 490 12 478 10 430 C8 360 14 310 44 304Z"/>
   <path class="grass light" d="M60 310 C180 300 620 300 740 310 C766 316 770 340 760 352 L40 352 C30 340 34 316 60 310Z"/>
   <path d="M44 304 C170 292 630 292 756 304 C786 310 792 360 790 430 C788 478 770 490 738 490 L62 490 C30 490 12 478 10 430 C8 360 14 310 44 304Z" fill="url(#${u}tufts)"/>
   <!-- the bridge pillars: they stand on the beach and in the water -->
   ${piers(320, 50)}${piers(478, 70)}
-  <!-- little waves break on the pillars that stand in the water and fade away (the railway's pillar at the island's
-       left end stands on the beach: none there) -->
-  <g class="pillar-waves">${[[370, 0], [548, -1.3]].map(([y, d]) => [-300, -200, -100, -10, 870, 960, 1060, 1160].map((x, k) => y === 370 && x === -10 ? '' :
-    `<g transform="translate(${x + 6} ${y})"><ellipse rx="8" ry="2" fill="#e6f9ff" opacity=".5"/><ellipse class="pw-ring" rx="9" ry="2.4" style="animation-delay:${(d - k * 0.37).toFixed(2)}s"/><ellipse class="pw-ring" rx="9" ry="2.4" style="animation-delay:${(d - k * 0.37 - 1.4).toFixed(2)}s"/><path class="pw-splash" d="M-8 0 q8 -8 16 0" style="animation-delay:${(d - k * 0.37).toFixed(2)}s"/></g>`).join('')).join('')}</g>
 
   <!-- lightning behind the skyscrapers (the buildings hide the bottom of it, so it looks far away) -->
   <g data-k="boltsMid"></g>
@@ -1678,7 +1669,7 @@ const Scene = (() => {
       // screen further out still, under the logo. (With the card underneath, the city behind it counts too:
       // on a phone about 300 units show above a question, a bit more than before, so it's easier to follow.)
       VIEW_H = title ? 380 : under ? (r.width > refH ? 480 : 520) : r.width > r.height ? 350 : 290;
-      const key = `${follow} ${VIEW_H} ${Math.round(r.width)}x${Math.round(refH)}`;
+      const key = `${follow} ${VIEW_H} ${Math.round(r.width)}x${Math.round(refH)} ${Math.round(r.left)}/${innerWidth}`;
       if (key === zoomKey) { camTo(camFocus, 500, camFocusY); return; }   // (only the card changed: no new zoom)
       zoomKey = key;
       const W = Math.min(800, VIEW_H * r.width / refH);
@@ -1693,10 +1684,12 @@ const Scene = (() => {
         // Zoomed in, the drawing is as big as the whole part of the city the camera can reach, so nothing
         // ever hangs outside its box (some browsers then drop it for a moment when the colours change)
         const u = camU, ox = (r.width - W * u) / 2, oy = (refH - VIEW_H * u) / 2;
-        // (the drawing only needs to cover what the camera can ever show: the island's width, plus the screen's sides
-        // on a wide screen. Smaller = much less work for the graphics chip; it flashed on some Macs)
-        const side = Math.max(0, ox) / u + 30;
-        const bx = Math.max(CAM_BOX[0], -side), bw = Math.min(CAM_BOX[0] + CAM_BOX[2], 800 + side) - bx, [, by, , bh] = CAM_BOX;
+        // (the drawing only needs to cover what the camera can ever show: the island's width, plus whatever the
+        // window shows beside it, out to the window's edges wherever the camera is. The game's box is narrower than a
+        // wide window (#app), so that's measured from the window's edges, not the box's. Smaller = much less work
+        // for the graphics chip; it flashed on some Macs)
+        const reachL = (r.left + ox) / u + 30, reachR = (innerWidth - r.right + ox) / u + 30;
+        const bx = Math.max(CAM_BOX[0], -reachL), bw = Math.min(CAM_BOX[0] + CAM_BOX[2], 800 + reachR) - bx, [, by, , bh] = CAM_BOX;
         el.setAttribute('viewBox', [bx, by, bw, bh].join(' '));
         Object.assign(el.style, { position: 'absolute', left: (ox + (bx - vb[0]) * u).toFixed(1) + 'px', top: (oy + (by - vb[1]) * u).toFixed(1) + 'px',
           width: (bw * u).toFixed(1) + 'px', height: (bh * u).toFixed(1) + 'px' });
@@ -1706,7 +1699,14 @@ const Scene = (() => {
       camTo(camFocus, 0, camFocusY, true);   // (a new screen size: look at the same spot right away)
     }
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(applyZoom).observe(container);
-    /* Little animations the camera can't see (bees, smoke, ripples… on the other side of the island) are paused,
+    // (a wider or narrower window can leave the game's box the same size, so the window is watched too)
+    let winW = innerWidth;
+    const onWinResize = () => {
+      if (!container.isConnected) { removeEventListener('resize', onWinResize); return; }
+      if (innerWidth !== winW) { winW = innerWidth; applyZoom(); }
+    };
+    addEventListener('resize', onWinResize);
+    /* Little animations the camera can't see (bees, smoke, seaweed… on the other side of the island) are paused,
        so the phone only works on what's on screen; they start again as soon as the camera gets near.
        Things that travel across the whole city (trains, planes, birds, fish, the far cars) always keep going. */
     const TRAVELS = /^(train|trainBack|plane|planeLeft|fly|flyLeft|swim|drift|driveR|toSchool)$/;

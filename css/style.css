@@ -548,7 +548,6 @@ p { text-wrap: pretty; }
 .st-sea-deep { stop-color: var(--sea-deep-c); }
 .cloud { fill: var(--cloud-c); opacity: 0.92; transition: fill 2s; }
 .rainy [data-k="skyClouds"] { opacity: 0; }   /* the full cloud cover replaces them */
-.waves path { stroke: #fff; stroke-width: 3; fill: none; opacity: 0.55; stroke-linecap: round; }
 .lagoon { fill: #7fe3e6; opacity: 0.22; }
 
 /* ground, trees and bushes: green when the climate is OK, dry and brown when it's too hot */
@@ -694,14 +693,6 @@ p { text-wrap: pretty; }
 [data-k="train2"].hide .trainrun { animation-play-state: running !important; }   /* (it keeps its place behind the first train) */
 /* at night the storm's darkening is lighter (the night is dark already: the train and the houses stay visible) */
 :root[data-time="night"] .fx-storm .fxh-dark { animation: none; opacity: 0.08; }
-/* waves at the bridges' pillars: little foam rings and splashes that fade into the sea */
-.pillar-waves .pw-ring { fill: none; stroke: #e6f9ff; stroke-width: 1.3; opacity: 0; transform-box: fill-box; transform-origin: center; animation: pwRing 2.8s ease-out infinite; }
-@keyframes pwRing { 0% { transform: scale(.55); opacity: .9; } 100% { transform: scale(1.9); opacity: 0; } }
-.pillar-waves .pw-splash { fill: none; stroke: #fff; stroke-width: 1.5; stroke-linecap: round; opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; animation: pwSplash 2.8s ease-in-out infinite; }
-@keyframes pwSplash { 0% { transform: scaleY(.2); opacity: 0; } 18% { opacity: .85; } 42% { transform: scaleY(1); opacity: .6; } 68% { transform: scaleY(.3); opacity: 0; } 100% { opacity: 0; } }
-/* the sea washing up and down the beach (only a few units, so nothing on the beach is covered) */
-.shore-wave { fill: none; stroke-width: 2; stroke-linecap: round; opacity: .5; animation: shoreWave 5.2s ease-in-out infinite; }
-@keyframes shoreWave { 0%, 100% { transform: translateY(1.5px); opacity: .35; } 50% { transform: translateY(-2.5px); opacity: .9; } }
 :root[data-time="night"] :is([data-k="boats"], .boat-lights [data-glow]) > .sail:nth-child(2) { opacity: 0; }
 .glows circle { opacity: 0; transition: opacity 1.2s; pointer-events: none; }
 .glows circle.on { opacity: 1; animation: glowFlicker 2.4s ease-in-out infinite alternate; }
@@ -833,10 +824,10 @@ p { text-wrap: pretty; }
 :root[data-perf="low"] :is(.kelp, .sway-soft, .flag, .balloon, .boat-rock, .flicker, .tv-flicker, .glows circle.on, .bob, .heat-lines path, .cow-gas .smoke, .v-steam .smoke) { animation: none !important; }
 /* What a level leaves out (hidden rather than frozen) fades away gently, and comes back the same way: the level can
    change in the middle of a game (when the device struggles), and things popping off the screen look like a glitch */
-:is(.flies, .heat-lines, .ripples, [data-k="skyClouds"], [data-k^="traffic2"], [data-k^="traffic3"], .tcar .exhaust) { transition: opacity 1.2s, visibility 0s; }
+:is(.flies, .heat-lines, [data-k="skyClouds"], [data-k^="traffic2"], [data-k^="traffic3"], .tcar .exhaust) { transition: opacity 1.2s, visibility 0s; }
 :root:not([data-perf="high"]) .tcar .exhaust,
 :root[data-perf="mid"] :is(.plant-smoke .smoke:nth-child(even), .exhaust circle:nth-child(3)),
-:root[data-perf="low"] :is(.flies, .heat-lines, .ripples, [data-k="skyClouds"], [data-k^="traffic2"], [data-k^="traffic3"],
+:root[data-perf="low"] :is(.flies, .heat-lines, [data-k="skyClouds"], [data-k^="traffic2"], [data-k^="traffic3"],
   .plant-smoke .smoke:not(:first-child), .exhaust circle:not(:first-child)) {
   opacity: 0 !important; visibility: hidden; transition: opacity 1.2s, visibility 0s linear 1.2s;
 }
@@ -887,9 +878,6 @@ p { text-wrap: pretty; }
 .fly.left { animation-name: flyLeft; }
 /* birds drift up and down as they fly, each at its own height and pace */
 .alt { animation: alt 9s ease-in-out infinite alternate; }
-/* ripples on the water: little rings that spread out and fade */
-.ripple { transform-box: fill-box; transform-origin: center; opacity: 0; animation: ripple 4.2s ease-out infinite; }
-@keyframes ripple { 0% { transform: scale(0.3); opacity: 0.75; } 100% { transform: scale(1.9); opacity: 0; } }
 @keyframes alt { from { transform: translateY(calc(var(--alt, 20px) * -1)); } to { transform: translateY(var(--alt, 20px)); } }
 /* an airplane crosses the sky only now and then (most of the time it's far off-screen) */
 .plane { animation: plane 150s linear infinite; }
