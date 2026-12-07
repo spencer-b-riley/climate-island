@@ -98,6 +98,9 @@ Unraveling Communication and Acceptance Challenges" at the University of St. Gal
   There's less traffic: the extra cars finish their trip and stay home till morning. The animals sleep:
   flying birds, butterflies and bees are gone for the night; fish, the turtle, songbirds and pigeons
   stop where they are, close their eyes and little z's float up; the crabs burrow into the sand
+- The moon comes up once Bobo is home at night: a crescent with soft grey seas and a faint glow, low
+  over the station where nothing stands in front of it (no clouds or planes at night, and it's hidden
+  in the rain). It's sized to the sky the camera shows, so the bar at the top never covers it
 - Lit windows stay on when somebody walks or a car or bus drives in front of them: the person's or the
   vehicle's own shape is cut out of the window's light (black copies of them that move along, in a mask),
   so they're always in front of it. A street lamp's glow goes behind somebody standing right in front of

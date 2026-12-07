@@ -946,13 +946,33 @@ const Scene = (() => {
     col(6, [448, 462], 232, 13, 9, 7, 16);
     return out;
   })();
+  /* The moon, 40 units across around its middle (it's scaled to fit the sky, see moonUp in the scene): a fat crescent,
+     lit from the lower right (where the sun went down), getting dimmer toward the line where its night side begins (and
+     its tips fading into it), with a few soft grey seas, its dark side very faintly lit by the Earth (and hiding the
+     stars behind it), and a soft glow on the lit side only, fading out before the rooftops. moonSky keeps all of it in
+     the clear sky over the station (in city units). */
+  const MOON_LIT = 'M0 -20A20 20 0 0 1 0 20A4.5 20 0 0 0 0 -20Z';
+  const MOON_DEFS = (u) => `<radialGradient id="${u}moonGlow"><stop offset="0" stop-color="#fff3d2" stop-opacity=".34"/><stop offset=".5" stop-color="#fff3d2" stop-opacity=".19"/><stop offset=".76" stop-color="#fff3d2" stop-opacity=".06"/><stop offset="1" stop-color="#fff3d2" stop-opacity="0"/></radialGradient>
+  <radialGradient id="${u}moonDark" cx=".4" cy=".45" r=".62"><stop offset="0" stop-color="#162249"/><stop offset="1" stop-color="#131f44"/></radialGradient>
+  <linearGradient id="${u}moonLit" gradientUnits="userSpaceOnUse" x1="2.5" y1="0" x2="20" y2="0"><stop offset="0" stop-color="#18244b"/><stop offset=".12" stop-color="#232f58"/><stop offset=".25" stop-color="#8b8991"/><stop offset=".4" stop-color="#ded3b2"/><stop offset=".65" stop-color="#f5eed6"/><stop offset="1" stop-color="#fffbec"/></linearGradient>
+  <radialGradient id="${u}moonSea"><stop offset="0" stop-color="#868893" stop-opacity=".44"/><stop offset=".55" stop-color="#868893" stop-opacity=".3"/><stop offset="1" stop-color="#868893" stop-opacity="0"/></radialGradient>
+  <clipPath id="${u}moonLitClip"><path d="${MOON_LIT}"/></clipPath>
+  <linearGradient id="${u}moonLow" gradientUnits="userSpaceOnUse" x1="0" y1="13" x2="0" y2="21"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+  <mask id="${u}moonGlowFade" maskUnits="userSpaceOnUse" x="-40" y="-40" width="80" height="80"><rect x="-40" y="-40" width="80" height="80" fill="url(#${u}moonLow)"/></mask>
+  <clipPath id="${u}moonSky"><rect x="150" y="-100" width="129" height="377"/></clipPath>`;
+  const MOON = (u) => `<circle cx="6.9" cy="1.2" r="27" fill="url(#${u}moonGlow)" mask="url(#${u}moonGlowFade)"/>
+    <g transform="rotate(10)"><circle r="20" fill="url(#${u}moonDark)"/><path d="${MOON_LIT}" fill="url(#${u}moonLit)"/>
+      <g clip-path="url(#${u}moonLitClip)" fill="url(#${u}moonSea)"><ellipse cx="14.3" cy="-8.6" rx="3.4" ry="2.8"/><ellipse cx="12" cy="3.6" rx="3" ry="5.2" transform="rotate(-12 12 3.6)"/><ellipse cx="9.4" cy="-2.6" rx="2.8" ry="4.6"/><ellipse cx="12.6" cy="11.4" rx="2.4" ry="1.9"/><ellipse cx="16.8" cy="-0.6" rx="1.5" ry="2.2"/></g></g>`;
   function buildTopSVG(u) {
     return `
 <svg class="scene-top" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <defs><mask id="${u}winMask" maskUnits="userSpaceOnUse" x="-300" y="-60" width="1400" height="700"><rect x="-300" y="-60" width="1400" height="700" fill="#fff"/>
     <g data-k="occCars" class="occluder" transform="translate(0 20)"></g><g data-k="occVeh" class="occluder"></g><g data-k="occPeople" class="occluder"></g></mask>
   <linearGradient id="${u}beam" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff6c4" stop-opacity=".8"/><stop offset="1" stop-color="#fff6c4" stop-opacity="0"/></linearGradient>
-  <radialGradient id="${u}glow"><stop offset="0" stop-color="#fff2a8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffcf5a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb03a" stop-opacity="0"/></radialGradient></defs>
+  <radialGradient id="${u}glow"><stop offset="0" stop-color="#fff2a8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffcf5a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb03a" stop-opacity="0"/></radialGradient>
+  ${MOON_DEFS(u)}</defs>
+  <!-- the moon (nights only, see moonUp in the scene): above the night's dark tint, so it really shines -->
+  <g data-k="moon" class="moon" clip-path="url(#${u}moonSky)"><g data-k="moonAt" transform="translate(238 258) scale(.85)">${MOON(u)}</g></g>
   <!-- a slight glow on the tall buildings' lit flats -->
   <g class="lit-wins"><g data-glow="lamps">${TOWER_GLOWS.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="url(#${u}glow)" opacity=".3"/>`).join('')}</g></g>
   <!-- the trains' lights (the same motion as the trains below); whatever stands in front of the railway (the
@@ -997,7 +1017,6 @@ const Scene = (() => {
   // Full-screen layers drawn with plain HTML (the GPU fades and moves these cheaply)
   const BACKDROP = `<div class="backdrop" aria-hidden="true">
       <div class="bd-pan"><div class="bd bd-morning"></div><div class="bd bd-day"></div><div class="bd bd-evening"></div><div class="bd bd-night"><div class="bd-stars">${STARS}</div></div><div class="bd bd-eclipse"><div class="bd-stars">${STARS}</div></div></div>
-      <div class="moon-html"><div class="moon-halo"></div><div class="moon-disc"></div><div class="moon-cut"></div></div>
       <div class="sun-html"><div data-k="heatGlow" class="sun-heat fade hide"></div><div class="sun-halo"></div><div class="sun-disc"></div><div class="sun-tint"></div><div class="corona"></div><div class="eclipse-moon"></div></div>
       <div class="bd-pan"><div class="bd-haze"></div><div class="bd-gloom"></div>
       <div class="bd-cover bd-rain"></div><div class="bd-cover bd-storm"></div></div>
@@ -1575,6 +1594,8 @@ const Scene = (() => {
     const pans = container.querySelectorAll('.bd-pan');
     let vb = [0, 0, 800, 500], camFocus = 400, camFocusY = 454, follow = false;
     let camLeft = 0, camTop = 0, camKey = '', zoomKey = '', camU = 1;   // (camU: screen pixels per city unit)
+    let viewPad = 0;    // (how much more of the city the screen shows left of the camera's box, in city units)
+    let moonCap = Infinity, moonSpan = [0, 0];   // (while the moon is up and in the picture, the camera doesn't look any lower than this: see moonUp)
     let lookHold = 0;   // (until when the camera keeps looking at something else, see s.look)
     let revealing = null;   // (the reward that's being shown, see s.reveal)
     let wrapH = 0;      // (how tall the part of the city above the text card is, in pixels)
@@ -1600,7 +1621,10 @@ const Scene = (() => {
       else if (snap) camLeft = clamp(x - W / 2, 0, 800 - W);
       else camLeft = clamp(clamp(camLeft, x - W * 0.7, x - W * 0.3), 0, 800 - W);
       // up and down: Bobo's feet a little below the middle (only moves for a real change, like going to school)
-      const wantTop = clamp(y - H * 0.76, 90, 590 - H);
+      let wantTop = clamp(y - H * 0.76, 90, 590 - H);
+      // (at night, with the moon in the picture, not so low that the bar at the top covers it: as long as Bobo still
+      // shows well, the camera stays a little higher; if a very tall card needs more room, the moon sets instead)
+      if (wantTop > moonCapAt(camLeft, W)) { if (y - H * 0.9 <= moonCap) wantTop = moonCap; else moonDown(); }
       if (snap || Math.abs(wantTop - camTop) > H * 0.1) camTop = wantTop;
       slide(+(-(camLeft - vb[0]) * camU).toFixed(1), +(-(camTop - vb[1]) * camU).toFixed(1), ms, ease);
     }
@@ -1635,7 +1659,7 @@ const Scene = (() => {
       rideVX += ((x - rideX) / dt - rideVX) * Math.min(1, dt * 8); rideX = x;   // (its speed, smoothed)
       const W = vb[2], H = Math.min(vb[3], (wrapH || 300) / camU);
       const tx = !on ? camLeft : W >= 800 ? vb[0] : clamp(x + clamp(rideVX * 0.45, -W * 0.22, W * 0.22) - W / 2, 0, 800 - W);
-      const ty = !on ? camTop : clamp(y - H * 0.72, 90, 590 - H);
+      const ty = !on ? camTop : Math.min(clamp(y - H * 0.72, 90, 590 - H), moonCapAt(tx, W));
       [camLeft, camVX] = smoothDamp(camLeft, tx, camVX, 0.38, dt);
       [camTop, camVY] = smoothDamp(camTop, ty, camVY, 0.55, dt);
       slide(+(-(camLeft - vb[0]) * camU).toFixed(1), +(-(camTop - vb[1]) * camU).toFixed(1), 0);
@@ -1676,6 +1700,7 @@ const Scene = (() => {
       camU = Math.min(r.width / W, refH / VIEW_H);
       const seen = Math.min(VIEW_H, r.height / camU), top = clamp(camFocusY - seen * 0.76, 90, 590 - seen);
       vb = follow ? [(800 - W) / 2, top, W, VIEW_H] : [0, 0, 800, 500];
+      viewPad = follow ? (r.left + (r.width - W * camU) / 2) / camU : 0;
       container.classList.toggle('zoomed', follow);
       svgs.forEach((el) => {
         el.dataset.view = vb.map((v) => +v.toFixed(2)).join(' ');   // (what the camera shows at rest: app.js lines the sky up with it)
@@ -1696,7 +1721,10 @@ const Scene = (() => {
         camKey = '';
       });
       container.dispatchEvent(new Event('scenezoom', { bubbles: true }));
+      const moonOn = q('moon').classList.contains('up');
+      if (moonOn) moonCap = Infinity;
       camTo(camFocus, 0, camFocusY, true);   // (a new screen size: look at the same spot right away)
+      if (moonOn) moonUp();   // (…and the moon fits the new sky)
     }
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(applyZoom).observe(container);
     // (a wider or narrower window can leave the game's box the same size, so the window is watched too)
@@ -2544,9 +2572,57 @@ const Scene = (() => {
         el.style.transform = `rotate(${deg}deg)`;
       });
     }
+    /* The moon (nights only). It hangs low over the station, just left of the towers: nothing in the city ever stands
+       in front of it there (and the clouds and planes are gone at night). It's part of the city's sky, so it moves with
+       the city when the camera does. It comes up once Bobo is home and the question is on the screen, sized to fit the
+       sky the camera shows above the roofs then (on a phone, a thin strip under the bar at the top: the camera looks up
+       a little if there's very little sky), so the bar at the top never covers it. While it's in the picture, the camera
+       doesn't look any lower; if a very long card later that night needs the room to show Bobo, the moon sets. */
+    const MOON_X = 238, MOON_FLOOR = 275;   // (its lowest point: just above the trains and the station's roof)
+    let moonTimer = 0;
+    function moonDown() { clearTimeout(moonTimer); moonTimer = 0; moonCap = Infinity; q('moon').classList.remove('up'); }
+    function moonUp() {
+      // (first the camera settles exactly where it wants to be for the card on the screen, without its usual slack;
+      // camTop is then the top of what it shows, just under the bar at the top of the screen)
+      moonCap = Infinity;
+      if (follow) camTo(camLeft + vb[2] / 2, 900, camFocusY, true);
+      let R = Math.min((MOON_FLOOR - 2 - (follow ? camTop : 0)) / 2, 18);
+      if (R < 12) {
+        // (not much sky in the picture, like on a phone with a long question: the camera looks up a little to make
+        // room for it, as long as Bobo still shows well; on a very small screen there's no moon)
+        const H = Math.min(vb[3], container.getBoundingClientRect().height / camU);
+        if (camFocusY - H * 0.9 > MOON_FLOOR - 2 - 24) { moonDown(); return; }
+        R = 12;
+      }
+      q('moonAt').setAttribute('transform', `translate(${MOON_X} ${(MOON_FLOOR - R).toFixed(1)}) scale(${(R / 20).toFixed(3)})`);
+      q('moon').classList.add('up');
+      // (a taller text card later that night, like a reward's, doesn't take the camera any lower: the bar would cover the moon)
+      moonCap = follow ? MOON_FLOOR - 2 * R - 2 : Infinity;
+      moonSpan = [MOON_X - R, MOON_X + R * 1.7];   // (its glow reaches a little further right)
+      if (follow && camTop > moonCap) camTo(camLeft + vb[2] / 2, 900, camFocusY, true);
+    }
+    // how low the camera may look with its left edge at x (no limit when the moon isn't up or isn't in the picture there)
+    function moonCapAt(x, W) {
+      return moonCap < Infinity && x - viewPad < moonSpan[1] && x + W + viewPad > moonSpan[0] ? moonCap : Infinity;
+    }
+    // (at night, once Bobo is home: if the camera doesn't show the moon's spot yet, it glides over a little first)
+    async function moonView(g) {
+      const W = vb[2], most = MOON_X - 18 * 1.4 - 14 + viewPad;   // (the furthest right the camera can be and still show it well)
+      if (follow && W < 800 && camLeft > most + 2) {
+        const to = Math.max(most, walkPos[0] - W * 0.75), ms = clamp((camLeft - to) * 6, 700, 1600);
+        camTo(to + W / 2, ms, camFocusY, true);
+        await sleep(ms);
+      }
+      // (the question appears right after this; the moon comes up just after that, once the camera has settled)
+      clearTimeout(moonTimer);
+      moonTimer = setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (g === gen && time === 'night' && container.isConnected) moonUp();
+      })), 250);
+    }
     function setTime(t, fromEclipse = false) {
       if (!TIMES.includes(t)) t = 'day';
       if (!fromEclipse) endEclipse();
+      if (t !== 'night') moonDown();
       time = t;
       document.documentElement.dataset.time = t;
       container.querySelectorAll('.bd').forEach((el) => el.classList.toggle('bd-in', el.classList.contains('bd-' + t)));
@@ -2781,6 +2857,7 @@ const Scene = (() => {
       q('fx').innerHTML = ''; q('fxTop').innerHTML = '';
       Object.assign(s, { traffic: 0, energyBad: 0, renew: 0, seaHurt: false, away: null, speed: 1 });
       endEclipse();
+      moonDown();
       begin();
       place(P.home);
       mood = '';
@@ -2845,6 +2922,7 @@ const Scene = (() => {
         // (if the camera is still over at a reward, it glides back to Bobo first)
         const back = s.lookBack();
         return (back ? s.w(back + 100) : Promise.resolve()).then(() => s.arrive()).then(() => ACTIONS[id].ev(s))
+          .then(() => time === 'night' && moonView(g))   // (and at night the moon comes up)
           .catch((e) => { if (e !== CANCEL) throw e; }).then(() => g === gen);
       },
       /* Plays what the choice does. Resolves when the animation is finished. */
