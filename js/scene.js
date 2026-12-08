@@ -2263,12 +2263,12 @@ const Scene = (() => {
         const legs = plan.map((l) => [l.p, l.ms, l.ease]);
         const last = legs.length - 1, from = legs.length > 1 ? legs[last - 1][0] : walkPos;
         const along = [Math.sign(legs[last][0][0] - from[0]), Math.sign(legs[last][0][1] - from[1])];
+        // (the others ride the same way at the same pace, each from where they are: someone who gets on their bike
+        // further back takes longer to get to the first corner, never zooms there in Bobo's time)
         const follow = others.map((r, k) => (async () => {
           await sleep(420 * (k + 1));
-          for (let n = 0; n < legs.length; n++) {
-            const [p, ms, ease] = legs[n], back = n === last ? 20 * (k + 1) : 0;
-            await r.move(p[0] - along[0] * back, p[1] - along[1] * back, ms, ease);
-          }
+          const back = 20 * (k + 1), pts = plan.map((l, n) => (n === last ? [l.p[0] - along[0] * back, l.p[1] - along[1] * back] : l.p));
+          for (const l of legPlan([r.x, r.y], pts, 1 / speed)) await r.move(l.p[0], l.p[1], l.ms, l.ease);
         })().catch(() => {}));
         for (let n = 0; n < legs.length; n++) {
           const g = gen;
@@ -2745,7 +2745,7 @@ const Scene = (() => {
       s.show('trains');
       ['partyChairs', 'partyCloth', 'balloons', 'cake', 'platesReal', 'platesPlastic', 'sortBins', 'trashBag', 'tacos', 'burger', 'fan', 'acAir', 'steam', 'bathBubbles',
         'toyBroken', 'toyFixed', 'toyNew', 'boxClosed', 'heatGlow', 'tv', 'sleepZ', 'tvClock'].forEach(s.hide);
-      s.q('tvClock').classList.remove('run', 'night');
+      s.q('tvClock').classList.remove('run', 'night', 'wake', 'to-day', 'to-evening', 'to-night');
       s.q('boboHouse').classList.remove('win-open', 'lit', 'lights-off');
       s.hide('houseLit');
       Object.keys(WEAR).forEach((w) => s.wear(w, false));
@@ -3187,6 +3187,7 @@ const Scene = (() => {
           s.show('sleepZ');                                              // (…and Bobo's asleep)
           await s.w(1000);
           const clock = s.q('tvClock');
+          clock.querySelectorAll('.offcam').forEach((h) => h.classList.remove('offcam'));
           clock.classList.remove('run'); clock.classList.add('night');
           void clock.getBoundingClientRect();
           clock.classList.add('run'); s.show('tvClock');
@@ -3200,6 +3201,18 @@ const Scene = (() => {
           s.inside(false); s.jump(); s.line('goodMorning'); await s.w(1600);
         } catch (e) { if (e !== CANCEL) throw e; }
         return g === gen;
+      },
+      // After Bobo wakes up, when the next thing happens later in the day (lunch, say): the little clock over the
+      // house runs from seven o'clock to then while the sun moves on, so the morning clearly goes by first
+      async passTime(to) {
+        if (!['day', 'evening', 'night'].includes(to)) return;
+        const clock = s.q('tvClock');
+        clock.querySelectorAll('.offcam').forEach((h) => h.classList.remove('offcam'));
+        clock.classList.remove('run', 'night', 'to-day', 'to-evening', 'to-night'); clock.classList.add('wake', 'to-' + to);
+        void clock.getBoundingClientRect();
+        clock.classList.add('run'); s.show('tvClock');
+        try { await s.w(3900); s.hide('tvClock'); await s.w(500); } catch (e) { if (e !== CANCEL) throw e; }
+        clock.classList.remove('run', 'wake', 'to-' + to);
       },
       onCarTrip: (fn) => { hooks.carTrip = fn; },   // fn() whenever Bobo gets into the car for a trip around town   // fn(key) → that speech bubble line in the current language
       /* A reward 2 turns later (if Bobo was away on a trip, Bobo comes back first) */

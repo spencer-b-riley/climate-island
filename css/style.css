@@ -673,6 +673,21 @@ p { text-wrap: pretty; }
 .tv-clock.night.run .tvc-m { animation: tvc-night-m 4.6s linear forwards; }
 @keyframes tvc-night-h { from { transform: rotate(150deg); } to { transform: rotate(450deg); } }
 @keyframes tvc-night-m { to { transform: rotate(3600deg); } }
+/* the morning going by after Bobo wakes up: from seven o'clock to lunchtime (to-day), six (to-evening) or nine (to-night) */
+.tv-clock.wake .tvc-h { transform: rotate(90deg); }   /* (the hand is drawn at four: +90° = seven) */
+.tv-clock.wake.run .tvc-h, .tv-clock.wake.run .tvc-m { animation-duration: 3.6s; animation-timing-function: ease-in-out; animation-fill-mode: forwards; }
+.tv-clock.wake.to-day.run .tvc-h { animation-name: tvc-wake-h12; }
+.tv-clock.wake.to-day.run .tvc-m { animation-name: tvc-wake-m5; }
+.tv-clock.wake.to-evening.run .tvc-h { animation-name: tvc-wake-h18; }
+.tv-clock.wake.to-evening.run .tvc-m { animation-name: tvc-wake-m11; }
+.tv-clock.wake.to-night.run .tvc-h { animation-name: tvc-wake-h21; }
+.tv-clock.wake.to-night.run .tvc-m { animation-name: tvc-wake-m14; }
+@keyframes tvc-wake-h12 { from { transform: rotate(90deg); } to { transform: rotate(240deg); } }
+@keyframes tvc-wake-h18 { from { transform: rotate(90deg); } to { transform: rotate(420deg); } }
+@keyframes tvc-wake-h21 { from { transform: rotate(90deg); } to { transform: rotate(510deg); } }
+@keyframes tvc-wake-m5 { to { transform: rotate(1800deg); } }
+@keyframes tvc-wake-m11 { to { transform: rotate(3960deg); } }
+@keyframes tvc-wake-m14 { to { transform: rotate(5040deg); } }
 /* party balloons sway on their strings, around the knot on the fence post (scene.js sets each knot as its origin) */
 .balloon { transform-box: view-box; animation: balloon 3s ease-in-out infinite alternate; }
 @keyframes balloon { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg); } }

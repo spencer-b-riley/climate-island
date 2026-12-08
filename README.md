@@ -57,7 +57,9 @@ Unraveling Communication and Acceptance Challenges" at the University of St. Gal
   comes out to play on the slide at the playground
 - A new day starts with bedtime: Bobo goes home and says "Bedtime! Good night!", it gets dark, the moon
   comes up, his lights go out and z's float out of his window while the little clock runs through the
-  night (nine to seven); then the sun comes up and he comes out: "Good morning!"
+  night (nine to seven); then the sun comes up and he comes out: "Good morning!" If the next thing happens later in
+  the day (lunch, say), the clock then runs from seven to twelve while the sun moves on, so the morning
+  clearly goes by first
 - The park next to the shops has a playground (a slide and swings), a drinks machine on the grass beside
   the slide and its own car park (its P sign on the left, like the shops'); the street at the back goes on
   to the power plant, with a driveway up to its door (with a pavement and a curb on both sides), and left

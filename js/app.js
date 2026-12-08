@@ -523,7 +523,11 @@
     scene.setWeather(G.weather[turn]);
     if (G.weather[turn] === 'storm') Sound.play('storm');
     if (newSky) {             // the sky changes first (and finishes) before anything else moves…
+      // (on a new day that goes on to something later in the day, like lunch, the morning goes by on the little
+      // clock over Bobo's house while the sun moves on)
+      const passing = G.newDay[turn] && G.times[turn] !== 'morning' ? scene.passTime(G.times[turn]) : null;
       await wait(Perf.tier === 'low' ? 1400 : 3000);
+      if (passing) await passing;
       if (G !== game) return;
     }
     // …then Bobo goes to where the new situation happens (a long ride home plus TV time fits; the limit only
