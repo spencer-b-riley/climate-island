@@ -631,8 +631,13 @@ const Scene = (() => {
 
   <!-- back row: the friend's house, thrift store, mall (and the paths in front of them) -->
   <!-- the streets up to the school, the station and the shops: asphalt, just like the main road -->
-  <rect x="26" y="362" width="696" height="4" class="pave"/>
-  <rect x="26" y="366" width="696" height="11" class="road"/><path d="M30 371.5 H214 M250 371.5 H712" stroke="#fff" stroke-width="1.1" stroke-dasharray="8 7" opacity=".8"/>
+  <!-- (it ends at both ends, left of the school and past the park: a turning circle with the pavement round it) -->
+  <circle cx="31" cy="371.5" r="13.6" class="pave"/><circle cx="729" cy="371.5" r="13.6" class="pave"/>
+  <rect x="26" y="362" width="703" height="4" class="pave"/>
+  <rect x="26" y="366" width="703" height="11" class="road"/>
+  <circle cx="31" cy="371.5" r="10" class="road"/><circle cx="729" cy="371.5" r="10" class="road"/>
+  <path d="M33.4 361.8 A10 10 0 1 0 33.4 381.2 M726.6 361.8 A10 10 0 1 1 726.6 381.2" stroke="#b5ad9b" stroke-width=".9" fill="none"/>
+  <path d="M46 371.5 H214 M250 371.5 H714" stroke="#fff" stroke-width="1.1" stroke-dasharray="8 7" opacity=".8"/>
   <!-- (it goes on past the shops to the power plant: a driveway up to the plant's door, and a car park for the park) -->
   <rect x="655" y="336" width="36" height="27" class="pave"/>
   <rect x="661" y="336" width="24" height="31" class="road"/><path d="M673 340 V362" stroke="#fff" stroke-width="1.1" stroke-dasharray="5 5" opacity=".8"/>
@@ -703,9 +708,9 @@ const Scene = (() => {
   <g data-k="backLayer"></g>
   <!-- on the near side of the street at the back (in front of whoever walks or rides along it) -->
   ${lamp(252, 384, false, 0.7)}${lamp(612, 384, true, 0.7)}
-  <!-- road signs: the shops' car park -->
+  <!-- road signs: the shops' car park and the park's (each on the left of its car park) -->
   <g class="signs">
-    <path d="M719 396 V384" stroke="#6b7280" stroke-width="1.6"/><rect x="714" y="377" width="10" height="10" rx="2" fill="#2f80ed"/><text x="719" y="385" text-anchor="middle" font-size="7.5" font-weight="900" fill="#fff" font-family="Arial, sans-serif">P</text>
+    <path d="M636 396 V372" stroke="#6b7280" stroke-width="1.6"/><rect x="631" y="367" width="10" height="10" rx="2" fill="#2f80ed"/><text x="636" y="375" text-anchor="middle" font-size="7.5" font-weight="900" fill="#fff" font-family="Arial, sans-serif">P</text>
     <path d="M475 396 V372" stroke="#6b7280" stroke-width="1.6"/><rect x="470" y="367" width="10" height="10" rx="2" fill="#2f80ed"/><text x="475" y="375" text-anchor="middle" font-size="7.5" font-weight="900" fill="#fff" font-family="Arial, sans-serif">P</text>
   </g>
 
@@ -2057,13 +2062,15 @@ const Scene = (() => {
           }
         } finally { freeRoad(id); }
       },
-      // Bobo plays at the playground: up the slide's ladder, along the top, and whee, down the slide
+      // Bobo plays at the playground: up the slide's ladder, along the top, and whee, down the slide, then he
+      // hops off onto the pavement (he doesn't stay standing on the grass in front of the slide)
       async slide() {
         const g = gen;
         await s.go(P.slide);
         await walkTo(673, 414, 900, 'ease-in-out'); guard(g);
         await walkTo(665, 412, 350, 'ease-out'); guard(g);
         await walkTo(643, 442, 550, 'cubic-bezier(.5, 0, .8, .6)'); guard(g);
+        await walkTo(648, 455, 380, 'ease-out'); guard(g);
         s.jump(); await s.w(700);
       },
       // one smooth ride along the street: speeds up, cruises, slows down (and the camera glides along)
