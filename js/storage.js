@@ -6,7 +6,7 @@ const Store = (() => {
   const KEY = 'bobosCity.v1';
   const MAX_GAMES = 50;
 
-  const blank = () => ({ games: [], ach: {}, settings: { lang: null, music: true, sfx: true } });
+  const blank = () => ({ games: [], ach: {}, settings: { lang: null, music: true, sfx: true, lessons: true } });
   const num = (v, d = 0) => (typeof v === 'number' && isFinite(v) ? v : d);
 
   function load() {
@@ -31,6 +31,7 @@ const Store = (() => {
     if (typeof s.lang === 'string') data.settings.lang = s.lang;
     if (typeof s.music === 'boolean') data.settings.music = s.music;
     if (typeof s.sfx === 'boolean') data.settings.sfx = s.sfx;
+    if (typeof s.lessons === 'boolean') data.settings.lessons = s.lessons;   // (the lesson cards, see app.js: lessonsOn)
     return data;
   }
 

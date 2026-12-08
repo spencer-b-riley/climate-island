@@ -7,7 +7,7 @@
 
   const START_T = 1.0;                   // the city's temperature (°C above the old normal)
   const PAYOFF_T = -0.03;                // reward when a green choice "comes back" 2 turns later
-  const LOSE_T = 2.5;                    // this hot = the island overheated (game over, even before the last choice)
+  const LOSE_T = 2.5;                    // this hot at the end = the island overheated (the game still goes on to the last choice)
   const PAYOFF_DELAY = 2;
   // It's never too late: after a lot of warming (over +1.5 °C), 3 or more green choices in a row
   // cool the city down a little (but only back to +1.5 °C: the rest is up to the rewards)
@@ -138,6 +138,8 @@
     $('#brand').innerHTML = `${Icon('monkey')} Bobo’s City`;
     sfx.setAttribute('aria-label', I18N[lang].ui.sound); sfx.title = I18N[lang].ui.sound;
     $('#homeBtn').setAttribute('aria-label', I18N[lang].ui.home); $('#homeBtn').title = I18N[lang].ui.home;
+    $('#setBtn').innerHTML = Icon('gear');
+    $('#setBtn').setAttribute('aria-label', I18N[lang].ui.settings); $('#setBtn').title = I18N[lang].ui.settings;
     $('#infoBtn').innerHTML = Icon('info');
     $('#infoBtn').setAttribute('aria-label', I18N[lang].ui.about); $('#infoBtn').title = I18N[lang].ui.about;
   }
@@ -174,6 +176,19 @@
         <button class="btn ghost" data-action="confirmYes">${t('yes')}</button></div>`);
       modalResolve = resolve;
     });
+  }
+  /* Settings: music, sound effects and the lessons (turning the lessons off isn't recommended, so it asks first) */
+  function renderSettings() {
+    const row = (action, label, on, note = '') => `<button class="set-row" data-action="${action}" role="switch" aria-checked="${on}">
+      <span class="set-label">${label}${note ? `<small>${note}</small>` : ''}</span>
+      <span class="switch" aria-hidden="true"><i></i></span><span class="set-state">${on ? t('on') : t('off')}</span></button>`;
+    modal(`<h2>${Icon('gear')} ${t('settings')}</h2>
+      <div class="set-list">
+        ${row('setMusic', `${Icon('music')} ${t('music')}`, store.settings.music)}
+        ${row('setSfx', `${Icon('sound')} ${t('sound')}`, store.settings.sfx)}
+        ${row('setLessons', `${Icon('book')} ${t('lessonsSet')} <em class="rec">${t('recommended')}</em>`, lessonsOn(), t('lessonsNote'))}
+      </div>
+      <button class="btn primary" data-action="closeModal">${t('close')}</button>`);
   }
   function toast(icon, title, sub = '', long = false) {
     const el = document.createElement('div');
@@ -346,6 +361,8 @@
       temp: START_T, turn: 0, picks: [], order: [], payQueue: [],
       next: null, cardView: null, busy: false,
       ending: null, newAch: [], recapIdx: 0, lessonFrom: 0, lessonTo: 0, readSet: new Set(), langs: new Set([lang]),
+      // (someone who has finished a game on this device before may skip the lessons; the first time they're read)
+      playedBefore: store.games.length > 0 || !!store.ach.learner,
     };
     renderIntro();
   }
@@ -481,9 +498,9 @@
     const lvl = levelOf(G.temp);
     const wet = turn > 0 && ch.id !== 'hot' && Math.random() < RAIN_CHANCE[lvl];
     G.weather[turn] = wet ? (lvl >= 3 ? 'storm' : 'rain') : 'clear';
-    const newSky = turn > 0 && (G.times[turn] !== G.times[turn - 1] || G.weather[turn] !== G.weather[turn - 1]);
     cardWait();
     sayLine(() => '');
+    let from = turn > 0 ? G.times[turn - 1] : null;   // (the time of day in the city right now)
     if (turn === 1 && scene.atSchool()) {
       // the school day goes by first: Bobo goes in, the sun moves on, and school's out in the afternoon
       // (never at night). Bobo goes home right away (still in the afternoon: by bike, or dad picks him up),
@@ -492,23 +509,22 @@
       if (G !== game) return;
       await scene.goHome();
       if (G !== game) return;
-      if (G.newDay[turn] || G.times[turn] !== 'day') {
-        if (G.newDay[turn]) toast('sun', t('newDay'));
-        scene.setTime(G.times[turn]);
-        await wait(Perf.tier === 'low' ? 1400 : 3000);
-        if (G !== game) return;
-      }
-      scene.setWeather(G.weather[turn]);
-      if (G.weather[turn] === 'storm') Sound.play('storm');
-    } else {
-      if (G.newDay[turn]) toast('sun', t('newDay'));
-      scene.setTime(G.times[turn]);
-      scene.setWeather(G.weather[turn]);
-      if (G.weather[turn] === 'storm') Sound.play('storm');
-      if (newSky) {             // the sky changes first (and finishes) before anything else moves…
-        await wait(Perf.tier === 'low' ? 1400 : 3000);
-        if (G !== game) return;
-      }
+      from = 'day';
+    }
+    if (G.newDay[turn]) {
+      // a new day: Bobo goes home to bed, the night goes by, and he comes out in the morning
+      await Promise.race([scene.sleep(G.weather[turn]), wait(45000)]);
+      if (G !== game) return;
+      toast('sun', t('newDay'));
+      from = 'morning';
+    }
+    const newSky = turn > 0 && (G.times[turn] !== from || (!G.newDay[turn] && G.weather[turn] !== G.weather[turn - 1]));
+    scene.setTime(G.times[turn]);
+    scene.setWeather(G.weather[turn]);
+    if (G.weather[turn] === 'storm') Sound.play('storm');
+    if (newSky) {             // the sky changes first (and finishes) before anything else moves…
+      await wait(Perf.tier === 'low' ? 1400 : 3000);
+      if (G !== game) return;
     }
     // …then Bobo goes to where the new situation happens (a long ride home plus TV time fits; the limit only
     // keeps the game going if something ever got stuck)…
@@ -570,11 +586,16 @@
     applyDelta(dt);
     if (good) G.payQueue.push({ idx, due: turn + PAYOFF_DELAY });
 
-    // too hot before the end: the island overheated and the game is over.
-    // After every 3 choices there's a short lesson break first (a few cards at a time, not all 12 at the end).
+    // After every 3 choices there's a short lesson break first (a few cards at a time, not all 12 at the end),
+    // unless the lessons are turned off in the settings (then those 3 are simply left out).
+    // Too hot doesn't end the game any more: the player makes all 12 choices and sees the whole island at the end.
     const lessonTime = G.made.length % LESSON_EVERY === 0;
-    G.next = G.temp >= LOSE_T ? () => { G.turn++; finish(true); }
-      : lessonTime ? () => { G.turn++; lessons(step); } : () => { G.turn++; step(); };
+    if (lessonTime && !lessonsOn()) G.lessonFrom = G.made.length;
+    G.next = lessonTime && lessonsOn() ? () => { G.turn++; lessons(step); } : () => { G.turn++; step(); };
+    if (G.temp >= LOSE_T && !G.overheatSaid) {
+      G.overheatSaid = true;
+      setTimeout(() => { if (G === game && !G.ending) toast('hot', t('overheatNow'), t('overheatTip'), true); }, 900);
+    }
     cardShow(() => card(`
       <div class="card-head"><span class="pill">${t('turn', { n: turn + 1 })}</span><span class="topic">${ct(idx, 'topic')}</span></div>
       <div class="result"><span class="emo">${Icon(d.icon)}</span><p>${ct(idx, good ? 'resGood' : 'resBad')}</p></div>
@@ -609,11 +630,11 @@
 
   /* ═════════════════════ ENDING ═════════════════════ */
 
-  async function finish(early = false) {
-    const ending = early || G.temp >= LOSE_T ? 'overheated' : G.temp <= WARRIOR_T ? 'warrior' : G.temp <= HOT_T ? 'warming' : 'hot';
+  async function finish() {
+    const game = G;
+    const ending = G.temp >= LOSE_T ? 'overheated' : G.temp <= WARRIOR_T ? 'warrior' : G.temp <= HOT_T ? 'warming' : 'hot';
     if (ending === 'warrior' && !G.sawWhale) {
       // the sea is healthy, so a whale comes to say hello (the card waits so everyone can see it)
-      const game = G;
       G.sawWhale = true;
       G.next = null;
       cardWait();
@@ -628,9 +649,9 @@
       sayLine((sy) => sy.whale);
       await wait(2400);
       if (G !== game) return;
-      $('#card').classList.remove('card-wait');
     }
     G.ending = ending;
+    G.next = null;
     const greens = G.picks.filter(Boolean).length;
     store.games.push({ d: Date.now(), e: ending, t: G.temp, g: greens, c: G.made.length });
     Store.save(store);
@@ -644,12 +665,27 @@
     check(store.games.length >= 3, 'three');
     G.newAch = earned;
 
+    // The whole island: the circle closes on Bobo and opens on the island from end to end (on phones the camera
+    // was close up), so everyone sees how it has changed. The ending card is put in place in the dark.
+    cardWait();
+    sayLine(() => '');
+    await wait(300);
+    if (G !== game) return;
+    const sceneMid = () => { const r = $('#sceneWrap').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, 0]; };
+    await iris(() => {
+      if (G !== game) return;
+      $('#game').classList.add('ending');
+      G.island = 'now';
+      scene.overview(true);
+      scene.setTime('day');
+      scene.setWeather(endWeather());
+      cardShow(endingView);
+    }, scene.boboScreen(), sceneMid);
+    if (G !== game) return;
+    prepVideo();   // (it starts loading now, while the ending and the lessons are read)
+
     Sound.play(ending === 'warrior' ? 'win' : ending === 'warming' ? 'payoff' : 'lose');
     if (earned.length && !LOSS[ending]) setTimeout(() => Sound.play('achieve'), 900);   // (no jingle right after "Oh no!")
-    $('#game').classList.add('ending');
-    scene.setTime('day');
-    scene.setWeather(ending === 'hot' || ending === 'overheated' ? 'storm' : 'clear');
-    sayLine(() => '');
     if (ending === 'warrior') scene.react('yay', 0);
     else {
       scene.goHome().then(() => {
@@ -658,17 +694,72 @@
         sayLine((sy) => (ending === 'warming' ? '' : sy.heat));
       });
     }
-    G.next = null;
-    G.cardView = endingView;
-    endingView();
+  }
+  const endWeather = () => (G.ending === 'hot' || G.ending === 'overheated' ? 'storm' : 'clear');
+  // The island at the start of the game, or now (a button on the ending card, when it has changed)
+  function islandAt(when) {
+    if (!G || !G.ending || !scene) return;
+    G.island = when;
+    scene.setStats(when === 'start' ? START_T : G.temp);
+    scene.setWeather(when === 'start' ? 'clear' : endWeather());
+    document.querySelectorAll('#card [data-action="island"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.when === when)));
   }
 
-  // The recap ("what did you learn") must be read once, card by card; after that it can be skipped
-  const readOnce = () => !!store.ach.learner;
+  /* The video at the very end (in English, with subtitles): it can always be skipped. It plays once per game,
+     between the ending (and its lessons) and "what we can all do". */
+  const VIDEO_SRC = 'assets/video/ending.mp4';
+  let videoBox = null, videoEnd = null;
+  function prepVideo() {
+    if (videoBox) return;
+    videoBox = document.createElement('div');
+    videoBox.className = 'end-video';
+    videoBox.hidden = true;
+    videoBox.setAttribute('role', 'dialog');
+    videoBox.setAttribute('aria-modal', 'true');
+    videoBox.innerHTML = `<video src="${VIDEO_SRC}" poster="assets/video/ending.jpg" playsinline preload="auto" controls
+      controlslist="nodownload noplaybackrate" disablepictureinpicture></video>
+      <button class="btn primary skip-video" data-action="skipVideo"></button>`;
+    document.body.appendChild(videoBox);
+  }
+  function endVideo(then) {
+    if (!G || G.videoSeen) { then(); return; }
+    G.videoSeen = true;
+    const game = G;
+    prepVideo();
+    const box = videoBox, v = box.querySelector('video'), skip = box.querySelector('.skip-video');
+    box.setAttribute('aria-label', t('video'));
+    skip.innerHTML = `${t('skip')} ${Icon('skip')}`;
+    box.hidden = false;
+    Sound.setMusic(false);   // (the video has its own sound)
+    let done = false;
+    const end = () => {
+      if (done) return;
+      done = true;
+      videoEnd = null;
+      v.removeEventListener('ended', end); v.removeEventListener('error', end);
+      v.pause();
+      box.hidden = true;
+      try { v.currentTime = 0; } catch (e) { /* (not loaded yet) */ }
+      Sound.setMusic(store.settings.music);
+      if (G === game) then();
+    };
+    videoEnd = end;
+    v.addEventListener('ended', end);
+    v.addEventListener('error', end);   // (no video, e.g. offline: straight on)
+    // (started right in the tap, so phones play it with sound; if a phone still says no, its play button shows)
+    const pl = v.play();
+    if (pl && pl.catch) pl.catch(() => {});
+    skip.focus();
+  }
+
+  // The recap ("what did you learn") is read card by card. Only someone who has played a whole game on this device
+  // before may skip it. (It can also be turned off completely in the settings, which isn't recommended.)
+  const readOnce = () => !!(G && G.playedBefore);
+  const lessonsOn = () => store.settings.lessons !== false;
   // Lessons come in small bites: after every 3 choices, the cards for those 3 (kids read a few at a time).
-  // Whatever's left when the game ends (e.g. the island overheated early) comes at the end.
+  // Whatever's left when the game ends comes at the end.
   const LESSON_EVERY = 3;
-  const lessonsLeft = () => G.lessonFrom < G.made.length;
+  const lessonsLeft = () => lessonsOn() && G.lessonFrom < G.made.length;
   function lessons(after) {
     G.lessonTo = G.made.length;
     G.recapIdx = G.lessonFrom;
@@ -684,7 +775,8 @@
     if (!G.ending) { scene.react(null); sayLine(() => ''); }
     if (after) after();
   }
-  const toTakeaways = () => { G.cardView = takeawaysView; takeawaysView(); };
+  // (the video comes first, then what we can all do)
+  const toTakeaways = () => endVideo(() => { G.cardView = takeawaysView; takeawaysView(); });
 
   // The endings that are a loss: their card stays calm (no yellow celebration strip next to "Oh no!")
   const LOSS = { hot: true, overheated: true };
@@ -699,13 +791,15 @@
       <p class="end-text">${esc(fmt(text, { n: deg(G.temp).replace(/^\+| °C$/g, '') }))}</p>
       <p class="note">${t('tempNote')}</p>
       <div class="chips"><span class="chip">${Icon('thermo')} ${deg(G.temp)}</span><span class="chip">${Icon('check')} ${t('greenChoices', { n: greens })}</span></div>
+      ${levelOf(G.temp) > levelOf(START_T) ? `<div class="island-cmp" role="group">${[['start', START_T], ['now', G.temp]].map(([k, v]) =>
+        `<button class="chip" data-action="island" data-when="${k}" aria-pressed="${G.island === k}">${t(k === 'start' ? 'islandStart' : 'islandNow')} ${deg(v)}</button>`).join('')}</div>` : ''}
       ${G.newAch.length ? `<div class="new-ach${LOSS[e] ? ' calm' : ''}"><b>${LOSS[e] ? '' : Icon('trophy') + ' '}${t('newAch')}</b> ${G.newAch.map((id) =>
         G.newAch.length <= 2 ? `<span class="chip ach-chip">${Icon(achIcon(id))} ${achName(id)}</span>`
           : `<span class="ach-mini" title="${achName(id)}" aria-label="${achName(id)}">${Icon(achIcon(id))}</span>`).join('')}</div>` : ''}
       <div class="row">${lessonsLeft()
         ? `<button class="btn primary" data-action="recap">${Icon('book')} ${t('recapBtn')}</button>`
         : `<button class="btn primary" data-action="takeaways">${t('next')} ${Icon('next')}</button>`}
-        ${readOnce() ? `<button class="btn ghost" data-action="playAgain">${Icon('replay')} ${t('playAgain')}</button>` : ''}
+        ${readOnce() || !lessonsOn() ? `<button class="btn ghost" data-action="playAgain">${Icon('replay')} ${t('playAgain')}</button>` : ''}
       </div>`);
   }
 
@@ -850,6 +944,21 @@
       case 'about': modal(`<h2>${t('about')}</h2><p class="intro-text">${t('credits')}</p>
         <button class="btn primary" data-action="closeModal">${t('close')}</button>`); break;
       case 'closeModal': closeModal(); break;
+      case 'settings': renderSettings(); break;
+      case 'setMusic': onAction('music'); renderSettings(); break;
+      case 'setSfx': onAction('sfx'); renderSettings(); break;
+      case 'setLessons':
+        if (lessonsOn()) {
+          // (not recommended: it asks first, and the safe answer is the big button)
+          const off = await confirmBox(t('lessonsOffAsk'));
+          if (off) store.settings.lessons = false;
+        } else store.settings.lessons = true;
+        Store.save(store);
+        renderSettings();
+        if (G && G.ending && G.cardView === endingView) endingView();   // (the ending card's buttons follow)
+        break;
+      case 'island': islandAt(el.dataset.when); break;
+      case 'skipVideo': if (videoEnd) videoEnd(); break;
       case 'confirmYes': case 'confirmNo': {
         const r = modalResolve;
         closeModal();
@@ -931,6 +1040,7 @@
   });
 
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && videoEnd) { videoEnd(); return; }
     if (e.key === 'Escape' && !$('#modal').hidden) {
       const r = modalResolve;
       closeModal();

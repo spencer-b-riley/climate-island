@@ -584,8 +584,8 @@ const Scene = (() => {
   <g data-k="trainFx"></g>
   <!-- energy: electricity flows from the power plant to the city along the wire -->
   <g class="powerline"><path d="M490 262 V318 M560 262 V318 M626 262 V318" stroke="#6b5a4a" stroke-width="3"/><path d="M484 262 H632 M484 262 L490 256 L496 262" stroke="#6b5a4a" stroke-width="2" fill="none"/>
-    <path d="M478 266 Q522 274 560 266 Q596 274 652 270" stroke="#3a3f47" stroke-width="1.6" fill="none"/>
-    <g data-k="energy" class="energy">${[0, 1, 2, 3].map((k) => `<circle cx="652" cy="269" r="3.4" style="animation-delay:${-k * 0.75}s"/>`).join('')}</g></g>
+    <path d="M478 266 Q522 274 560 266 Q596 274 653 266" stroke="#3a3f47" stroke-width="1.6" fill="none"/>
+    <g data-k="energy" class="energy">${[0, 1, 2, 3].map((k) => `<circle cx="652" cy="268" r="3.4" style="animation-delay:${-k * 0.75}s"/>`).join('')}</g></g>
   <g class="plant">
     <g data-k="plantSmoke" class="plant-smoke">
       <g data-k="ps1" class="fade">${puffs(744, 214, 4, 9, '#9aa3ad', 5)}</g>
@@ -599,6 +599,10 @@ const Scene = (() => {
     <path d="M660 300 h24 v34 h-24Z" fill="#7d8691"/><rect class="win" x="694" y="288" width="12" height="10"/><rect class="win" x="712" y="288" width="12" height="10"/>
     <path d="M734 334 L738 216 L750 216 L754 334Z" fill="#f4f6f8"/><path d="M737 236 h14 M736 260 h16 M735 284 h18" stroke="#e63946" stroke-width="9"/>
     <path d="M668 288 l6 -9 l-2 6 h6 l-7 10 l2 -7Z" fill="#ffd23f"/>
+    <!-- where the power line goes in: a transformer box on the roof, with the wire on its insulator -->
+    <rect x="655" y="259" width="15" height="11" rx="1.5" fill="#7d8691" stroke="#5b636d" stroke-width="1"/><path d="M658 262 h9 M658 265 h9" stroke="#5b636d" stroke-width="1"/>
+    <path d="M653 266 h2" stroke="#3a3f47" stroke-width="1.6"/><circle cx="653.2" cy="266" r="1.8" fill="#e8e1d0" stroke="#8a7a66" stroke-width=".8"/>
+    <path d="M664 268 l2 -4 l-1 2.6 h2.4 l-2.6 4 l.8 -2.8Z" fill="#ffd23f"/>
   </g>
 
   <g class="station closed">
@@ -611,12 +615,20 @@ const Scene = (() => {
   </g>
 
   <!-- trees in the background -->
-  ${tree(22, 340, 0.62)}${tree(412, 336, 0.62)}${tree(508, 330, 0.55)}${tree(622, 338, 0.6)}${tree(782, 338, 0.62)}
+  ${tree(22, 340, 0.62)}${tree(412, 336, 0.62)}${tree(508, 330, 0.55)}${tree(782, 338, 0.62)}
+  <!-- the tree between the shop and the power plant: behind the shop, in front of the plant (drawn before the shops) -->
+  ${tree(643, 340, 0.75)}
+  <!-- a nest at the top of the tree; the chicks are gone when it gets too hot -->
+  <g transform="translate(647 297)">${NEST.replace('MOM', songbird(0, 0, '#ff5b4a', 0))}</g>
 
   <!-- back row: the friend's house, thrift store, mall (and the paths in front of them) -->
   <!-- the streets up to the school, the station and the shops: asphalt, just like the main road -->
-  <rect x="26" y="362" width="612" height="4" class="pave"/>
-  <rect x="26" y="366" width="612" height="11" class="road"/><path d="M30 371.5 H214 M250 371.5 H634" stroke="#fff" stroke-width="1.1" stroke-dasharray="8 7" opacity=".8"/>
+  <rect x="26" y="362" width="696" height="4" class="pave"/>
+  <rect x="26" y="366" width="696" height="11" class="road"/><path d="M30 371.5 H214 M250 371.5 H712" stroke="#fff" stroke-width="1.1" stroke-dasharray="8 7" opacity=".8"/>
+  <!-- (it goes on past the shops to the power plant: a driveway up to the plant's door, and a car park for the park) -->
+  <rect x="661" y="336" width="24" height="31" class="road"/><path d="M673 340 V362" stroke="#fff" stroke-width="1.1" stroke-dasharray="5 5" opacity=".8"/>
+  <rect x="642" y="375" width="70" height="21" class="road"/><path d="M642.5 377 V395.5 H711.5 V377" stroke="#d6dbe0" stroke-width="1" fill="none"/><path d="M677 380 v14" stroke="#fff" stroke-width="1.2" opacity=".85"/>
+  <g fill="#fff" opacity=".8" font-size="7" font-weight="900" font-family="Arial, sans-serif" text-anchor="middle"><text x="659.5" y="393">P</text><text x="694.5" y="393">P</text></g>
   <rect x="218" y="330.7" width="28" height="127.3" class="road"/><path d="M232 336 V364 M232 380 V440" stroke="#fff" stroke-width="1.1" stroke-dasharray="7 6" opacity=".8"/>
   <!-- parking bays on the street (school, station, shops) and bike racks -->
   <!-- the school's car park, across the street from the school -->
@@ -630,9 +642,14 @@ const Scene = (() => {
   <text x="274" y="351" text-anchor="middle" fill="#fff" opacity=".8" font-size="6" font-weight="900" font-family="Arial, sans-serif">P</text>
   ${rack(182, 365, 'school')}${rack(304, 356, 'station')}
   <!-- the recycling center (a reward) behind Bobo's house -->
-  ${item('recycling', 372, 362, `<rect x="-24" y="-34" width="48" height="34" rx="3" fill="#2fb35a"/><path d="M-28 -34 H28 L24 -41 H-24Z" fill="#23863e"/>
+  ${item('recycling', 358, 362, `<rect x="-24" y="-34" width="48" height="34" rx="3" fill="#2fb35a"/><path d="M-28 -34 H28 L24 -41 H-24Z" fill="#23863e"/>
       <g transform="translate(0 -20.5) scale(1.25) translate(-16 -16)"><path d="M14.87 9.6 A6.5 6.5 0 0 1 21.63 12.75 M22.11 18.22 A6.5 6.5 0 0 1 16 22.5 M11.02 20.18 A6.5 6.5 0 0 1 10.37 12.75" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/><path d="M19.52 13.71 L23.38 11.21 L22.5 15.77Z M16.22 20.19 L16.46 24.79 L12.95 21.74Z M12.26 14.09 L8.16 12 L12.56 10.49Z" fill="#fff" stroke="#fff" stroke-width=".5" stroke-linejoin="round"/></g>
       <rect x="-22" y="-7" width="11" height="7" fill="#2f80ed"/><rect x="-6" y="-7" width="11" height="7" fill="#ffd23f"/><rect x="10" y="-7" width="11" height="7" fill="#9aa5b1"/>`)}
+  <!-- the veggie garden (a reward for the veggie meal): on the grass behind Bobo's house, between the recycling center
+       and the thrift store (above the roof, so it shows) -->
+  ${item('veggieGarden', 0, 0, `<rect x="379" y="345" width="31" height="7.5" rx="2.5" fill="#8b5a2b"/><path d="M381 347.5 H408" stroke="#6b4423" stroke-width="1.2" opacity=".6"/>${[385, 394.5, 404].map((x, k) =>
+    `<g transform="translate(${x} 346)"><path d="M0 0 q-6 -8 -2 -14 M0 0 q6 -8 2 -14 M0 0 V-12" stroke="#3d9a2e" stroke-width="2.4" fill="none"/>${k % 2 ? '<circle cx="0" cy="-2" r="3" fill="#ff8c42"/>' : '<circle cx="0" cy="-6" r="5" fill="#7fe06a"/>'}</g>`).join('')}
+      ${bee(392, 324, 0)}`)}
   <g class="school closed">
 <rect x="36" y="361" width="144" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="40" y="312" width="136" height="50" fill="#ffcf5a"/><rect x="36" y="306" width="144" height="7" rx="2" fill="#c98f4f"/>
     <path d="M90 306 V290 L108 276 L126 290 V306Z" fill="#ffcf5a" stroke="#c98f4f" stroke-width="3"/><circle cx="108" cy="292" r="7" fill="#fff" stroke="#23313f" stroke-width="1.5"/>
@@ -662,12 +679,9 @@ const Scene = (() => {
   </g>
   <!-- (the shop's bike rack stands on the pavement in front of the shop, so it's drawn after it) -->
   ${rack(596, 365, 'mall')}
-  ${tree(640, 340, 0.75)}
-  <!-- a nest at the top of the tree; the chicks are gone when it gets too hot -->
-  <g transform="translate(636 296)">${NEST.replace('MOM', songbird(0, 0, '#ff5b4a', 0))}</g>
-  ${item('cows', 0, 0, `<path d="M652 362 V348 M752 362 V348 M652 351 H752 M652 357 H752" stroke="#a0673a" stroke-width="2"/>
-      <g transform="translate(676 362) scale(.8)">${cow(0, 0, false)}</g><g transform="translate(718 360) scale(.8)">${cow(0, 0, true)}</g>
-      <g class="cow-gas">${puffs(660, 340, 3, 5, '#a6b48a', 3)}</g>`)}
+  ${item('cows', 0, 0, `<path d="M694 362 V348 M782 362 V348 M694 351 H782 M694 357 H782" stroke="#a0673a" stroke-width="2"/>
+      <g transform="translate(714 362) scale(.8)">${cow(0, 0, false)}</g><g transform="translate(756 360) scale(.8)">${cow(0, 0, true)}</g>
+      <g class="cow-gas">${puffs(700, 340, 3, 5, '#a6b48a', 3)}</g>`)}
 
   <!-- the bike group (a reward): Bobo's two friends ride to school together -->
   <g data-k="bikeFriends" class="fade hide"><g class="to-school"><g transform="translate(0 376) scale(-.18 .18)">${sideRider('#d4a24c', '#ffd23f')}</g>
@@ -681,6 +695,7 @@ const Scene = (() => {
   ${lamp(252, 384, false, 0.7)}${lamp(612, 384, true, 0.7)}
   <!-- road signs: the shops' car park -->
   <g class="signs">
+    <path d="M719 396 V384" stroke="#6b7280" stroke-width="1.6"/><rect x="714" y="377" width="10" height="10" rx="2" fill="#2f80ed"/><text x="719" y="385" text-anchor="middle" font-size="7.5" font-weight="900" fill="#fff" font-family="Arial, sans-serif">P</text>
     <path d="M475 396 V372" stroke="#6b7280" stroke-width="1.6"/><rect x="470" y="367" width="10" height="10" rx="2" fill="#2f80ed"/><text x="475" y="375" text-anchor="middle" font-size="7.5" font-weight="900" fill="#fff" font-family="Arial, sans-serif">P</text>
   </g>
 
@@ -715,7 +730,8 @@ const Scene = (() => {
     ${item('houseLit', 0, 0, `<rect x="300" y="386" width="28" height="20" rx="2" fill="#ffe27a"/><rect x="372" y="386" width="28" height="20" rx="2" fill="#ffe27a"/>`, 'fade')}
     <path d="M314 386 V406 M300 396 H328 M386 386 V406 M372 396 H400" stroke="#fff" stroke-width="2"/>
     ${item('tv', 0, 0, `<rect x="303" y="390" width="14" height="9" rx="1" fill="#6fd0ff" class="tv-flicker"/>`, 'fade')}
-    <!-- TV time: a little clock above the TV window; its hands go round once (an hour of TV) while Bobo is inside -->
+    <!-- TV time: a little clock above the TV window; its hands go round once (an hour of TV) while Bobo is inside.
+         At bedtime the same clock runs through the night, from nine in the evening to seven in the morning -->
     ${item('tvClock', 316, 327, `<circle r="12" fill="#fff" stroke="#23313f" stroke-width="2.2"/>
       <path d="M0 -9.4 V-7.4 M9.4 0 H7.4 M0 9.4 V7.4 M-9.4 0 H-7.4" stroke="#23313f" stroke-width="1.7" stroke-linecap="round"/>
       <path class="tvc-h" d="M0 0 L4.5 2.6" stroke="#23313f" stroke-width="2.4" stroke-linecap="round"/>
@@ -734,11 +750,7 @@ const Scene = (() => {
     ${item('boxPile', 400, 436, `<path d="M-13 0 V-17 H13 V0Z" fill="#c98f4f" stroke="#8b5a2b" stroke-width="1.5"/><path d="M-13 -17 L-21 -24 L-12 -22Z M13 -17 L21 -24 L12 -22Z" fill="#d9a36a" stroke="#8b5a2b" stroke-width="1.5"/>
       <circle cx="-6" cy="-18" r="2.2" fill="#fff"/><circle cx="-1" cy="-19.5" r="2.2" fill="#f4f6f8"/><circle cx="5" cy="-18" r="2.2" fill="#fff"/><path d="M-26 0 q4 -6 9 -2 q3 2 6 0" stroke="#dfe5ea" stroke-width="3" fill="none" stroke-linecap="round"/>`)}
   </g>
-  ${item('shadeTrees', 0, 0, `${tree(270, 434, 0.95)}${tree(608, 434, 0.9)}`)}
-  <!-- the veggie garden (a reward for the veggie meal): behind the garden table, where the party and the lunch are -->
-  ${item('veggieGarden', -242, -41, `<rect x="708" y="440" width="78" height="10" rx="3" fill="#8b5a2b"/>${[714, 730, 746, 762, 778].map((x, k) =>
-    `<g transform="translate(${x} 441)"><path d="M0 0 q-6 -8 -2 -14 M0 0 q6 -8 2 -14 M0 0 V-12" stroke="#3d9a2e" stroke-width="2.4" fill="none"/>${k % 2 ? '<circle cx="0" cy="-2" r="3" fill="#ff8c42"/>' : '<circle cx="0" cy="-6" r="5" fill="#7fe06a"/>'}</g>`).join('')}
-      ${flower(704, 438, '#ff6fa8')}${bee(728, 416, 0)}${bee(760, 420, -1.4)}`)}
+  ${item('shadeTrees', 0, 0, `${tree(270, 425, 0.95)}${tree(608, 425, 0.9)}`)}   <!-- (on the grass, not on the bike lane) -->
   ${item('partyChairs', 0, 0, [462, 482, 528].map((x) => `<g transform="translate(${x} 420)"><rect x="-8" y="-21" width="16" height="3.4" rx="1.5" fill="#8b5a2b"/><path d="M-6.5 -18 V0 M6.5 -18 V0" stroke="#8b5a2b" stroke-width="2.4"/><rect x="-9" y="-3" width="18" height="3.4" rx="1" fill="#a0673a"/></g>`).join(''), 'fade')}
   <g class="garden">
     <path d="M466 420 H544 M472 420 L466 434 M538 420 L544 434 M476 420 V434 M534 420 V434" stroke="#8b5a2b" stroke-width="3.5"/>
@@ -749,12 +761,22 @@ const Scene = (() => {
       <rect x="586" y="428" width="8" height="5" fill="#ff5b4a" transform="rotate(-20 590 430)"/><g class="trash-flies">${flies(578, 410)}</g>`, 'fade')}
   </g>
   ${lamp(462, 432)}
+  <!-- the playground (in the park, behind the fountain): a slide, where Bobo goes to play, and swings -->
+  <g class="playground">
+    <path d="M652 409 V422" stroke="#9aa5b1" stroke-width="2"/>
+    <path d="M668 422 V392 M678 422 V392" stroke="#2f80ed" stroke-width="2.4"/><path d="M668 416 H678 M668 410 H678 M668 404 H678 M668 398 H678" stroke="#2f80ed" stroke-width="1.6"/>
+    <path d="M664 391 V385 H680 V391" stroke="#ffb627" stroke-width="2" fill="none"/><rect x="662" y="390" width="20" height="4" rx="1.5" fill="#ffb627"/>
+    <path d="M664 394 C655 396 655 418 641 421" stroke="#ff6fa8" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M663 393 C655 395 654 416 642 419" stroke="#ffd1e4" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="660" cy="422.5" rx="22" ry="2.6" fill="#23313f" opacity=".12"/>
+    <path d="M698 402 L705 377 L712 402 M726 402 L733 377 L740 402 M703 377 H735" stroke="#e63946" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M711 378 V395 M717 378 V395 M721 378 V393 M727 378 V393" stroke="#6b7280" stroke-width="1"/><rect x="709.5" y="394.5" width="9" height="2.4" rx="1" fill="#8b5a2b"/><rect x="719.5" y="392.5" width="9" height="2.4" rx="1" fill="#8b5a2b"/>
+  </g>
   <g class="park">
     <rect x="618" y="392" width="22" height="40" rx="3" fill="#e63946"/><rect x="622" y="397" width="14" height="20" rx="1" fill="#cfefff"/>
     ${[0, 1, 2].map((r) => `<rect x="624" y="${399 + r * 6}" width="4" height="4" fill="#2f80ed"/><rect x="630" y="${399 + r * 6}" width="4" height="4" fill="#ff6fa8"/>`).join('')}
     <rect x="625" y="421" width="8" height="4" fill="#23313f"/>
     <path d="M692 432 V414" stroke="#9aa5b1" stroke-width="5"/><path d="M682 414 H702 Q702 420 692 420 Q682 420 682 414Z" fill="#9aa5b1"/><path d="M692 414 Q694 404 699 410" stroke="#7fd3f7" stroke-width="2" fill="none"/>
-    ${bush(722, 432, 0.8)}<ellipse cx="760" cy="437" rx="24" ry="4.5" fill="#23313f" opacity=".16"/>${tree(770, 436, 0.85)}
+    ${bush(722, 428, 0.8)}<ellipse cx="760" cy="426" rx="24" ry="4.5" fill="#23313f" opacity=".16"/>${tree(770, 425, 0.85)}
   </g>
 
   ${rack(298, 426, 'home')}
@@ -978,6 +1000,9 @@ const Scene = (() => {
   ${MOON_DEFS(u)}</defs>
   <!-- the moon (nights only, see moonUp in the scene): above the night's dark tint, so it really shines -->
   <g data-k="moon" class="moon" clip-path="url(#${u}moonSky)"><g data-k="moonAt" transform="translate(238 258) scale(.85)">${MOON(u)}</g></g>
+  <!-- bedtime (s.sleep): z's float up from Bobo's bedroom window while he's asleep. Up here, above the night's dark
+       tint, so they show well (nothing walks in front of the house's upper window) -->
+  ${item('sleepZ', 404, 402, zz(0, 0, 17), 'fade')}
   <!-- a slight glow on the tall buildings' lit flats -->
   <g class="lit-wins"><g data-glow="lamps">${TOWER_GLOWS.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="url(#${u}glow)" opacity=".3"/>`).join('')}</g></g>
   <!-- the trains' lights (the same motion as the trains below); whatever stands in front of the railway (the
@@ -987,7 +1012,7 @@ const Scene = (() => {
     <g data-glow="train2"><g class="trainrun back" style="animation-duration:26s;animation-delay:-19s"><g transform="translate(0 316) scale(-.95 .95)">${trainLights(u)}</g></g></g>
   </g>
   <!-- the electricity on the power line glows: the same dots with the same motion as below (see s.energy) -->
-  <g data-k="energyGlow" class="energy energy-glow">${[0, 1, 2, 3].map((k) => `<circle cx="652" cy="269" r="5.5" style="fill:url(#${u}glow);stroke:none;opacity:.5;animation-delay:${-k * 0.75}s"/>`).join('')}</g>
+  <g data-k="energyGlow" class="energy energy-glow">${[0, 1, 2, 3].map((k) => `<circle cx="652" cy="268" r="5.5" style="fill:url(#${u}glow);stroke:none;opacity:.5;animation-delay:${-k * 0.75}s"/>`).join('')}</g>
   <!-- headlights: every car's beam and glow, moved along with the car (see the traffic and vehicle() code) -->
   <g class="lit-wins"><g data-k="carLights" data-glow="lamps" transform="translate(0 20)"></g><g data-k="vehLights" data-glow="lamps" mask="url(#${u}railMask)"></g></g>
   <!-- the boats' lanterns: the same sailing motion as the boats below, so they stay on their masts -->
@@ -1032,7 +1057,7 @@ const Scene = (() => {
 
   /* Where things are (x, y = where Bobo's feet are) */
   const P = {
-    home: [350, 454], door: [350, 450], seat: [482, 440], friend: [166, 450], friend2: [62, 450], garden: [505, 454], vend: [650, 458], fountain: [676, 458],
+    home: [350, 454], door: [350, 450], seat: [482, 440], friend: [166, 450], friend2: [62, 450], garden: [505, 454], vend: [650, 458], fountain: [676, 458], slide: [673, 446],
     school: [108, 365], shops: [517, 365], thrift: [462, 365], mall: [574, 365], station: [232, 326], pier: [716, 522], bin: [670, 506],
     curb: [350, 458], gapF: [232, 454], gapB: [232, 368], lane: [350, 487],
   };
@@ -1141,11 +1166,11 @@ const Scene = (() => {
         async play(s) {
           await s.go(P.door); s.chop(); await s.w(500);
           s.houseLights(false); s.energy('slow'); await s.w(400);
-          await s.go(P.fountain); s.jump(); await s.w(600);
+          await s.slide();   // (out to play at the playground)
         },
       },
       bad: {
-        async play(s) { await s.go(P.fountain); s.energy('fast'); s.burst(); await s.w(2200); },
+        async play(s) { s.energy('fast'); s.burst(); await s.slide(); await s.w(600); },
         apply(s) { s.energyBad++; s.houseLights(true); },
       },
       pay(s) { s.reveal(['solarRoof', 'solarSchool'], 350, 360); s.renew++; s.updatePlant(); },
@@ -1280,7 +1305,7 @@ const Scene = (() => {
         },
         apply(s) { s.show('trashPile'); },
       },
-      pay(s) { s.reveal('recycling', 372, 330); },
+      pay(s) { s.reveal('recycling', 358, 330); },
     },
     jacket: {
       async ev(s) {
@@ -1381,7 +1406,7 @@ const Scene = (() => {
         },
         apply(s) { s.show('cows'); },
       },
-      pay(s) { s.reveal('veggieGarden', 504, 405); },
+      pay(s) { s.reveal('veggieGarden', 394, 338); },
     },
     litter: {
       // Pip (Bobo's friend from the green house) walks onto the pier with his trash… Bobo follows him
@@ -1605,6 +1630,7 @@ const Scene = (() => {
     let lookHold = 0;   // (until when the camera keeps looking at something else, see s.look)
     let revealing = null;   // (the reward that's being shown, see s.reveal)
     let wrapH = 0;      // (how tall the part of the city above the text card is, in pixels)
+    let overviewOn = false;   // (the end of the game: the whole island from end to end, see overview)
     const CAM_BOX = [-300, -60, 1400, 700];   // (all the camera can ever see, with room to spare)
     function slide(tx, ty, ms, ease = 'ease-in-out') {
       const key = `${tx} ${ty}`;
@@ -1622,6 +1648,11 @@ const Scene = (() => {
       if (!follow || !r.height) { camLeft = vb[0]; camTop = vb[1]; slide(0, 0, 0); return; }
       // W: how much of the city shows from side to side; H: from top to bottom, in the part above the text card
       const W = vb[2], H = Math.min(vb[3], r.height / camU);
+      if (overviewOn) {   // (the whole island, in the middle of the part above the card, wherever Bobo goes)
+        camLeft = vb[0]; camTop = ovTop(r.height / camU);
+        slide(0, +(-(camTop - vb[1]) * camU).toFixed(1), ms, ease);
+        return;
+      }
       // sideways: keep Bobo in the middle 40% of the view
       if (W >= 800) camLeft = vb[0];
       else if (snap) camLeft = clamp(x - W / 2, 0, 800 - W);
@@ -1650,7 +1681,7 @@ const Scene = (() => {
       return [vb[0] - m.m41 / camU, vb[1] - m.m42 / camU];
     }
     function rideStart(v) {
-      if (!follow || rideV === v) return;
+      if (!follow || overviewOn || rideV === v) return;
       if (!rideV) { [camLeft, camTop] = camNow(); camVX = 0; camVY = 0; }
       rideV = v; rideLast = performance.now(); rideX = v.where()[0] + (v.camDX || 0); rideVX = 0;
       if (!rideRAF) rideRAF = requestAnimationFrame(rideFrame);
@@ -1699,12 +1730,16 @@ const Scene = (() => {
       // screen further out still, under the logo. (With the card underneath, the city behind it counts too:
       // on a phone about 300 units show above a question, a bit more than before, so it's easier to follow.)
       VIEW_H = title ? 380 : under ? (r.width > refH ? 480 : 520) : r.width > r.height ? 350 : 290;
-      const key = `${follow} ${VIEW_H} ${Math.round(r.width)}x${Math.round(refH)} ${Math.round(r.left)}/${innerWidth}`;
+      const ov = overviewOn && follow && !title;
+      const key = `${follow} ${ov} ${VIEW_H} ${Math.round(r.width)}x${Math.round(refH)} ${Math.round(r.left)}/${innerWidth}`;
       if (key === zoomKey) { camTo(camFocus, 500, camFocusY); return; }   // (only the card changed: no new zoom)
       zoomKey = key;
-      const W = Math.min(800, VIEW_H * r.width / refH);
+      // (the overview at the end: the island from end to end, as big as the width allows; the camera's box then
+      // reaches all the way down behind the card)
+      const W = ov ? 800 : Math.min(800, VIEW_H * r.width / refH);
       camU = Math.min(r.width / W, refH / VIEW_H);
-      const seen = Math.min(VIEW_H, r.height / camU), top = clamp(camFocusY - seen * 0.76, 90, 590 - seen);
+      if (ov) VIEW_H = refH / camU;
+      const seen = Math.min(VIEW_H, r.height / camU), top = ov ? ovTop(seen) : clamp(camFocusY - seen * 0.76, 90, 590 - seen);
       vb = follow ? [(800 - W) / 2, top, W, VIEW_H] : [0, 0, 800, 500];
       viewPad = follow ? (r.left + (r.width - W * camU) / 2) / camU : 0;
       container.classList.toggle('zoomed', follow);
@@ -1977,6 +2012,15 @@ const Scene = (() => {
             if (cross.includes(legs[k].p)) freeRoad(id);   // (across: the cars can go again)
           }
         } finally { freeRoad(id); }
+      },
+      // Bobo plays at the playground: up the slide's ladder, along the top, and whee, down the slide
+      async slide() {
+        const g = gen;
+        await s.go(P.slide);
+        await walkTo(673, 414, 900, 'ease-in-out'); guard(g);
+        await walkTo(665, 412, 350, 'ease-out'); guard(g);
+        await walkTo(643, 442, 550, 'cubic-bezier(.5, 0, .8, .6)'); guard(g);
+        s.jump(); await s.w(700);
       },
       // one smooth ride along the street: speeds up, cruises, slows down (and the camera glides along)
       async ride(to, speed = 0.13) {
@@ -2557,7 +2601,8 @@ const Scene = (() => {
       q('seaFx').innerHTML = ''; q('trainFx').innerHTML = '';
       s.show('trains');
       ['partyChairs', 'partyCloth', 'balloons', 'cake', 'platesReal', 'platesPlastic', 'sortBins', 'trashBag', 'tacos', 'burger', 'fan', 'acAir', 'steam', 'bathBubbles',
-        'toyBroken', 'toyFixed', 'toyNew', 'boxClosed', 'heatGlow', 'tv'].forEach(s.hide);
+        'toyBroken', 'toyFixed', 'toyNew', 'boxClosed', 'heatGlow', 'tv', 'sleepZ', 'tvClock'].forEach(s.hide);
+      s.q('tvClock').classList.remove('run', 'night');
       s.q('boboHouse').classList.remove('win-open', 'lit', 'lights-off');
       s.hide('houseLit');
       Object.keys(WEAR).forEach((w) => s.wear(w, false));
@@ -2615,6 +2660,9 @@ const Scene = (() => {
       moonSpan = [MOON_X - R, MOON_X + R * 1.7];   // (its glow reaches a little further right)
       if (follow && camTop > moonCap) camTo(camLeft + vb[2] / 2, 900, camFocusY, true);
     }
+    // the overview's top edge for a view Hs tall: the whole island (from the hills to the beach, y 90 to 590) in the
+    // middle when it fits, otherwise the city with a little sky
+    function ovTop(Hs) { return Hs >= 500 ? 340 - Hs / 2 : clamp(370 - Hs / 2, 90, 590 - Hs); }
     // how low the camera may look with its left edge at x (no limit when the moon isn't up or isn't in the picture there)
     function moonCapAt(x, W) {
       return moonCap < Infinity && x - viewPad < moonSpan[1] && x + W + viewPad > moonSpan[0] ? moonCap : Infinity;
@@ -2952,6 +3000,15 @@ const Scene = (() => {
         });
       },
       finishJobs: finishPending,
+      /* The end of the game: the camera shows the whole island from end to end (on phones it was close up on Bobo).
+         It changes in one go, so app.js does it while the circle has closed. */
+      overview(on) {
+        if (overviewOn === on) return;
+        overviewOn = on;
+        rideStop();
+        zoomKey = '';
+        applyZoom();
+      },
       setMode: (m) => { s.mode = m; },   // 'bike' or 'car': how Bobo gets around town
       setLines: (fn) => { lineFor = fn; },
       // Is Bobo at the school door (after getting there in the morning)?
@@ -2966,6 +3023,40 @@ const Scene = (() => {
         s.inside(false); s.jump();
         say(lineFor('schoolOut'));
         await sleep(1500);
+      },
+      /* A new day: Bobo goes home and to bed. It gets dark, the moon comes up, the lights go out and z's float out of
+         his window while a little clock runs through the night (nine in the evening to seven in the morning); then
+         the sun comes up (with the new day's weather) and he comes out: "Good morning!" Resolves once he's out. */
+      async sleep(weather = 'clear') {
+        begin();
+        const g = gen;
+        try {
+          const back = s.lookBack();
+          if (back) await s.w(back + 100);
+          await s.arrive();
+          await s.travel(P.home);
+          s.line('bedTime'); s.jump(); await s.w(1500);
+          await s.go(P.door); s.inside(true); await s.w(300);
+          if (time !== 'night') { setTime('night'); await s.w(2200); }
+          moonView(g);   // (the moon comes up over the station)
+          await s.w(1300);
+          s.q('boboHouse').classList.add('lights-off'); updateGlows();   // (lights out…)
+          s.show('sleepZ');                                              // (…and Bobo's asleep)
+          await s.w(1000);
+          const clock = s.q('tvClock');
+          clock.classList.remove('run'); clock.classList.add('night');
+          void clock.getBoundingClientRect();
+          clock.classList.add('run'); s.show('tvClock');
+          await s.w(2700);
+          setTime('morning'); setWeather(weather);   // (the sun comes up while the clock gets to seven)
+          await s.w(2200);
+          s.hide('tvClock'); s.hide('sleepZ');
+          s.q('boboHouse').classList.remove('lights-off'); updateGlows();
+          await s.w(500);
+          clock.classList.remove('run', 'night');
+          s.inside(false); s.jump(); s.line('goodMorning'); await s.w(1600);
+        } catch (e) { if (e !== CANCEL) throw e; }
+        return g === gen;
       },
       onCarTrip: (fn) => { hooks.carTrip = fn; },   // fn() whenever Bobo gets into the car for a trip around town   // fn(key) → that speech bubble line in the current language
       /* A reward 2 turns later (if Bobo was away on a trip, Bobo comes back first) */

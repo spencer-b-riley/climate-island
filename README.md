@@ -42,17 +42,25 @@ Unraveling Communication and Acceptance Challenges" at the University of St. Gal
 - Speech bubbles stay up longer for longer text, so every language gets the same reading time, and a
   line too wide for a phone's view wraps onto two or three even lines instead of being cut off
 - Bobo's outfits: backpack, bike, party hat, sweater, thrift jacket, plain jacket and a shopping bag
-- Energy you can see: electricity flows from the power plant along a wire; using more energy makes
+- Energy you can see: electricity flows from the power plant along a wire (it starts at a transformer box
+  on the plant's roof); using more energy makes
   the plant puff more smoke, and solar panels and wind turbines make it cleaner
 - Rewards two turns later: a bike group, solar panels, a sea turtle on a clean beach, a toy swap box,
   shady trees, wind turbines, a solar water heater, a recycling center, a clothes rack, an extra
-  train, a veggie garden with bees and a beach clean-up. Each reward card says why it happened: which
+  train, a veggie garden with bees (on the grass behind Bobo's house, between the school and the thrift
+  store) and a beach clean-up. Each reward card says why it happened: which
   choice the player made instead of the other one, and what that changed ("Because earlier you chose to
   save energy by taking a quick shower instead of a bath, Bobo's family saw how much energy it takes
   to heat water")
 - TV time before the lights question: Bobo gets home, says "TV time!" and goes in, the lights and the
   TV go on, and a little clock over the house goes from four to five o'clock (an hour of TV) before he
-  comes out to play
+  comes out to play on the slide at the playground
+- A new day starts with bedtime: Bobo goes home and says "Bedtime! Good night!", it gets dark, the moon
+  comes up, his lights go out and z's float out of his window while the little clock runs through the
+  night (nine to seven); then the sun comes up and he comes out: "Good morning!"
+- The park next to the shops has a playground (a slide and swings) and its own car park; the street at
+  the back goes on to the power plant, with a driveway up to its door. The trees stand on the grass, not
+  on the bike lane, and the tree between the shop and the power plant stands behind the shop
 - The climate changes the city step by step (no disasters):
   - cooler: green grass, birds, butterflies, bees, crabs, fish and a sea turtle, a long colourful coral
     corals of many kinds scattered over the shallow water all around the island (the deep water further out is
@@ -66,14 +74,21 @@ Unraveling Communication and Acceptance Challenges" at the University of St. Gal
     cool the city a little
 - Endings by temperature: **Climate Warrior** (up to +1.3 °C), **Warming Island** (up to
   +2.0 °C) and **Hot Island** (above that). The game starts at +1.0 °C, about how much warmer
-  Earth already is today. If the city reaches +2.5 °C, the island overheats and the game is
-  lost right away (a real loss, with Play again). It's kind to 8–10-year-olds: a not-so-green choice
+  Earth already is today. If the city reaches +2.5 °C, the island overheats: a warning comes up, but
+  the game goes on to the last choice, and at the end it's a real loss (**Island Overheated**, with Play
+  again). It's kind to 8–10-year-olds: a not-so-green choice
   adds only +0.10 to +0.20 °C (car trips, beef and the mall the most), so up to about three of them
   is still a Climate Warrior, and the island only overheats when almost every choice (10 or 11 of
   12) is the not-so-green one.
+- At the end the camera shows the whole island from end to end (on phones too), and when the climate
+  has changed, two buttons switch between the island **at the start** and **now**, so everyone sees
+  the difference
 - After a loss the ending card stays calm: a new achievement is mentioned in a plain white strip (no
-  yellow celebration and no jingle next to "Oh no!"). Players who have read the lessons once can
+  yellow celebration and no jingle next to "Oh no!"). Players who have finished a game before can
   play again right from the ending card; the first time, the lessons come first.
+- A video at the very end (`assets/video/ending.mp4`, English with subtitles): "Your 6 Climate
+  Superpowers". It plays once per game, between the ending and "What we can all do", and can always be
+  skipped
 - The last screen says that the game exaggerates how much one choice changes the temperature, but
   that billions of choices together really matter
 - Seagulls fly like real ones: bursts of wingbeats (strong downstroke with the wing spread, quick
@@ -165,8 +180,11 @@ Unraveling Communication and Acceptance Challenges" at the University of St. Gal
   and Chromebooks all look the same, with a lighter weight for reading text
 - Lessons in small bites: after every 3 choices, Bobo says "Let's see what we learned!" and the
   cards for those 3 decisions come up ("Did you know?" facts), then the game goes on (anything left
-  when the island overheats early comes at the end). Simple takeaways at the end. The first time,
-  players tick "I read this" on every card before going on; after that the lessons can be skipped
+  comes at the end). Simple takeaways at the end. The first time, players tick "I read this" on every
+  card before going on, and there's no Skip button; only someone who has finished a game on that device
+  before can skip them
+- Settings (the gear, top right): music, sound effects and the lessons. The lessons can be turned off
+  completely, but it's not recommended, so the game asks first
 - 17 achievements
 - English, German, Italian and French (switch anytime, top-right)
 - Music and sound effects, generated in the browser (no audio files): three tunes (Island, Breeze,

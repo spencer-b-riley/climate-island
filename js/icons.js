@@ -16,6 +16,7 @@ const Icon = (() => {
     thermo: `<rect x="12.5" y="3" width="7" height="20" rx="3.5" fill="#fff" ${st}/><rect x="14.6" y="10" width="2.8" height="12" fill="#ff5b4a"/><circle cx="16" cy="24" r="5.2" fill="#ff5b4a" ${st}/><path d="M20 8 h3 M20 12 h2 M20 16 h3" ${st}/>`,
     info: `<circle cx="16" cy="16" r="12" fill="#2f80ed" ${st}/><circle cx="16" cy="10.2" r="2" fill="#fff"/><path d="M16 15 V23" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>`,
     home: `<path d="M5 15 L16 5 L27 15" fill="#ff8c42" ${st}/><rect x="8" y="14" width="16" height="13" fill="#7fd3f7" ${st}/><rect x="14" y="19" width="4.5" height="8" fill="#8b5a2b" ${st}/>`,
+    gear: `<path d="M13.9 6.4 L14.4 3.5 L17.6 3.5 L18.1 6.4 L21.3 7.7 L23.7 6.0 L26.0 8.3 L24.3 10.7 L25.6 13.9 L28.5 14.4 L28.5 17.6 L25.6 18.1 L24.3 21.3 L26.0 23.7 L23.7 26.0 L21.3 24.3 L18.1 25.6 L17.6 28.5 L14.4 28.5 L13.9 25.6 L10.7 24.3 L8.3 26.0 L6.0 23.7 L7.7 21.3 L6.4 18.1 L3.5 17.6 L3.5 14.4 L6.4 13.9 L7.7 10.7 L6.0 8.3 L8.3 6.0 L10.7 7.7Z" fill="#9aa5b1" ${st}/><circle cx="16" cy="16" r="4.6" fill="#fff" ${st}/>`,
     music: `<path d="M12 23 V8 L25 5 V20" fill="none" ${st}/><circle cx="9" cy="23" r="3.6" fill="#ff6fa8" ${st}/><circle cx="22" cy="20" r="3.6" fill="#ff6fa8" ${st}/>`,
     sound: `<path d="M4 12 H9 L15 7 V25 L9 20 H4Z" fill="#2f80ed" ${st}/><path d="M19 11.5 Q22 16 19 20.5 M22.5 8 Q28 16 22.5 24" fill="none" ${st}/>`,
     mute: `<path d="M4 12 H9 L15 7 V25 L9 20 H4Z" fill="#9aa5b1" ${st}/><path d="M20 12 L27 20 M27 12 L20 20" ${st} stroke="#ff5b4a" stroke-width="2.6"/>`,
