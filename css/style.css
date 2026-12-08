@@ -55,6 +55,9 @@ html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout
 /* The sun is HTML too, so moving it never redraws the island.
    Positions are in island units (see app.js: --u, --ox, --oy). (The moon is in the city's top drawing: scene.js) */
 .sun-html { position: absolute; width: 0; height: 0; }
+/* (when the camera looks low, the sun rises with the horizon so it never comes down over the sea: scene.js, sunLift;
+   it glides there with the camera, or with the sun when the time of day changes) */
+.sun-lift { position: absolute; inset: 0; transition: transform 3s ease-in-out; }
 .sun-html > * { position: absolute; border-radius: 50%; }
 .sun-html {
   left: calc(var(--ox, 0px) + 680 * var(--u, 1px)); top: calc(var(--oy, 0px) + 80 * var(--u, 1px));
@@ -900,7 +903,7 @@ p { text-wrap: pretty; }
 .clim-1 .v-land { fill: #a6cf78; }
 .clim-2 .v-land { fill: #c8c07a; } .clim-2 .vleaf { fill: #8fae4a; }
 .clim-3 .v-land { fill: #cfae76; } .clim-3 .vleaf { fill: #b0863a; }
-:root[data-perf="low"] .sun-html, :root[data-perf="low"] .moon { transition-duration: 1.2s; }
+:root[data-perf="low"] .sun-html, :root[data-perf="low"] .sun-lift, :root[data-perf="low"] .moon { transition-duration: 1.2s; }
 
 /* birds: things that circle (the hawk, the birds around the volcano), pecking pigeons, hungry chicks */
 .orbit { animation: orbit 24s linear infinite; }

@@ -160,6 +160,15 @@ Unraveling Communication and Acceptance Challenges" at the University of St. Gal
   then the circle closes on him (measured from what's really on the screen, so it's right on iPhones)
 - Houses have detailed roofs (rows of tiles, a shady side, eaves, a ridge cap and a round attic window
   that lights up at night); the party balloons are tied to the corners of the party table
+- The walls, windows and doors are just as detailed: weatherboards on the houses, bricks on the school and
+  the thrift store, panels on the mall, ribbed metal on the power plant; framed windows with sills; front
+  doors with a trim, a little window, a knob and a step
+- Each building is one picture (`assets/city/`), so the phone draws 9 images instead of hundreds of little
+  shapes, and nothing can stack up or flicker. The windows sit under the picture, so they still light up
+  at night; flags, clocks, smoke, lights and the TV stay live on top. (Until a picture is ready, the old
+  drawing shows, so nothing pops in.)
+- The sun is always in the sky: when the camera looks lower than usual (on wide or short screens), the
+  sun rises with the horizon and sits on it, instead of coming down over the sea
 - The zoom never changes when the text card does (a question, a result or a lesson card): the card
   just covers the lower part of the city, and the camera glides to keep Bobo above it. (Re-zooming on
   every card made the whole city get redrawn, so houses flashed, and it was hard to follow on phones.)
@@ -225,6 +234,8 @@ js/perf.js          animation scaler (fewer animations on slower devices)
 js/audio.js         music and sound effects
 js/storage.js       local saving (browser only)
 js/vendor/          QR code library (qrcode-generator 1.4.4, MIT, license file included)
+assets/city/        one picture per building (made with tools/bake-buildings.html)
+tools/              the page that makes the building pictures (not part of the game)
 vercel.json         security and privacy headers for Vercel
 ```
 
@@ -236,6 +247,10 @@ There is no build step. It's plain HTML, CSS and JavaScript.
   `choices` list is in the same order as `CHOICES` in `js/content.js`.
 - **Change difficulty:** edit the `t` (temperature) numbers in `js/content.js`, or `START_T`,
   `PAYOFF_T` and `LOSE_T` at the top of `js/app.js`.
+- **Change how a building looks:** edit its drawing in `js/scene.js` (the groups with `data-bake`), then
+  make its picture again, or the game keeps showing the old one: run the local server below, open
+  http://localhost:8000/tools/bake-buildings.html, press the button, save the pictures into `assets/city/`,
+  paste the boxes over `BAKED` in `js/scene.js` and add 1 to `BAKE_V`.
 
 ## Run it locally
 

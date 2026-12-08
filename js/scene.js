@@ -1084,6 +1084,54 @@ const Scene = (() => {
   const MOON = (u) => `<circle cx="6.9" cy="1.2" r="27" fill="url(#${u}moonGlow)" mask="url(#${u}moonGlowFade)"/>
     <g transform="rotate(10)"><circle r="20" fill="url(#${u}moonDark)"/><path d="${MOON_LIT}" fill="url(#${u}moonLit)"/>
       <g clip-path="url(#${u}moonLitClip)" fill="url(#${u}moonSea)"><ellipse cx="14.3" cy="-8.6" rx="3.4" ry="2.8"/><ellipse cx="12" cy="3.6" rx="3" ry="5.2" transform="rotate(-12 12 3.6)"/><ellipse cx="9.4" cy="-2.6" rx="2.8" ry="4.6"/><ellipse cx="12.6" cy="11.4" rx="2.4" ry="1.9"/><ellipse cx="16.8" cy="-0.6" rx="1.5" ry="2.2"/></g></g>`;
+  /* Each building is drawn into one picture (assets/city/<name>.png), so a phone paints one image instead of a few
+     hundred little shapes, and nothing inside a building can end up in the wrong order. What changes stays live:
+     the windows (they light up at night: they sit under the picture, which has holes where they are), whatever
+     moves or comes and goes (the clock's hands, the flag, smoke, the rewards) and the writing.
+     The drawings here stay the source: the pictures are made from them (tools/bake-buildings.html, see README), and
+     until a picture has loaded (or if it's missing) the drawing itself is shown, so nothing ever pops in.
+     BAKED: where each picture goes, in its building's own coordinates. */
+  const BAKED = {
+    towers: [281, 97, 200, 221], plant: [639, 215, 126, 130], station: [181, 283, 104, 52], school: [35, 262, 146, 105],
+    thrift: [419, 307, 86, 60], mall: [509, 293, 130, 74], house1: [17, 360, 90, 71], house2: [119, 354, 94, 77], boboHouse: [275, 331, 150, 100],
+  };
+  const BAKE_V = '1';                   // (changes when the pictures are made again, so no old copy is used)
+  const BAKE_UNDER = ['houseLit'];      // (live, but under the picture: the lit windows, behind the window frames)
+  const BAKE_LIVE = /\b(flag|clock-hand|smoke|spin|tv-flicker|bubbles-up|ac-air|tv-clock)\b/;
+  function bakeLive(el, root) {
+    if (el.tagName === 'text') return true;
+    for (let e = el; e && e !== root; e = e.parentNode) {
+      if (e.hasAttribute('data-k') || BAKE_LIVE.test(e.getAttribute('class') || '')) return true;
+    }
+    return false;
+  }
+  // a building's shapes: the windows, and the ones that go into the picture
+  function bakeParts(root) {
+    const all = [...root.querySelectorAll('rect, path, circle, ellipse, polygon, polyline, line, text, image')];
+    const wins = all.filter((e) => e.classList.contains('win'));
+    return { all, wins, statics: all.filter((e) => !e.classList.contains('win') && !bakeLive(e, root)) };
+  }
+  function useBaked(b) {
+    const box = BAKED[b.dataset.bake];
+    if (!box) return;
+    const src = `assets/city/${b.dataset.bake}.png?v=${BAKE_V}`, pre = new Image();
+    pre.src = src;
+    const ready = pre.decode ? pre.decode() : new Promise((ok, no) => { pre.onload = ok; pre.onerror = no; });
+    ready.then(() => {
+      if (!b.isConnected || b.querySelector(':scope > image.baked')) return;
+      const { wins, statics } = bakeParts(b);
+      const top = (e) => { while (e.parentNode !== b) e = e.parentNode; return e; };
+      const under = [...new Set(wins.concat(BAKE_UNDER.map((k) => b.querySelector(`[data-k="${k}"]`)).filter(Boolean)).map(top))]
+        .sort((p, q) => (p.compareDocumentPosition(q) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+      const img = document.createElementNS(NS, 'image');
+      img.setAttribute('class', 'baked'); img.setAttribute('href', src); img.setAttribute('preserveAspectRatio', 'none');
+      ['x', 'y', 'width', 'height'].forEach((a, n) => img.setAttribute(a, box[n]));
+      statics.forEach((e) => e.remove());
+      b.prepend(img);
+      under.reverse().forEach((e) => b.prepend(e));
+    }).catch(() => {});   // (no picture: the drawing stays)
+  }
+
   function buildTopSVG(u) {
     return `
 <svg class="scene-top" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -1141,7 +1189,7 @@ const Scene = (() => {
   // Full-screen layers drawn with plain HTML (the GPU fades and moves these cheaply)
   const BACKDROP = `<div class="backdrop" aria-hidden="true">
       <div class="bd-pan"><div class="bd bd-morning"></div><div class="bd bd-day"></div><div class="bd bd-evening"></div><div class="bd bd-night"><div class="bd-stars">${STARS}</div></div><div class="bd bd-eclipse"><div class="bd-stars">${STARS}</div></div></div>
-      <div class="sun-html"><div data-k="heatGlow" class="sun-heat fade hide"></div><div class="sun-halo"></div><div class="sun-disc"></div><div class="sun-tint"></div><div class="corona"></div><div class="eclipse-moon"></div></div>
+      <div class="sun-lift"><div class="sun-html"><div data-k="heatGlow" class="sun-heat fade hide"></div><div class="sun-halo"></div><div class="sun-disc"></div><div class="sun-tint"></div><div class="corona"></div><div class="eclipse-moon"></div></div></div>
       <div class="bd-pan"><div class="bd-haze"></div><div class="bd-gloom"></div>
       <div class="bd-cover bd-rain"></div><div class="bd-cover bd-storm"></div></div>
     </div>`;
@@ -1758,7 +1806,23 @@ const Scene = (() => {
       const tr = ms ? `transform ${Math.round(ms)}ms ${ease}` : 'none';
       svgs.forEach((el) => { el.style.transition = tr; el.style.transform = `translate3d(${tx}px, ${ty}px, 0)`; });
       pans.forEach((el) => { el.style.transition = tr; el.style.transform = `translate3d(0, ${ty}px, 0)`; });
+      sunLift(vb[1] - ty / camU, tr);
       if (ms || !rideV) { clearTimeout(cullTimer); cullTimer = setTimeout(cullAnims, ms + 60); }
+    }
+    /* The sun stays near the top of the view (style.css: .zoomed .sun-html), but the sky and sea slide with the camera,
+       so when the camera looks lower than usual (or the screen shows only a short strip of the city) the horizon
+       comes up past it and the sun ended up over the sea. Now it rises with the horizon instead, so it's always in
+       the sky, sitting on the horizon at the lowest. */
+    const sunLiftEl = container.querySelector('.sun-lift');
+    const HORIZON = 285, SUN_ROOM = 48;   // (the horizon in city units, app.js: syncHorizon; the whole sun fits above it)
+    const SUN_DOWN = { morning: 56, day: 30, evening: 80, night: 120, eclipse: 30 };   // (how far below the top of the view the sun sits)
+    let sunTop = 0;
+    function sunLift(top, tr) {
+      sunTop = top;
+      if (!sunLiftEl) return;
+      const dy = follow ? Math.min(0, HORIZON - SUN_ROOM - (top + (SUN_DOWN[time] || 30))) * camU : 0;
+      sunLiftEl.style.transition = tr;
+      sunLiftEl.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0)`;
     }
     function camTo(x, ms = 0, y = camFocusY, snap = false, ease = 'ease-in-out') {
       rideStop();   // (a glide takes over from the ride-along camera, from right where it is)
@@ -1940,6 +2004,8 @@ const Scene = (() => {
       });
       defs.appendChild(mask);
     }
+    // the buildings: one picture each (see BAKED; the mask above keeps their drawn shapes)
+    if (!window.__vectorCity) svg.querySelectorAll('[data-bake]').forEach(useBaked);
     // (the lit windows are drawn on top of everything, so Bobo's black copy in winMask cuts his shape out of their
     // light: he's in front of a window he walks past, as he should be, and the window stays lit)
     {
@@ -2830,6 +2896,7 @@ const Scene = (() => {
       if (t !== 'night') moonDown();
       time = t;
       document.documentElement.dataset.time = t;
+      sunLift(sunTop, '');   // (a new time of day: the sun's new spot, gliding along with it, style.css: .sun-lift)
       container.querySelectorAll('.bd').forEach((el) => el.classList.toggle('bd-in', el.classList.contains('bd-' + t)));
       setClock(t);
       container.classList.toggle('heat-day', level >= 2 && (t === 'day'));
@@ -3281,5 +3348,5 @@ const Scene = (() => {
     };
   }
 
-  return { create };
+  return { create, bakeParts };
 })();

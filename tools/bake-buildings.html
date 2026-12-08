@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Make the building pictures</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  html, body { margin: 0; background: #fff; font: 15px/1.4 system-ui, sans-serif; color: #222; overflow: auto; height: auto; }
+  main { padding: 16px; max-width: 900px; }
+  #city { position: relative; width: 1600px; height: 1000px; }
+  #out a { display: inline-block; margin: 6px 12px 6px 0; }
+  #out img { display: block; max-height: 120px; background: #9ad; }
+  textarea { width: 100%; height: 160px; font: 13px monospace; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Make the building pictures</h1>
+  <p>After changing how a building is drawn in <code>js/scene.js</code>: press the button, save each picture into
+    <code>assets/city/</code> (same file names), paste the text below over <code>BAKED</code> in <code>js/scene.js</code>,
+    and add 1 to <code>BAKE_V</code> there.</p>
+  <button id="go" type="button">Make the pictures</button>
+  <div id="out"></div>
+  <textarea id="boxes" readonly></textarea>
+</main>
+<div id="city"></div>
+<script src="../js/perf.js"></script><script src="../js/icons.js"></script><script src="../js/content.js"></script>
+<script src="../js/i18n.js"></script><script src="../js/storage.js"></script><script src="../js/audio.js"></script>
+<script src="../js/scene.js"></script>
+<script src="bake-buildings.js"></script>
+</body>
+</html>
