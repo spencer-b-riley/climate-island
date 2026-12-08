@@ -58,9 +58,14 @@ Unraveling Communication and Acceptance Challenges" at the University of St. Gal
 - A new day starts with bedtime: Bobo goes home and says "Bedtime! Good night!", it gets dark, the moon
   comes up, his lights go out and z's float out of his window while the little clock runs through the
   night (nine to seven); then the sun comes up and he comes out: "Good morning!"
-- The park next to the shops has a playground (a slide and swings) and its own car park; the street at
-  the back goes on to the power plant, with a driveway up to its door. The trees stand on the grass, not
-  on the bike lane, and the tree between the shop and the power plant stands behind the shop
+- The park next to the shops has a playground (a slide and swings), a drinks machine on the grass beside
+  the slide and its own car park; the street at the back goes on to the power plant, with a driveway up to
+  its door (with a pavement and a curb on both sides). The trees stand on the grass, not on the bike lane,
+  the shady tree by the park stands next to the garden table, and the tree between the shop and the power
+  plant stands behind the shop
+- Where things come from: when Bobo's family orders a new toy online, a cargo ship brings it to the
+  harbor, the crane lifts the parcel into a delivery van, the van drives it to Bobo's house and the
+  driver (in a yellow cap) carries it to the door
 - The climate changes the city step by step (no disasters):
   - cooler: green grass, birds, butterflies, bees, crabs, fish and a sea turtle, a long colourful coral
     corals of many kinds scattered over the shallow water all around the island (the deep water further out is

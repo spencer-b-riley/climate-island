@@ -572,7 +572,7 @@
     react0();
     Sound.play(good ? 'good' : 'bad');
     // 2. Bobo does it (bikes to school, takes the train, goes to the thrift store…)
-    await Promise.race([scene.outcome(ch.id, good), wait(25000)]);
+    await Promise.race([scene.outcome(ch.id, good), wait(32000)]);   // (the longest, the toy delivery, takes about 19 s)
     if (G !== game) return;   // the player left the game meanwhile
     // the first choice decides how Bobo gets around town for the rest of the game
     if (ch.id === 'school') scene.setMode(good ? 'bike' : 'car');

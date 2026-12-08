@@ -425,13 +425,18 @@ const Scene = (() => {
       <path d="M22 4 Q30 0 34 12" stroke="#7a4b24" stroke-width="2" fill="none"/><rect x="26" y="11" width="15" height="12" rx="3" fill="#ffb627" stroke="#c98a12" stroke-width="1.5"/><path d="M26 15 h15" stroke="#c98a12" stroke-width="1.2"/>`;
   const MOM_LASHES = '<path d="M-14 -9 l-4 -3 M-12 -12 l-2 -4 M14 -9 l4 -3 M12 -12 l2 -4" stroke="#23313f" stroke-width="1.8" stroke-linecap="round"/>';
   const TIE = '<path d="M0 -21 l-4 4 l4 21 l4 -21Z" fill="#e63946"/><path d="M-5 -24 h10 l-5 4Z" fill="#c0392b"/>';
+  // the delivery driver: a yellow cap, and the parcel held in front of him with both hands (see the new toy)
+  const CAP = '<path d="M-25 -10 C-26 -39 26 -39 25 -10Z" fill="#ffb627"/><path d="M-24 -11 Q0 -1 24 -11 Q0 -6 -24 -11Z" fill="#e09b12"/><circle cx="0" cy="-32" r="2.6" fill="#e09b12"/>';
+  const PARCEL = (fur) => `<g class="parcel"><rect x="-32" y="-22" width="64" height="52" rx="2" fill="#c98f4f" stroke="#8b5a2b" stroke-width="3.5"/>
+      <path d="M-32 -22 H32 L25 -32 H-25Z" fill="#d9a36a" stroke="#8b5a2b" stroke-width="3.5" stroke-linejoin="round"/><path d="M0 -32 V30" stroke="#e6c27a" stroke-width="7"/>
+      <circle cx="-31" cy="4" r="6" fill="${fur}"/><circle cx="31" cy="4" r="6" fill="${fur}"/></g>`;
   const buddy = (fur, shirt, hat, face = '#f2d4b5', extra = '') => `<g class="bd-bob">
       <path d="M16 12 C46 14 52 -18 34 -26 C26 -28 24 -18 32 -16" stroke="${fur}" stroke-width="6" fill="none" stroke-linecap="round"/>
       <ellipse class="foot fl" cx="-11" cy="24" rx="9" ry="6" fill="${fur}"/><ellipse class="foot fr" cx="11" cy="24" rx="9" ry="6" fill="${fur}"/>
       <ellipse cx="0" cy="0" rx="22" ry="26" fill="${shirt}"/>${extra === 'mom' ? MOM_DRESS(shirt) : ''}<path d="M-12 -18 Q0 -10 12 -18" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/>
       <path d="M-18 -8 Q-34 6 -24 20 M18 -8 Q34 6 24 20" stroke="${shirt}" stroke-width="9" fill="none" stroke-linecap="round"/>
       <circle cx="-24" cy="21" r="5" fill="${fur}"/><circle cx="24" cy="21" r="5" fill="${fur}"/>
-      ${extra === 'tie' ? TIE : ''}${extra === 'mom' ? MOM_BODY : ''}
+      ${extra === 'tie' ? TIE : ''}${extra === 'mom' ? MOM_BODY : ''}${extra === 'courier' ? PARCEL(fur) : ''}
       <g class="umbrella"><path d="M14 18 L4 -86" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/><path d="M-44 -78 Q2 -118 48 -78 Q36 -85 25 -78 Q14 -85 2 -78 Q-10 -85 -21 -78 Q-32 -85 -44 -78Z" fill="#ff5b4a" stroke="#c0392b" stroke-width="2.5" stroke-linejoin="round"/><path d="M2 -78 Q4 -100 2 -112 M-21 -78 Q-14 -98 0 -110 M25 -78 Q18 -98 4 -110" stroke="#c0392b" stroke-width="1.6" fill="none"/></g>
       <g transform="translate(0 -40)">
         <circle cx="-26" cy="0" r="10" fill="${fur}"/><circle cx="-26" cy="0" r="6" fill="${face}"/><circle cx="26" cy="0" r="10" fill="${fur}"/><circle cx="26" cy="0" r="6" fill="${face}"/>
@@ -440,7 +445,7 @@ const Scene = (() => {
         <circle cx="-7" cy="-4" r="3.6" fill="#23313f"/><circle cx="7" cy="-4" r="3.6" fill="#23313f"/><circle cx="-6" cy="-5.5" r="1.2" fill="#fff"/><circle cx="8" cy="-5.5" r="1.2" fill="#fff"/>
         <path d="M-9 10 Q0 21 9 10 Z" fill="#5a2d0c"/><circle cx="-15" cy="6" r="4" fill="#ff9aa2" opacity=".6"/><circle cx="15" cy="6" r="4" fill="#ff9aa2" opacity=".6"/>
         ${SHADES}
-        ${extra === 'bow' ? BOW : ''}${extra === 'mom' ? MOM_LASHES : ''}
+        ${extra === 'bow' ? BOW : ''}${extra === 'mom' ? MOM_LASHES : ''}${extra === 'courier' ? CAP : ''}
         ${hat ? `<path d="M-15 -20 L5 -66 L17 -16Z" fill="${hat}"/><path d="M-9 -32 L13 -28 M-3 -46 L10 -43" stroke="#fff" stroke-width="3"/><circle cx="5" cy="-66" r="5" fill="#ffd23f"/>` : ''}
       </g></g>`;
   // Eclipse glasses (dark lenses), shown only during a solar eclipse
@@ -476,6 +481,9 @@ const Scene = (() => {
   const FRIENDS = { golden: ['#d4a24c', '#f6e2c4'], dark: ['#4a3426', '#d9b38c'], red: ['#b0602e', '#f2d4b5'], grey: ['#8d8f94', '#ece2d6'], tan: ['#c98a5a', '#f6dcc0'],
     // Bobo's family: dad, mom and little sister
     dad: ['#6b4423', '#e3bb94'], mom: ['#a0703f', '#f2d4b5'], sister: ['#b07a44', '#f6dcc0'] };
+  // the delivery van: the box truck, with its driver (grey, in a yellow cap like the one he wears outside) in the cab
+  const VAN = truck.replace(monkeyHead(29, -28, '#a0673a'), monkeyHead(29, -28, FRIENDS.grey[0], 'cab-driver')
+    .replace(/<\/g>$/, '<path d="M-5.6 -.8 C-5.8 -7.6 5.6 -7.6 5.4 -.8Z" fill="#ffb627"/><path d="M3.4 -2 h4.6 q0 1.5 -2.2 1.5 h-2.4Z" fill="#e09b12"/></g>'));
   const backRider = (fur) => `<g class="rider back-rider">
       <ellipse cx="22" cy="-12" rx="5" ry="11.5" fill="none" stroke="#23313f" stroke-width="3.5"/>
       <path d="M22 -12 L15 -40 M8 -42 H23" stroke="#ff5b4a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
@@ -626,7 +634,9 @@ const Scene = (() => {
   <rect x="26" y="362" width="696" height="4" class="pave"/>
   <rect x="26" y="366" width="696" height="11" class="road"/><path d="M30 371.5 H214 M250 371.5 H712" stroke="#fff" stroke-width="1.1" stroke-dasharray="8 7" opacity=".8"/>
   <!-- (it goes on past the shops to the power plant: a driveway up to the plant's door, and a car park for the park) -->
+  <rect x="655" y="336" width="36" height="27" class="pave"/>
   <rect x="661" y="336" width="24" height="31" class="road"/><path d="M673 340 V362" stroke="#fff" stroke-width="1.1" stroke-dasharray="5 5" opacity=".8"/>
+  <path d="M661 336 V366 M685 336 V366" stroke="#b5ad9b" stroke-width="1"/><path d="M655.4 336 V362.4 M690.6 336 V362.4" stroke="#c4bca9" stroke-width=".8"/>
   <rect x="642" y="375" width="70" height="21" class="road"/><path d="M642.5 377 V395.5 H711.5 V377" stroke="#d6dbe0" stroke-width="1" fill="none"/><path d="M677 380 v14" stroke="#fff" stroke-width="1.2" opacity=".85"/>
   <g fill="#fff" opacity=".8" font-size="7" font-weight="900" font-family="Arial, sans-serif" text-anchor="middle"><text x="659.5" y="393">P</text><text x="694.5" y="393">P</text></g>
   <rect x="218" y="330.7" width="28" height="127.3" class="road"/><path d="M232 336 V364 M232 380 V440" stroke="#fff" stroke-width="1.1" stroke-dasharray="7 6" opacity=".8"/>
@@ -750,7 +760,7 @@ const Scene = (() => {
     ${item('boxPile', 400, 436, `<path d="M-13 0 V-17 H13 V0Z" fill="#c98f4f" stroke="#8b5a2b" stroke-width="1.5"/><path d="M-13 -17 L-21 -24 L-12 -22Z M13 -17 L21 -24 L12 -22Z" fill="#d9a36a" stroke="#8b5a2b" stroke-width="1.5"/>
       <circle cx="-6" cy="-18" r="2.2" fill="#fff"/><circle cx="-1" cy="-19.5" r="2.2" fill="#f4f6f8"/><circle cx="5" cy="-18" r="2.2" fill="#fff"/><path d="M-26 0 q4 -6 9 -2 q3 2 6 0" stroke="#dfe5ea" stroke-width="3" fill="none" stroke-linecap="round"/>`)}
   </g>
-  ${item('shadeTrees', 0, 0, `${tree(270, 425, 0.95)}${tree(608, 425, 0.9)}`)}   <!-- (on the grass, not on the bike lane) -->
+  ${item('shadeTrees', 0, 0, `${tree(270, 425, 0.95)}${tree(552, 425, 0.9)}`)}   <!-- (on the grass, not on the bike lane; the second one shades the garden table) -->
   ${item('partyChairs', 0, 0, [462, 482, 528].map((x) => `<g transform="translate(${x} 420)"><rect x="-8" y="-21" width="16" height="3.4" rx="1.5" fill="#8b5a2b"/><path d="M-6.5 -18 V0 M6.5 -18 V0" stroke="#8b5a2b" stroke-width="2.4"/><rect x="-9" y="-3" width="18" height="3.4" rx="1" fill="#a0673a"/></g>`).join(''), 'fade')}
   <g class="garden">
     <path d="M466 420 H544 M472 420 L466 434 M538 420 L544 434 M476 420 V434 M534 420 V434" stroke="#8b5a2b" stroke-width="3.5"/>
@@ -772,9 +782,12 @@ const Scene = (() => {
     <path d="M711 378 V395 M717 378 V395 M721 378 V393 M727 378 V393" stroke="#6b7280" stroke-width="1"/><rect x="709.5" y="394.5" width="9" height="2.4" rx="1" fill="#8b5a2b"/><rect x="719.5" y="392.5" width="9" height="2.4" rx="1" fill="#8b5a2b"/>
   </g>
   <g class="park">
-    <rect x="618" y="392" width="22" height="40" rx="3" fill="#e63946"/><rect x="622" y="397" width="14" height="20" rx="1" fill="#cfefff"/>
-    ${[0, 1, 2].map((r) => `<rect x="624" y="${399 + r * 6}" width="4" height="4" fill="#2f80ed"/><rect x="630" y="${399 + r * 6}" width="4" height="4" fill="#ff6fa8"/>`).join('')}
-    <rect x="625" y="421" width="8" height="4" fill="#23313f"/>
+    <!-- the drinks machine: on the grass behind the pavement, left of the slide (so whoever comes down the slide
+         lands next to it, never on it) -->
+    <ellipse cx="612" cy="424.6" rx="15" ry="2.4" fill="#23313f" opacity=".14"/>
+    <rect x="601" y="384" width="22" height="40" rx="3" fill="#e63946"/><rect x="605" y="389" width="14" height="20" rx="1" fill="#cfefff"/>
+    ${[0, 1, 2].map((r) => `<rect x="607" y="${391 + r * 6}" width="4" height="4" fill="#2f80ed"/><rect x="613" y="${391 + r * 6}" width="4" height="4" fill="#ff6fa8"/>`).join('')}
+    <rect x="608" y="413" width="8" height="4" fill="#23313f"/>
     <path d="M692 432 V414" stroke="#9aa5b1" stroke-width="5"/><path d="M682 414 H702 Q702 420 692 420 Q682 420 682 414Z" fill="#9aa5b1"/><path d="M692 414 Q694 404 699 410" stroke="#7fd3f7" stroke-width="2" fill="none"/>
     ${bush(722, 428, 0.8)}<ellipse cx="760" cy="426" rx="24" ry="4.5" fill="#23313f" opacity=".16"/>${tree(770, 425, 0.85)}
   </g>
@@ -1057,7 +1070,7 @@ const Scene = (() => {
 
   /* Where things are (x, y = where Bobo's feet are) */
   const P = {
-    home: [350, 454], door: [350, 450], seat: [482, 440], friend: [166, 450], friend2: [62, 450], garden: [505, 454], vend: [650, 458], fountain: [676, 458], slide: [673, 446],
+    home: [350, 454], door: [350, 450], seat: [482, 440], friend: [166, 450], friend2: [62, 450], garden: [505, 454], vend: [634, 456], fountain: [676, 458], slide: [673, 446],
     school: [108, 365], shops: [517, 365], thrift: [462, 365], mall: [574, 365], station: [232, 326], pier: [716, 522], bin: [670, 506],
     curb: [350, 458], gapF: [232, 454], gapB: [232, 368], lane: [350, 487],
   };
@@ -1187,9 +1200,9 @@ const Scene = (() => {
       bad: {
         async play(s) {
           await s.go(P.vend); s.chop(); await s.w(600);
-          s.toss(630, 440, 660, 442, bottle(0, 0, 0, 1), 500, () => s.wear('plastic')); await s.w(1100);
+          s.toss(612, 434, 644, 440, bottle(0, 0, 0, 1), 500, () => s.wear('plastic')); await s.w(1100);
           s.wear('plastic', false);
-          s.toss(660, 438, 612, 504, bottle(0, 0, 0, 1.1), 900); await s.w(1100);
+          s.toss(644, 436, 612, 504, bottle(0, 0, 0, 1.1), 900); await s.w(1100);
         },
         apply(s) { s.show('beachTrash'); s.show('seaBottles'); s.seaHurt = true; },
       },
@@ -1212,11 +1225,36 @@ const Scene = (() => {
       },
       bad: {
         async play(s) {
-          const t = s.vehicle('roadFx', truck, -260, LANE_B, 1);
-          t.puff(true);
-          t.vel = 130; await t.drive(330);
-          s.toss(336, 430, 412, 452, BOX, 700, () => s.show('boxClosed')); await s.w(800);
-          const away = t.drive(1150, { stop: false });
+          // the new toy comes from far away: a cargo ship brings it to the harbor, the crane lifts the parcel into a
+          // delivery van, the van drives it over to Bobo's house and the driver carries it to the door
+          s.hide('boats');
+          const ship = s.vehicle('fx', SHIP, 1000, 578, 1, 1.1);
+          const van = s.vehicle('roadFx', VAN, 1120, LANE_A, -1);
+          s.look(748, 30000, 545);
+          const docked = ship.move(784, 578, 3000, 'ease-out');
+          van.vel = 110; const parked = van.drive(712);
+          await docked; await parked;
+          await s.w(300);
+          // (up off the ship to the crane's hook, then over into the back of the van)
+          await s.lift(BOX, [[752, 530], [742, 525, 650, 'ease-out'], [742, 525, 250], [748, 444, 550, 'ease-out'], [752, 450, 250, 'ease-in']]);
+          const sail = (async () => { await ship.move(1100, 578, 2600, 'ease-in'); ship.remove(); s.show('boats'); })();
+          sail.catch(() => {});
+          // the van brings it to Bobo's house (the camera rides along)…
+          van.cam = true; await van.drive(476); van.cam = false;
+          await s.w(s.look(420, 9000, 456));
+          // …the driver gets out with it, puts it down in front of the door, waves and drives off
+          const cab = van.g.querySelector('.cab-driver');
+          const d = s.buddy('grey', '#2f80ed', [432, 459], null, 'courier');
+          if (cab) { cab.style.transition = 'opacity .4s'; cab.style.opacity = '0'; }
+          d.appear(); await s.w(300);
+          await d.go([400, 456]);
+          d.chop(); await s.w(380);
+          d.g.querySelector('.parcel').style.opacity = '0'; s.putDown('boxClosed');
+          await d.walk(414, 457, 450, 'ease-out'); s.jump(); d.jump(); await s.w(900);
+          await d.go([432, 459]); d.fade(false); if (cab) cab.style.opacity = '1';
+          await s.w(450); d.remove();
+          const away = van.drive(-400, { stop: false });
+          s.jump(); await s.w(1200);   // (bye! and the van is past before Bobo goes to the box)
           // Bobo unpacks it…
           await s.go([392, 456]); s.chop(); await s.w(900);
           s.hide('boxClosed'); s.show('boxPile'); s.hide('toyBroken');
@@ -1224,7 +1262,7 @@ const Scene = (() => {
           s.toss(412, 432, 384, 454, TOY, 650, () => { s.show('toyNew'); s.sparkle(384, 440); });
           await s.w(700); s.line('thanksMom'); await s.w(1800);   // (mom ordered it online)
           await s.go(P.home); await s.w(300);
-          await away; t.remove();
+          await away; van.remove();
         },
         apply(s) { s.hide('boxClosed'); s.show('boxPile'); },
       },
@@ -1959,6 +1997,12 @@ const Scene = (() => {
       away: null,
       buddies,
       show(k) { const el = q(k); if (el) el.classList.remove('hide'); updateGlows(); },
+      // there right away, without growing or fading in (when someone puts it down where it was in their hands)
+      putDown(k) {
+        const el = q(k); if (!el) return;
+        el.style.transition = 'none'; el.classList.remove('hide'); void el.getBoundingClientRect(); el.style.transition = '';
+        updateGlows();
+      },
       hide(k) { const el = q(k); if (el) el.classList.add('hide'); updateGlows(); },
       flash(k, ms) { s.show(k); setTimeout(() => s.hide(k), ms); },
       wear(what, on = true) {
@@ -1975,15 +2019,15 @@ const Scene = (() => {
       // The camera looks at something for a moment, gliding over calmly (never a jump), and says how long that
       // takes (ms). hold: Bobo's words don't bring it back before then. When Bobo fits on the screen too, it shows
       // both (on a phone Bobo stays in the picture whenever he can).
-      look(x, hold = 0) {
+      look(x, hold = 0, y = camFocusY) {   // (y: how high or low it looks, like Bobo's feet; e.g. lower for the sea)
         lookHold = performance.now() + hold;
         const W = vb[2];
         if (!follow || W >= 800) return 0;
         if (!walker.classList.contains('inside') && Math.abs(x - walkPos[0]) < W * 0.6) x = (x + walkPos[0]) / 2;
-        const far = Math.abs(clamp(x - W / 2, 0, 800 - W) - camLeft);
+        const far = Math.max(Math.abs(clamp(x - W / 2, 0, 800 - W) - camLeft), Math.abs(y - camFocusY));
         if (far < 3) return 0;
         const ms = clamp(far * 5, 1000, 2400);
-        camTo(x, ms, camFocusY, true);
+        camTo(x, ms, y, true);
         return ms;
       },
       // …and back to Bobo (only if he isn't in the picture already); says how long that takes
@@ -2542,6 +2586,22 @@ const Scene = (() => {
         const homes = { golden: P.friend, red: P.friend2 };
         b.free = true; b.keep = true;
         (async () => { await b.go(homes[b.kind] || P.friend); await b.enter(); })().catch(() => {});
+      },
+      /* something the crane lifts: it goes from point to point without spinning (path: [x, y] to start, then
+         [x, y, ms, ease] for each stretch), and at the end it fades out where it is (into the van, say) */
+      async lift(inner, [[x0, y0], ...path]) {
+        const g = document.createElementNS(NS, 'g');
+        g.innerHTML = inner;
+        q('fxTop').appendChild(g);
+        const at = (x, y) => { g.style.transform = `translate(${x}px, ${y}px)`; };
+        g.style.transition = 'none'; at(x0, y0); void g.getBoundingClientRect();
+        try {
+          for (const [x, y, ms, ease = 'ease-in-out'] of path) {
+            g.style.transition = `transform ${ms}ms ${ease}, opacity .35s`; at(x, y);
+            await s.w(ms);
+          }
+          g.style.opacity = '0'; await s.w(350);
+        } finally { g.remove(); }
       },
       /* throw something in an arc from (x1,y1) to (x2,y2) */
       toss(x1, y1, x2, y2, inner, ms = 800, after = null) {
