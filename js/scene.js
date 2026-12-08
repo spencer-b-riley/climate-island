@@ -373,6 +373,76 @@ const Scene = (() => {
       <path d="M${cx} ${(wy - wr).toFixed(1)} V${(wy + wr).toFixed(1)} M${cx - wr} ${wy.toFixed(1)} H${cx + wr}" stroke="#fff" stroke-width="1.2"/>
       <circle cx="${cx}" cy="${wy.toFixed(1)}" r="${wr.toFixed(1)}" fill="none" stroke="#fff" stroke-width="1.5"/>`;
   };
+  /* The walls, windows and doors in as much detail as the roofs (see roofDetail).
+     wallDetail: weatherboards (houses), bricks (the school, the thrift store), panels (the mall) or ribbed metal
+     (the power plant), with the roof's shadow along the top, a darker base along the bottom and light corner trims.
+     (x, y, w, h: the wall; eave: how far down the shadow under the roof reaches) */
+  const wallDetail = (x, y, w, h, dark, kind = 'boards', eave = 3) => {
+    let lines = '', joints = '';
+    const top = y + eave, base = y + h - 4;
+    if (kind === 'boards') for (let yy = top + 3.4; yy < base - 1; yy += 4.2) lines += `M${x + 2} ${yy.toFixed(1)} H${x + w - 2} `;
+    if (kind === 'bricks') {
+      for (let yy = top + 3.6, k = 0; yy < base - 0.5; yy += 3.6, k++) {
+        lines += `M${x + 2} ${yy.toFixed(1)} H${x + w - 2} `;
+        for (let xx = x + 4 + (k % 2 ? 4.5 : 0); xx < x + w - 3; xx += 9) joints += `M${xx.toFixed(1)} ${(yy - 3.6).toFixed(1)} V${yy.toFixed(1)} `;
+      }
+    }
+    if (kind === 'panels') {
+      for (let xx = x + 20; xx < x + w - 4; xx += 20) lines += `M${xx} ${top} V${base} `;
+      lines += `M${x + 2} ${(top + (base - top) * 0.42).toFixed(1)} H${x + w - 2} `;
+    }
+    if (kind === 'metal') for (let xx = x + 4; xx < x + w - 2; xx += 4) lines += `M${xx} ${top} V${base} `;
+    return `<path d="${lines}" stroke="${dark}" stroke-width="${kind === 'metal' ? 1 : 0.8}" opacity="${kind === 'panels' ? 0.45 : 0.3}" fill="none"/>
+      ${joints ? `<path d="${joints}" stroke="${dark}" stroke-width=".7" opacity=".25" fill="none"/>` : ''}
+      <rect x="${x}" y="${y}" width="${w}" height="${eave}" fill="#000" opacity=".12"/>
+      <rect x="${x}" y="${base}" width="${w}" height="4" fill="${dark}" opacity=".45"/><path d="M${x} ${base} H${x + w}" stroke="#fff" stroke-width=".8" opacity=".35"/>
+      <path d="M${x + 1} ${top} V${base} M${x + w - 1} ${top} V${base}" stroke="#fff" stroke-width="2" opacity=".3"/>`;
+  };
+  // around each window: a white frame, a lintel above, a sill below and a soft reflection on the glass
+  const winDetail = (wins, frame = '#fff') => wins.map(([x, y, w, h]) => `<rect x="${x - 2.6}" y="${y - 4}" width="${w + 5.2}" height="2" rx=".6" fill="#000" opacity=".14"/>
+      <rect x="${x - 0.9}" y="${y - 0.9}" width="${w + 1.8}" height="${h + 1.8}" rx="1.6" fill="none" stroke="${frame}" stroke-width="1.5"/>
+      <rect x="${x - 2.6}" y="${y + h + 0.7}" width="${w + 5.2}" height="2.2" rx=".6" fill="#f4f1ea"/><path d="M${x - 2.2} ${y + h + 3.2} H${x + w + 2.2}" stroke="#000" stroke-width=".8" opacity=".16"/>
+      <path d="M${x + 1.8} ${(y + h * 0.62).toFixed(1)} L${(x + w * 0.42).toFixed(1)} ${y + 1.8}" stroke="#fff" stroke-width="1.6" opacity=".32" stroke-linecap="round"/>`).join('');
+  // a front door: a trim round it, two raised panels (or glass, for a shop), a little window at the top, a brass
+  // knob and a stone step (shop: a glass door with a handle)
+  const doorDetail = (x, y, w, h, c, dark, shop = false) => {
+    const ix = x + 2.6, iw = w - 5.2, gh = shop ? h * 0.55 : 4.6, py = y + gh + 4.6, ph = (y + h - 3 - py - 2) / 2;
+    return `<rect x="${x - 2}" y="${y - 2}" width="${w + 4}" height="${h + 2}" rx="1.6" fill="#f4f1ea"/><rect x="${x - 2}" y="${y - 2}" width="${w + 4}" height="${h + 2}" rx="1.6" fill="none" stroke="#000" stroke-width=".6" opacity=".15"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="${c}"/>
+      <rect x="${ix}" y="${y + 2.6}" width="${iw}" height="${gh}" rx="1" fill="#cfefff" stroke="${dark}" stroke-width=".9"/>
+      <path d="M${ix + 1.4} ${y + 2.6 + gh * 0.7} L${ix + iw * 0.45} ${y + 4}" stroke="#fff" stroke-width="1.2" opacity=".5" stroke-linecap="round"/>
+      ${shop ? `<path d="M${x + w - 4} ${y + h * 0.66} v4" stroke="#e8edf2" stroke-width="1.6" stroke-linecap="round"/>`
+    : `<rect x="${ix}" y="${py.toFixed(1)}" width="${iw}" height="${ph.toFixed(1)}" rx=".8" fill="none" stroke="${dark}" stroke-width="1"/>
+      <rect x="${ix}" y="${(py + ph + 2).toFixed(1)}" width="${iw}" height="${ph.toFixed(1)}" rx=".8" fill="none" stroke="${dark}" stroke-width="1"/>
+      <circle cx="${x + w - 3.4}" cy="${(y + h * 0.56).toFixed(1)}" r="1.5" fill="#ffd23f" stroke="#c99a12" stroke-width=".6"/>`}
+      <rect x="${x - 4}" y="${y + h - 0.4}" width="${w + 8}" height="2.8" rx="1" fill="#c9c2b0"/><path d="M${x - 4} ${y + h + 2.2} H${x + w + 4}" stroke="#000" stroke-width=".7" opacity=".18"/>`;
+  };
+  // a double door with glass panes and push bars (the school, the mall)
+  const doubleDoor = (x, y, w, h, c, dark) => `<rect x="${x - 2}" y="${y - 2}" width="${w + 4}" height="${h + 2}" rx="1.5" fill="#f4f1ea"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>
+      <rect x="${x + 2}" y="${y + 2.5}" width="${w / 2 - 3.5}" height="${(h * 0.48).toFixed(1)}" rx=".8" fill="#cfefff"/><rect x="${x + w / 2 + 1.5}" y="${y + 2.5}" width="${w / 2 - 3.5}" height="${(h * 0.48).toFixed(1)}" rx=".8" fill="#cfefff"/>
+      <path d="M${x + 3} ${(y + h * 0.4).toFixed(1)} L${x + w / 2 - 3} ${y + 4} M${x + w / 2 + 2.5} ${(y + h * 0.4).toFixed(1)} L${x + w - 3} ${y + 4}" stroke="#fff" stroke-width="1.1" opacity=".5"/>
+      <path d="M${x + w / 2} ${y} V${y + h}" stroke="${dark}" stroke-width="1.6"/>
+      <path d="M${x + w / 2 - 5} ${(y + h * 0.64).toFixed(1)} h3.4 M${x + w / 2 + 1.6} ${(y + h * 0.64).toFixed(1)} h3.4" stroke="#e8edf2" stroke-width="1.5" stroke-linecap="round"/>
+      <rect x="${x - 4}" y="${y + h - 0.4}" width="${w + 8}" height="2.8" rx="1" fill="#c9c2b0"/>`;
+  // a tall building's windows: a thin frame round each one and a sill under it (xs: the columns; rows from y0, step apart)
+  const towerWins = (xs, y0, step, n, w, h) => {
+    let fr = '', sills = '';
+    for (let r = 0; r < n; r++) xs.forEach((x) => {
+      const y = y0 + r * step;
+      fr += `M${x - 0.5} ${y - 0.5} h${w + 1} v${h + 1} h${-(w + 1)}Z `;
+      sills += `M${x - 1.2} ${y + h + 1} h${w + 2.4} `;
+    });
+    return `<path d="${fr}" stroke="#fff" stroke-width=".9" opacity=".75" fill="none"/><path d="${sills}" stroke="#fff" stroke-width="1.3" opacity=".6"/>`;
+  };
+  // a tall building's floors: a line between each floor, a light edge at the top and the shady right side
+  const towerDetail = (x, y, w, h, y0, step, n, dark) => {
+    let floors = '';
+    for (let k = 1; k <= n; k++) floors += `M${x + 2} ${(y0 + k * step - 3).toFixed(1)} H${x + w - 2} `;
+    return `<rect x="${x + w * 0.74}" y="${y}" width="${(w * 0.26).toFixed(1)}" height="${h}" fill="#000" opacity=".07"/>
+      <path d="${floors}" stroke="${dark}" stroke-width=".8" opacity=".35" fill="none"/>
+      <path d="M${x} ${y + 0.6} H${x + w}" stroke="#fff" stroke-width="1.2" opacity=".45"/>`;
+  };
   // little rocks and pebbles on the beach (always in the same spots: a fixed pseudo-random sequence)
   const PEBBLES = (() => {
     let seed = 7;
@@ -573,16 +643,16 @@ const Scene = (() => {
   <!-- lightning behind the skyscrapers (the buildings hide the bottom of it, so it looks far away) -->
   <g data-k="boltsMid"></g>
   <!-- far back: skyscrapers and the power plant -->
-  <g class="towers">
+  <g class="towers" data-bake="towers">
 <rect x="282" y="312" width="198" height="5" rx="2.5" fill="#23313f" opacity=".16"/>
-    <rect x="286" y="190" width="40" height="124" fill="#8fb3d9"/><rect x="286" y="190" width="40" height="8" fill="#6f93b9"/>
-    ${[0, 1, 2, 3, 4, 5, 6, 7].map((r) => `<rect class="win${(r * 3 + 2) % 5 < 2 ? ' unlit' : ''}" x="292" y="${204 + r * 13}" width="10" height="7"/><rect class="win${(r * 3 + 4) % 5 < 2 ? ' unlit' : ''}" x="310" y="${204 + r * 13}" width="10" height="7"/>`).join('')}
-    <rect x="332" y="140" width="52" height="174" fill="#f2c94c"/><path d="M332 140 L358 118 L384 140Z" fill="#e0a92f"/><path d="M358 118 V100" stroke="#e0a92f" stroke-width="3"/>
-    ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((r) => `<rect class="win${(r * 3 + 6) % 5 < 2 ? ' unlit' : ''}" x="339" y="${152 + r * 14}" width="10" height="8"/><rect class="win${(r * 3 + 8) % 5 < 2 ? ' unlit' : ''}" x="353" y="${152 + r * 14}" width="10" height="8"/><rect class="win${(r * 3 + 10) % 5 < 2 ? ' unlit' : ''}" x="367" y="${152 + r * 14}" width="10" height="8"/>`).join('')}
-    <rect x="390" y="172" width="46" height="142" fill="#ff9f80"/><rect x="390" y="172" width="46" height="6" fill="#e9805e"/>
-    ${[0, 1, 2, 3, 4, 5, 6, 7, 8].map((r) => `<rect class="win${(r * 3 + 12) % 5 < 2 ? ' unlit' : ''}" x="397" y="${186 + r * 14}" width="12" height="8"/><rect class="win${(r * 3 + 14) % 5 < 2 ? ' unlit' : ''}" x="417" y="${186 + r * 14}" width="12" height="8"/>`).join('')}
-    <rect x="442" y="222" width="34" height="92" fill="#9fd8c9"/>
-    ${[0, 1, 2, 3, 4, 5].map((r) => `<rect class="win${(r * 3 + 16) % 5 < 2 ? ' unlit' : ''}" x="448" y="${232 + r * 13}" width="9" height="7"/><rect class="win${(r * 3 + 18) % 5 < 2 ? ' unlit' : ''}" x="462" y="${232 + r * 13}" width="9" height="7"/>`).join('')}
+    <rect x="286" y="190" width="40" height="124" fill="#8fb3d9"/><rect x="286" y="190" width="40" height="8" fill="#6f93b9"/>${towerDetail(286, 190, 40, 124, 204, 13, 7, '#6f93b9')}
+    ${[0, 1, 2, 3, 4, 5, 6, 7].map((r) => `<rect class="win${(r * 3 + 2) % 5 < 2 ? ' unlit' : ''}" x="292" y="${204 + r * 13}" width="10" height="7"/><rect class="win${(r * 3 + 4) % 5 < 2 ? ' unlit' : ''}" x="310" y="${204 + r * 13}" width="10" height="7"/>`).join('')}${towerWins([292, 310], 204, 13, 8, 10, 7)}
+    <rect x="332" y="140" width="52" height="174" fill="#f2c94c"/>${towerDetail(332, 140, 52, 174, 152, 14, 10, '#c9a02f')}<path d="M332 140 L358 118 L384 140Z" fill="#e0a92f"/><path d="M358 118 V100" stroke="#e0a92f" stroke-width="3"/>
+    ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((r) => `<rect class="win${(r * 3 + 6) % 5 < 2 ? ' unlit' : ''}" x="339" y="${152 + r * 14}" width="10" height="8"/><rect class="win${(r * 3 + 8) % 5 < 2 ? ' unlit' : ''}" x="353" y="${152 + r * 14}" width="10" height="8"/><rect class="win${(r * 3 + 10) % 5 < 2 ? ' unlit' : ''}" x="367" y="${152 + r * 14}" width="10" height="8"/>`).join('')}${towerWins([339, 353, 367], 152, 14, 11, 10, 8)}
+    <rect x="390" y="172" width="46" height="142" fill="#ff9f80"/><rect x="390" y="172" width="46" height="6" fill="#e9805e"/>${towerDetail(390, 172, 46, 142, 186, 14, 8, '#d9704e')}
+    ${[0, 1, 2, 3, 4, 5, 6, 7, 8].map((r) => `<rect class="win${(r * 3 + 12) % 5 < 2 ? ' unlit' : ''}" x="397" y="${186 + r * 14}" width="12" height="8"/><rect class="win${(r * 3 + 14) % 5 < 2 ? ' unlit' : ''}" x="417" y="${186 + r * 14}" width="12" height="8"/>`).join('')}${towerWins([397, 417], 186, 14, 9, 12, 8)}
+    <rect x="442" y="222" width="34" height="92" fill="#9fd8c9"/>${towerDetail(442, 222, 34, 92, 232, 13, 5, '#6fb8a5')}
+    ${[0, 1, 2, 3, 4, 5].map((r) => `<rect class="win${(r * 3 + 16) % 5 < 2 ? ' unlit' : ''}" x="448" y="${232 + r * 13}" width="9" height="7"/><rect class="win${(r * 3 + 18) % 5 < 2 ? ' unlit' : ''}" x="462" y="${232 + r * 13}" width="9" height="7"/>`).join('')}${towerWins([448, 462], 232, 13, 6, 9, 7)}
     ${item('solarTowers', 0, 0, `<g transform="translate(334 132) scale(.5)">${solar(14, 6)}</g><g transform="translate(392 164)">${solar(9, 4)}</g>`, 'fade')}
   </g>
   <!-- the railway (behind the power plant and the power line: they stand closer to us) -->
@@ -594,7 +664,7 @@ const Scene = (() => {
   <g class="powerline"><path d="M490 262 V318 M560 262 V318 M626 262 V318" stroke="#6b5a4a" stroke-width="3"/><path d="M484 262 H632 M484 262 L490 256 L496 262" stroke="#6b5a4a" stroke-width="2" fill="none"/>
     <path d="M478 266 Q522 274 560 266 Q596 274 653 266" stroke="#3a3f47" stroke-width="1.6" fill="none"/>
     <g data-k="energy" class="energy">${[0, 1, 2, 3].map((k) => `<circle cx="652" cy="268" r="3.4" style="animation-delay:${-k * 0.75}s"/>`).join('')}</g></g>
-  <g class="plant">
+  <g class="plant" data-bake="plant">
     <g data-k="plantSmoke" class="plant-smoke">
       <g data-k="ps1" class="fade">${puffs(744, 214, 4, 9, '#9aa3ad', 5)}</g>
       <g data-k="ps2" class="fade hide">${puffs(744, 214, 4, 14, '#7f8893', 4.4)}</g>
@@ -603,8 +673,10 @@ const Scene = (() => {
     </g>
     ${item('plantBurst', 0, 0, puffs(744, 214, 6, 24, '#4b525c', 2.2), 'fade')}
 <rect x="640" y="338" width="124" height="6" rx="3.0" fill="#23313f" opacity=".16"/><rect x="643" y="331" width="118" height="8" rx="2" fill="#c9c2b0"/><path d="M643 331 H761" stroke="#fff" stroke-width="1.5" opacity=".6"/>
-    <rect x="650" y="276" width="86" height="58" rx="3" fill="#a9b2bc"/><rect x="650" y="270" width="86" height="8" fill="#8a939d"/>
-    <path d="M660 300 h24 v34 h-24Z" fill="#7d8691"/><rect class="win" x="694" y="288" width="12" height="10"/><rect class="win" x="712" y="288" width="12" height="10"/>
+    <rect x="650" y="276" width="86" height="58" rx="3" fill="#a9b2bc"/>${wallDetail(650, 276, 86, 58, '#8a939d', 'metal', 4)}<rect x="650" y="270" width="86" height="8" fill="#8a939d"/>
+    <rect x="658" y="298" width="28" height="36" rx="1" fill="#5b636d"/><path d="M660 300 h24 v34 h-24Z" fill="#7d8691"/>
+    <path d="${[0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => `M660 ${303.5 + k * 3.5} H684`).join(' ')}" stroke="#5b636d" stroke-width=".9" opacity=".7"/><rect x="668" y="330" width="8" height="2" rx="1" fill="#4a5563"/>
+    <rect class="win" x="694" y="288" width="12" height="10"/><rect class="win" x="712" y="288" width="12" height="10"/>${winDetail([[694, 288, 12, 10], [712, 288, 12, 10]], '#e8edf2')}
     <path d="M734 334 L738 216 L750 216 L754 334Z" fill="#f4f6f8"/><path d="M737 236 h14 M736 260 h16 M735 284 h18" stroke="#e63946" stroke-width="9"/>
     <path d="M668 288 l6 -9 l-2 6 h6 l-7 10 l2 -7Z" fill="#ffd23f"/>
     <!-- where the power line goes in: a transformer box on the roof, with the wire on its insulator -->
@@ -613,7 +685,7 @@ const Scene = (() => {
     <path d="M664 268 l2 -4 l-1 2.6 h2.4 l-2.6 4 l.8 -2.8Z" fill="#ffd23f"/>
   </g>
 
-  <g class="station closed">
+  <g class="station closed" data-bake="station">
 <rect x="186" y="329" width="94" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="188" y="321" width="90" height="9" fill="#c9c2b0"/><path d="M188 321 H278" stroke="#fff" stroke-width="2" opacity=".6"/>
     <rect x="188" y="327.6" width="90" height="2.6" fill="#9a9284"/><rect x="188" y="321" width="90" height="9.2" fill="none" stroke="#7e766a" stroke-width="1"/>
     <path d="M190.5 323.6 H275.5" stroke="#ffd23f" stroke-width="1.1" stroke-dasharray="3 2"/>
@@ -665,31 +737,34 @@ const Scene = (() => {
   ${item('veggieGarden', 0, 0, `<rect x="379" y="345" width="31" height="7.5" rx="2.5" fill="#8b5a2b"/><path d="M381 347.5 H408" stroke="#6b4423" stroke-width="1.2" opacity=".6"/>${[385, 394.5, 404].map((x, k) =>
     `<g transform="translate(${x} 346)"><path d="M0 0 q-6 -8 -2 -14 M0 0 q6 -8 2 -14 M0 0 V-12" stroke="#3d9a2e" stroke-width="2.4" fill="none"/>${k % 2 ? '<circle cx="0" cy="-2" r="3" fill="#ff8c42"/>' : '<circle cx="0" cy="-6" r="5" fill="#7fe06a"/>'}</g>`).join('')}
       ${bee(392, 324, 0)}`)}
-  <g class="school closed">
-<rect x="36" y="361" width="144" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="40" y="312" width="136" height="50" fill="#ffcf5a"/><rect x="36" y="306" width="144" height="7" rx="2" fill="#c98f4f"/>
+  <g class="school closed" data-bake="school">
+<rect x="36" y="361" width="144" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="40" y="312" width="136" height="50" fill="#ffcf5a"/>${wallDetail(40, 312, 136, 50, '#d99a2b', 'bricks', 4)}<rect x="36" y="306" width="144" height="7" rx="2" fill="#c98f4f"/>
     <path d="M90 306 V290 L108 276 L126 290 V306Z" fill="#ffcf5a" stroke="#c98f4f" stroke-width="3"/><circle cx="108" cy="292" r="7" fill="#fff" stroke="#23313f" stroke-width="1.5"/>
     <path data-k="clockH" class="clock-hand" d="M108 292 V288.6" stroke="#23313f" stroke-width="1.6" stroke-linecap="round"/><path data-k="clockM" class="clock-hand" d="M108 292 V286.6" stroke="#23313f" stroke-width="1.1" stroke-linecap="round"/><circle cx="108" cy="292" r="1" fill="#23313f"/>
     ${[50, 70, 136, 156].map((x) => `<rect class="win" x="${x}" y="320" width="13" height="12" rx="1"/><rect class="win" x="${x}" y="337" width="13" height="11" rx="1"/>`).join('')}
-    <rect x="98" y="336" width="20" height="26" fill="#2f80ed"/><path d="M108 336 V362" stroke="#1d5fae" stroke-width="2"/>
+    ${winDetail([50, 70, 136, 156].flatMap((x) => [[x, 320, 13, 12], [x, 337, 13, 11]]))}
+    ${doubleDoor(98, 336, 20, 26, '#2f80ed', '#1d5fae')}
     <text x="108" y="328" text-anchor="middle" font-size="9" font-weight="900" fill="#c0392b">A B C</text>
     <path d="M108 276 V264" stroke="#9aa5b1" stroke-width="2"/><path d="M109 264 l12 4 l-12 4Z" fill="#ff6fa8" class="flag"/>
     ${item('solarSchool', 46, 296, solar(10, 3), 'fade')}
     ${item('swapBox', 74, 362, `<rect x="-12" y="-14" width="24" height="14" rx="2" fill="#c98f4f" stroke="#8b5a2b" stroke-width="1.5"/><circle cx="-5" cy="-17" r="4" fill="#ff5b4a"/><rect x="0" y="-22" width="8" height="8" fill="#2f80ed"/><path d="M-9 -7 h18" stroke="#fff" stroke-width="2"/>`)}
   </g>
-  <g class="thrift closed">
-<rect x="420" y="361" width="84" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="424" y="324" width="76" height="38" fill="#b388ff"/><rect x="420" y="308" width="84" height="15" rx="3" fill="#7e57c2"/>
+  <g class="thrift closed" data-bake="thrift">
+<rect x="420" y="361" width="84" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="424" y="324" width="76" height="38" fill="#b388ff"/>${wallDetail(424, 324, 76, 38, '#8a5fd8', 'bricks', 10)}<rect x="420" y="308" width="84" height="15" rx="3" fill="#7e57c2"/>
     <path d="M462 315.5 V313.6 q0 -2.4 2.3 -2.4 q2.1 0 2.1 2" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round"/>
     <path d="M462 315.5 L450.5 320.5 H473.5Z" stroke="#fff" stroke-width="1.9" fill="none" stroke-linejoin="round"/>
     ${[0, 1, 2, 3, 4, 5, 6].map((k) => `<path d="M${420 + k * 12} 323 h12 v6 q-6 5 -12 0Z" fill="${k % 2 ? '#fff' : '#ff6fa8'}"/>`).join('')}
     <rect class="win" x="430" y="336" width="20" height="18" rx="2"/><path d="M434 340 l3 -2 h6 l3 2 l-2 3 v8 h-8 v-8Z" fill="#2fb35a"/>
-    <rect x="455" y="338" width="16" height="24" fill="#5e35b1"/><rect class="win" x="476" y="336" width="18" height="18" rx="2"/>
+    <rect class="win" x="476" y="336" width="18" height="18" rx="2"/>${winDetail([[430, 336, 20, 18], [476, 336, 18, 18]], '#5e35b1')}
+    ${doorDetail(455, 338, 16, 24, '#5e35b1', '#4527a0', true)}
     ${item('clothesRack', 505, 362, `<path d="M-14 0 V-24 H14 V0" stroke="#6b5a4a" stroke-width="2" fill="none"/><path d="M-11 -24 l-2 4 v12 h8 v-12 l-2 -4Z" fill="#ff6fa8"/><path d="M-1 -24 l-2 4 v12 h8 v-12 l-2 -4Z" fill="#ffd23f"/><path d="M8 -24 l-2 4 v12 h7 v-12 l-2 -4Z" fill="#2f80ed"/>`)}
   </g>
-  <g class="mall closed">
-<rect x="510" y="361" width="128" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="514" y="300" width="120" height="62" fill="#8fb3d9"/><rect x="510" y="294" width="128" height="8" rx="2" fill="#6f93b9"/>
+  <g class="mall closed" data-bake="mall">
+<rect x="510" y="361" width="128" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="514" y="300" width="120" height="62" fill="#8fb3d9"/>${wallDetail(514, 300, 120, 62, '#6f93b9', 'panels', 4)}<rect x="510" y="294" width="128" height="8" rx="2" fill="#6f93b9"/>
     <rect x="548" y="304" width="52" height="15" rx="4" fill="#ff5b4a"/><path d="M566 309 h16 l-2 8 h-12Z M569 309 q5 -7 10 0" fill="none" stroke="#fff" stroke-width="2"/>
     ${[520, 538, 600, 618].map((x) => `<rect class="win" x="${x}" y="324" width="12" height="14" rx="1"/>`).join('')}
-    <rect x="560" y="330" width="28" height="32" fill="#cfefff" stroke="#6f93b9" stroke-width="2"/><path d="M574 330 V362" stroke="#6f93b9" stroke-width="2"/>
+    ${winDetail([520, 538, 600, 618].map((x) => [x, 324, 12, 14]))}
+    ${doubleDoor(560, 330, 28, 32, '#b9d4ee', '#5f83a9')}
     <text x="609" y="347" font-size="9" font-weight="900" fill="#fff">SALE</text>
   </g>
   <!-- (the shop's bike rack stands on the pavement in front of the shop, so it's drawn after it) -->
@@ -727,22 +802,23 @@ const Scene = (() => {
   <path d="M221 428 v8 M226 428 v8 M231 428 v8 M236 428 v8 M241 428 v8" stroke="#fff" stroke-width="3" opacity=".85"/>
   ${item('parkedCar', 434, 422, `<g transform="scale(.94)">${carRear('#e63946')}</g>`, 'fade', false)}
   <!-- a second friend's house, on the far left -->
-  <g class="friend-house">
-<rect x="26" y="425" width="72" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="30" y="392" width="64" height="34" fill="#bde3a0"/><path d="M22 394 L62 362 L102 394Z" fill="#3fa08f"/>${roofDetail(22, 102, 362, 394, '#2b7a6c')}
-    <rect class="win" x="37" y="401" width="15" height="12" rx="1"/><rect class="win" x="74" y="401" width="14" height="12" rx="1"/>${winFrames([[37, 401, 15, 12], [74, 401, 14, 12]])}<rect x="56" y="404" width="12" height="22" fill="#8b5a2b"/>
+  <g class="friend-house" data-bake="house1">
+<rect x="26" y="425" width="72" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="30" y="392" width="64" height="34" fill="#bde3a0"/>${wallDetail(30, 392, 64, 34, '#86b968', 'boards', 5)}<path d="M22 394 L62 362 L102 394Z" fill="#3fa08f"/>${roofDetail(22, 102, 362, 394, '#2b7a6c')}
+    <rect class="win" x="37" y="401" width="15" height="12" rx="1"/><rect class="win" x="74" y="401" width="14" height="12" rx="1"/>${winDetail([[37, 401, 15, 12], [74, 401, 14, 12]])}${winFrames([[37, 401, 15, 12], [74, 401, 14, 12]])}${doorDetail(56, 404, 12, 22, '#8b5a2b', '#6b4423')}
   </g>
-  <g class="friend-house">
-<rect x="128" y="425" width="76" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="132" y="388" width="68" height="38" fill="#ffb3c7"/><path d="M124 390 L166 356 L208 390Z" fill="#c94f6d"/>${roofDetail(124, 208, 356, 390, '#9e3a54')}
-    <rect class="win" x="139" y="398" width="16" height="13" rx="1"/><rect class="win" x="178" y="398" width="15" height="13" rx="1"/>${winFrames([[139, 398, 16, 13], [178, 398, 15, 13]])}<rect x="160" y="402" width="13" height="24" fill="#8b5a2b"/>
+  <g class="friend-house" data-bake="house2">
+<rect x="128" y="425" width="76" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="132" y="388" width="68" height="38" fill="#ffb3c7"/>${wallDetail(132, 388, 68, 38, '#e0849e', 'boards', 5)}<path d="M124 390 L166 356 L208 390Z" fill="#c94f6d"/>${roofDetail(124, 208, 356, 390, '#9e3a54')}
+    <rect class="win" x="139" y="398" width="16" height="13" rx="1"/><rect class="win" x="178" y="398" width="15" height="13" rx="1"/>${winDetail([[139, 398, 16, 13], [178, 398, 15, 13]])}${winFrames([[139, 398, 16, 13], [178, 398, 15, 13]])}${doorDetail(160, 402, 13, 24, '#8b5a2b', '#6b4423')}
   </g>
   ${lamp(212, 432, true)}
-  <g data-k="boboHouse" class="bobo-house">
-<rect x="286" y="425" width="128" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="290" y="374" width="120" height="52" fill="#7fd3f7"/><path d="M290 374 H410" stroke="#5fb3d7" stroke-width="3"/>
+  <g data-k="boboHouse" class="bobo-house" data-bake="boboHouse">
+<rect x="286" y="425" width="128" height="5" rx="2.5" fill="#23313f" opacity=".16"/><rect x="290" y="374" width="120" height="52" fill="#7fd3f7"/>${wallDetail(290, 374, 120, 52, '#4fa9d0', 'boards', 6)}<path d="M290 374 H410" stroke="#5fb3d7" stroke-width="3"/>
     <rect x="386" y="340" width="13" height="26" fill="#c0392b"/>
     <path d="M280 377 L350 334 L420 377Z" fill="#ff8c42"/>${roofDetail(280, 420, 334, 377, '#d4601f')}<path d="M280 377 L350 334 L420 377" stroke="#e06b28" stroke-width="3" fill="none"/>
     ${item('houseSmoke', 0, 0, puffs(392, 334, 4, 9, '#8a8f98', 4), 'fade')}
     <rect class="win hw" x="300" y="386" width="28" height="20" rx="2"/><rect class="win hw" x="372" y="386" width="28" height="20" rx="2"/>
     ${item('houseLit', 0, 0, `<rect x="300" y="386" width="28" height="20" rx="2" fill="#ffe27a"/><rect x="372" y="386" width="28" height="20" rx="2" fill="#ffe27a"/>`, 'fade')}
+    ${winDetail([[300, 386, 28, 20], [372, 386, 28, 20]])}
     <path d="M314 386 V406 M300 396 H328 M386 386 V406 M372 396 H400" stroke="#fff" stroke-width="2"/>
     ${item('tv', 0, 0, `<rect x="303" y="390" width="14" height="9" rx="1" fill="#6fd0ff" class="tv-flicker"/>`, 'fade')}
     <!-- TV time: a little clock above the TV window; its hands go round once (an hour of TV) while Bobo is inside.
@@ -751,7 +827,7 @@ const Scene = (() => {
       <path d="M0 -9.4 V-7.4 M9.4 0 H7.4 M0 9.4 V7.4 M-9.4 0 H-7.4" stroke="#23313f" stroke-width="1.7" stroke-linecap="round"/>
       <path class="tvc-h" d="M0 0 L4.5 2.6" stroke="#23313f" stroke-width="2.4" stroke-linecap="round"/>
       <path class="tvc-m" d="M0 0 V-8.4" stroke="#e63946" stroke-width="1.8" stroke-linecap="round"/><circle r="1.7" fill="#23313f"/>`, 'pop tv-clock')}
-    <rect x="341" y="396" width="18" height="30" rx="2" fill="#8b5a2b"/><circle cx="355" cy="412" r="1.6" fill="#ffd23f"/>
+    ${doorDetail(341, 396, 18, 30, '#8b5a2b', '#6b4423')}
     ${item('solarRoof', 0, 0, `<g transform="translate(356 341) rotate(31.5)">${solar(11, 4)}</g><g transform="translate(296 368) rotate(-31.5)">${solar(11, 3)}</g>`, 'fade')}
     <!-- the solar water heater (a reward for the quick shower): on the roof's left side, near the top (the solar panels go below it) -->
     ${item('solarHeater', 336.2, 351.7, `<g transform="rotate(-31.6)"><rect x="-4" y="-6" width="22" height="9" rx="1" fill="#2f5d9e" stroke="#9cc3ff"/><rect x="2" y="-13" width="12" height="7" rx="3" fill="#dfe5ea"/></g>`)}
