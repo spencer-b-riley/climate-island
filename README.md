@@ -60,8 +60,8 @@ Unraveling Communication and Acceptance Challenges" at the University of St. Gal
   night (nine to seven); then the sun comes up and he comes out: "Good morning!"
 - The park next to the shops has a playground (a slide and swings), a drinks machine on the grass beside
   the slide and its own car park (its P sign on the left, like the shops'); the street at the back goes on
-  to the power plant, with a driveway up to its door (with a pavement and a curb on both sides), and it
-  clearly ends at both ends, left of the school and past the park, in a turning circle. After the slide,
+  to the power plant, with a driveway up to its door (with a pavement and a curb on both sides), and left
+  of the school it clearly ends in a turning circle (past the park, the grass is left for the cows). After the slide,
   Bobo hops off onto the pavement. The trees stand on the grass, not on the bike lane,
   the shady tree by the park stands next to the garden table, and the tree between the shop and the power
   plant stands behind the shop

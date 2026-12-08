@@ -631,13 +631,13 @@ const Scene = (() => {
 
   <!-- back row: the friend's house, thrift store, mall (and the paths in front of them) -->
   <!-- the streets up to the school, the station and the shops: asphalt, just like the main road -->
-  <!-- (it ends at both ends, left of the school and past the park: a turning circle with the pavement round it) -->
-  <circle cx="31" cy="371.5" r="13.6" class="pave"/><circle cx="729" cy="371.5" r="13.6" class="pave"/>
-  <rect x="26" y="362" width="703" height="4" class="pave"/>
-  <rect x="26" y="366" width="703" height="11" class="road"/>
-  <circle cx="31" cy="371.5" r="10" class="road"/><circle cx="729" cy="371.5" r="10" class="road"/>
-  <path d="M33.4 361.8 A10 10 0 1 0 33.4 381.2 M726.6 361.8 A10 10 0 1 1 726.6 381.2" stroke="#b5ad9b" stroke-width=".9" fill="none"/>
-  <path d="M46 371.5 H214 M250 371.5 H714" stroke="#fff" stroke-width="1.1" stroke-dasharray="8 7" opacity=".8"/>
+  <!-- (it ends left of the school in a turning circle, with the pavement round it; past the park it stops at the
+       park's car park, and the grass beyond is the cows' field) -->
+  <circle cx="31" cy="371.5" r="13.6" class="pave"/>
+  <rect x="26" y="362" width="696" height="4" class="pave"/>
+  <rect x="26" y="366" width="696" height="11" class="road"/>
+  <circle cx="31" cy="371.5" r="10" class="road"/><path d="M33.4 361.8 A10 10 0 1 0 33.4 381.2" stroke="#b5ad9b" stroke-width=".9" fill="none"/>
+  <path d="M46 371.5 H214 M250 371.5 H712" stroke="#fff" stroke-width="1.1" stroke-dasharray="8 7" opacity=".8"/>
   <!-- (it goes on past the shops to the power plant: a driveway up to the plant's door, and a car park for the park) -->
   <rect x="655" y="336" width="36" height="27" class="pave"/>
   <rect x="661" y="336" width="24" height="31" class="road"/><path d="M673 340 V362" stroke="#fff" stroke-width="1.1" stroke-dasharray="5 5" opacity=".8"/>
