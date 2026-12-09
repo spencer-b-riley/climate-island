@@ -500,7 +500,7 @@ p { text-wrap: pretty; }
 .island-cmp .chip { border: 2px solid transparent; color: var(--ink2); }
 .island-cmp .chip[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); }
 
-/* ── the video at the very end (app.js endVideo): it can always be skipped ── */
+/* ── the videos (app.js playVideo): Bobo's welcome after Play, and the one at the very end; they can always be skipped ── */
 .end-video { position: fixed; inset: 0; z-index: 70; background: #121826; display: grid; place-items: center;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 .end-video[hidden] { display: none; }

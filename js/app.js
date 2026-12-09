@@ -709,27 +709,35 @@
     document.querySelectorAll('#card [data-action="island"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.when === when)));
   }
 
-  /* The video at the very end (in English, with subtitles): it can always be skipped. It plays once per game,
-     between the ending (and its lessons) and "what we can all do". */
-  const VIDEO_SRC = 'assets/video/ending.mp4';
+  /* The videos (in English, with subtitles), which can always be skipped: Bobo's welcome when Play is pressed (before
+     he hurries home and the game starts), and the one at the very end, once per game, between the ending (and its
+     lessons) and "what we can all do". Both use the same full-screen player. */
+  const VIDEOS = {
+    intro: ['assets/video/intro.mp4', 'assets/video/intro.jpg'],
+    ending: ['assets/video/ending.mp4', 'assets/video/ending.jpg'],
+  };
   let videoBox = null, videoEnd = null;
-  function prepVideo() {
-    if (videoBox) return;
-    videoBox = document.createElement('div');
-    videoBox.className = 'end-video';
-    videoBox.hidden = true;
-    videoBox.setAttribute('role', 'dialog');
-    videoBox.setAttribute('aria-modal', 'true');
-    videoBox.innerHTML = `<video src="${VIDEO_SRC}" poster="assets/video/ending.jpg" playsinline preload="auto" controls
-      controlslist="nodownload noplaybackrate" disablepictureinpicture></video>
-      <button class="btn primary skip-video" data-action="skipVideo"></button>`;
-    document.body.appendChild(videoBox);
+  function prepVideo(which = 'ending') {
+    if (!videoBox) {
+      videoBox = document.createElement('div');
+      videoBox.className = 'end-video';
+      videoBox.hidden = true;
+      videoBox.setAttribute('role', 'dialog');
+      videoBox.setAttribute('aria-modal', 'true');
+      videoBox.innerHTML = `<video playsinline preload="auto" controls
+        controlslist="nodownload noplaybackrate" disablepictureinpicture></video>
+        <button class="btn primary skip-video" data-action="skipVideo"></button>`;
+      document.body.appendChild(videoBox);
+    }
+    const v = videoBox.querySelector('video');
+    if (v.dataset.which !== which) {   // (it starts loading the right video now)
+      v.dataset.which = which;
+      [v.src, v.poster] = VIDEOS[which];
+    }
   }
-  function endVideo(then) {
-    if (!G || G.videoSeen) { then(); return; }
-    G.videoSeen = true;
-    const game = G;
-    prepVideo();
+  // plays a video full screen; then() runs when it ends, is skipped (button or Escape), or can't play (offline)
+  function playVideo(which, then) {
+    prepVideo(which);
     const box = videoBox, v = box.querySelector('video'), skip = box.querySelector('.skip-video');
     box.setAttribute('aria-label', t('video'));
     skip.innerHTML = `${t('skip')} ${Icon('skip')}`;
@@ -745,7 +753,7 @@
       box.hidden = true;
       try { v.currentTime = 0; } catch (e) { /* (not loaded yet) */ }
       Sound.setMusic(store.settings.music);
-      if (G === game) then();
+      then();
     };
     videoEnd = end;
     v.addEventListener('ended', end);
@@ -754,6 +762,12 @@
     const pl = v.play();
     if (pl && pl.catch) pl.catch(() => {});
     skip.focus();
+  }
+  function endVideo(then) {
+    if (!G || G.videoSeen) { then(); return; }
+    G.videoSeen = true;
+    const game = G;
+    playVideo('ending', () => { if (G === game) then(); });
   }
 
   // The recap ("what did you learn") is read card by card. Only someone who has played a whole game on this device
@@ -937,6 +951,7 @@
         // Bobo hurries home and says "Let's go!", the circle closes in on him, and the game starts
         if (starting) break;
         starting = true;
+        await new Promise((done) => playVideo('intro', done));   // (Bobo's welcome video first: it can be skipped)
         const ts = titleScene;
         if (ts) await Promise.race([ts.titleGo(L().say.letsGo), wait(4500)]);
         await iris(startGame, ts && ts.boboScreen());

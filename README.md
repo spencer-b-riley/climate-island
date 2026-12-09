@@ -95,6 +95,9 @@ Unraveling Communication and Acceptance Challenges" at the University of St. Gal
 - After a loss the ending card stays calm: a new achievement is mentioned in a plain white strip (no
   yellow celebration and no jingle next to "Oh no!"). Players who have finished a game before can
   play again right from the ending card; the first time, the lessons come first.
+- A welcome video at the start (`assets/video/intro.mp4`, English with subtitles): Bobo shows his city
+  and explains CO₂ like a blanket around the island. It plays when Play is pressed, before he hurries
+  home and the game starts, and can always be skipped (Skip button or Escape)
 - A video at the very end (`assets/video/ending.mp4`, English with subtitles): "Your 6 Climate
   Superpowers". It plays once per game, between the ending and "What we can all do", and can always be
   skipped
