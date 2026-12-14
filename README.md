@@ -98,9 +98,9 @@ Unraveling Communication and Acceptance Challenges" at the University of St. Gal
 - Two optional videos, each behind its own button, so nobody has to watch them. Both are filmed in the
   game itself (the real city and its cars) and have Bobo's voice with English subtitles; the subtitles
   never cover Bobo. "Watch Bobo's video" on the title screen (`assets/video/intro.mp4`, the team's
-  welcome: a big Bobo tumbles in, waves and points at what he talks about, his mouth moves with his voice,
-  his face changes with what he says, and the camera zooms in and out; he explains CO₂ like a blanket
-  around the island, the thermometer and his animal friends) and "Watch the video" on
+  welcome: a big Bobo tumbles in, waves and points at what he talks about, has the team's happy, sad and
+  thinking faces, and his mouth moves with his voice; the camera zooms in and out; he explains CO₂ like a
+  blanket around the island, the thermometer and his animal friends) and "Watch the video" on
   the last screen (`assets/video/ending.mp4`: "Your 6 Climate Superpowers", each one acted out in the
   city). They play full screen and can always be skipped (Skip button or Escape)
 - The last screen says that the game exaggerates how much one choice changes the temperature, but
