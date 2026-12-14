@@ -21,6 +21,7 @@ const Icon = (() => {
     sound: `<path d="M4 12 H9 L15 7 V25 L9 20 H4Z" fill="#2f80ed" ${st}/><path d="M19 11.5 Q22 16 19 20.5 M22.5 8 Q28 16 22.5 24" fill="none" ${st}/>`,
     mute: `<path d="M4 12 H9 L15 7 V25 L9 20 H4Z" fill="#9aa5b1" ${st}/><path d="M20 12 L27 20 M27 12 L20 20" ${st} stroke="#ff5b4a" stroke-width="2.6"/>`,
     play: `<path d="M10 6 L26 16 L10 26Z" fill="${O}" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>`,
+    video: `<rect x="3" y="7" width="26" height="18" rx="4.5" fill="#ff5b4a" ${st}/><path d="M13.5 11.5 L21.5 16 L13.5 20.5Z" fill="#fff"/>`,
     gamepad: `<path d="M7 11 H25 Q30 11 30 18 Q30 25 25 24 L21 20 H11 L7 24 Q2 25 2 18 Q2 11 7 11Z" fill="#7d5fff" ${st}/><path d="M9 15 V20 M6.5 17.5 H11.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="22" cy="15.5" r="1.7" fill="#ffd23f"/><circle cx="25.5" cy="18.5" r="1.7" fill="#ff5b4a"/>`,
     scroll: `<rect x="7" y="5" width="18" height="22" rx="2" fill="#fff3d6" ${st}/><path d="M11 11 H21 M11 15 H21 M11 19 H18" ${st}/><path d="M5 5 H27" ${st} stroke-width="3"/><path d="M5 27 H27" ${st} stroke-width="3"/>`,
     trophy: `<path d="M9 5 H23 V12 Q23 20 16 20 Q9 20 9 12Z" fill="#ffd23f" ${st}/><path d="M9 8 H5 Q5 15 10 15 M23 8 H27 Q27 15 22 15" fill="none" ${st}/><path d="M16 20 V24 M10 27 H22 L20 24 H12Z" fill="#c98f4f" ${st}/>`,

@@ -70,7 +70,7 @@ const I18N = {
       lessonsSet: 'Lessons', lessonsNote: 'After every 3 choices, read what you learned.',
       lessonsOffAsk: 'Turning off the lessons is not recommended: they explain why each choice matters for our climate. Turn them off anyway?',
       overheatNow: 'The island is overheating!', overheatTip: 'Keep playing: every green choice still helps.',
-      islandStart: 'At the start', islandNow: 'Now', video: 'Video',
+      islandStart: 'At the start', islandNow: 'Now', video: 'Video', watchIntro: 'Watch Bobo’s video', watchEnd: 'Watch the video',
     },
     // Speech bubbles: [problem, green choice, other choice, reward] for each choice
     say: {
@@ -358,7 +358,7 @@ const I18N = {
       lessonsSet: 'Lernkarten', lessonsNote: 'Nach jeweils 3 Entscheidungen liest du, was du gelernt hast.',
       lessonsOffAsk: 'Die Lernkarten auszuschalten wird nicht empfohlen: Sie erklären, warum jede Entscheidung für unser Klima wichtig ist. Trotzdem ausschalten?',
       overheatNow: 'Die Insel überhitzt!', overheatTip: 'Spiel weiter: Jede grüne Entscheidung hilft trotzdem.',
-      islandStart: 'Am Anfang', islandNow: 'Jetzt', video: 'Video',
+      islandStart: 'Am Anfang', islandNow: 'Jetzt', video: 'Video', watchIntro: 'Bobos Video ansehen (Englisch)', watchEnd: 'Video ansehen (Englisch)',
     },
     say: {
       idle: ['Hey du! Bist du noch da?', 'Kannst du mir beim Entscheiden helfen?', 'Psst… was ist besser für unsere Stadt?', 'Hilf mir, die Stadt kühl zu halten!', 'Ich brauche deine Hilfe!', 'Was hilft unserem Planeten?', 'Hallo? Ist da jemand?', 'Lass uns etwas Gutes für die Erde wählen!'],
@@ -645,7 +645,7 @@ const I18N = {
       lessonsSet: 'Lezioni', lessonsNote: 'Dopo ogni 3 scelte, leggi cosa hai imparato.',
       lessonsOffAsk: 'Spegnere le lezioni non è consigliato: spiegano perché ogni scelta conta per il nostro clima. Spegnerle lo stesso?',
       overheatNow: 'L’isola si sta surriscaldando!', overheatTip: 'Continua a giocare: ogni scelta verde aiuta ancora.',
-      islandStart: 'All’inizio', islandNow: 'Adesso', video: 'Video',
+      islandStart: 'All’inizio', islandNow: 'Adesso', video: 'Video', watchIntro: 'Guarda il video di Bobo (in inglese)', watchEnd: 'Guarda il video (in inglese)',
     },
     say: {
       idle: ['Ehi tu! Ci sei ancora?', 'Mi aiuti a scegliere?', 'Psst… cosa è meglio per la nostra città?', 'Aiutami a tenere fresca la città!', 'Ho bisogno del tuo aiuto!', 'Cosa aiuta il nostro pianeta?', 'Pronto? C’è qualcuno?', 'Scegliamo qualcosa di buono per la Terra!'],
@@ -932,7 +932,7 @@ const I18N = {
       lessonsSet: 'Leçons', lessonsNote: 'Après chaque série de 3 choix, tu lis ce que tu as appris.',
       lessonsOffAsk: 'Désactiver les leçons n’est pas recommandé : elles expliquent pourquoi chaque choix compte pour notre climat. Les désactiver quand même ?',
       overheatNow: 'L’île surchauffe !', overheatTip: 'Continue à jouer : chaque choix vert aide encore.',
-      islandStart: 'Au début', islandNow: 'Maintenant', video: 'Vidéo',
+      islandStart: 'Au début', islandNow: 'Maintenant', video: 'Vidéo', watchIntro: 'Regarde la vidéo de Bobo (en anglais)', watchEnd: 'Regarde la vidéo (en anglais)',
     },
     say: {
       idle: ['Hé toi ! Tu es encore là ?', 'Tu peux m’aider à choisir ?', 'Psst… qu’est-ce qui est mieux pour notre ville ?', 'Aide-moi à garder la ville au frais !', 'J’ai besoin de ton aide !', 'Qu’est-ce qui aide notre planète ?', 'Allô ? Il y a quelqu’un ?', 'Choisissons quelque chose de bien pour la Terre !'],

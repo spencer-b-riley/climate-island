@@ -95,12 +95,10 @@ Unraveling Communication and Acceptance Challenges" at the University of St. Gal
 - After a loss the ending card stays calm: a new achievement is mentioned in a plain white strip (no
   yellow celebration and no jingle next to "Oh no!"). Players who have finished a game before can
   play again right from the ending card; the first time, the lessons come first.
-- A welcome video at the start (`assets/video/intro.mp4`, English with subtitles): Bobo shows his city
-  and explains CO₂ like a blanket around the island. It plays when Play is pressed, before he hurries
-  home and the game starts, and can always be skipped (Skip button or Escape)
-- A video at the very end (`assets/video/ending.mp4`, English with subtitles): "Your 6 Climate
-  Superpowers". It plays once per game, between the ending and "What we can all do", and can always be
-  skipped
+- Two optional videos (English with subtitles), each behind its own button, so nobody has to watch them:
+  "Watch Bobo's video" on the title screen (`assets/video/intro.mp4`: Bobo shows his city and explains CO₂
+  like a blanket around the island) and "Watch the video" on the last screen (`assets/video/ending.mp4`:
+  "Your 6 Climate Superpowers"). They play full screen and can always be skipped (Skip button or Escape)
 - The last screen says that the game exaggerates how much one choice changes the temperature, but
   that billions of choices together really matter
 - Seagulls fly like real ones: bursts of wingbeats (strong downstroke with the wing spread, quick
