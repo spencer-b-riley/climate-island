@@ -241,10 +241,7 @@
           <button class="btn primary big" data-action="play">${Icon('play')} ${t('play')}</button>
           <div class="lang-chips">${Object.keys(I18N).map((k) =>
             `<button data-action="setLang" data-lang="${k}" aria-pressed="${k === lang}">${I18N[k].label}</button>`).join('')}</div>
-          <div class="title-more">
-            <button class="btn ghost small" data-action="video" data-video="intro">${Icon('video')} ${t('watchIntro')}</button>
-            ${onPhone() ? '' : `<button class="btn ghost small" data-action="qr">${Icon('phone')} ${t('phone')}</button>`}
-          </div>
+          ${onPhone() ? '' : `<button class="btn ghost small" data-action="qr">${Icon('phone')} ${t('phone')}</button>`}
         </div>
         <p class="credits">${t('credits')}</p>
       </section>`, { tab: 'title', brand: false });
@@ -689,6 +686,7 @@
       cardShow(endingView);
     }, scene.boboScreen(), sceneMid);
     if (G !== game) return;
+    prepVideo();   // (the end video starts loading now, while the ending and the lessons are read)
 
     Sound.play(ending === 'warrior' ? 'win' : ending === 'warming' ? 'payoff' : 'lose');
     if (earned.length && !LOSS[ending]) setTimeout(() => Sound.play('achieve'), 900);   // (no jingle right after "Oh no!")
@@ -711,9 +709,10 @@
     document.querySelectorAll('#card [data-action="island"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.when === when)));
   }
 
-  /* The two videos (in English, with subtitles) are optional: a button on the title screen plays Bobo's welcome, and
-     one on the last screen ("what we can all do") plays the one for the end. They play full screen, can always be
-     skipped, and afterwards the player is right back where they were. */
+  /* The videos (in English, with subtitles), which can always be skipped (Skip button or Escape): Bobo's welcome when
+     Play is pressed (before he hurries home and the game starts), and the one at the very end, once per game, between
+     the ending (and its lessons) and "what we can all do". Both use the same full-screen player; the end one can be
+     watched again from a button on the last screen. */
   const VIDEOS = {
     intro: ['assets/video/intro.mp4', 'assets/video/intro.jpg'],
     ending: ['assets/video/ending.mp4', 'assets/video/ending.jpg'],
@@ -726,7 +725,7 @@
       videoBox.hidden = true;
       videoBox.setAttribute('role', 'dialog');
       videoBox.setAttribute('aria-modal', 'true');
-      videoBox.innerHTML = `<video playsinline preload="metadata" controls
+      videoBox.innerHTML = `<video playsinline preload="auto" controls
         controlslist="nodownload noplaybackrate" disablepictureinpicture></video>
         <button class="btn primary skip-video" data-action="skipVideo"></button>`;
       document.body.appendChild(videoBox);
@@ -765,6 +764,12 @@
     if (pl && pl.catch) pl.catch(() => {});
     skip.focus();
   }
+  function endVideo(then) {
+    if (!G || G.videoSeen) { then(); return; }
+    G.videoSeen = true;
+    const game = G;
+    playVideo('ending', () => { if (G === game) then(); });
+  }
 
   // The recap ("what did you learn") is read card by card. Only someone who has played a whole game on this device
   // before may skip it. (It can also be turned off completely in the settings, which isn't recommended.)
@@ -789,7 +794,8 @@
     if (!G.ending) { scene.react(null); sayLine(() => ''); }
     if (after) after();
   }
-  const toTakeaways = () => { G.cardView = takeawaysView; takeawaysView(); };
+  // (the end video comes first, then what we can all do)
+  const toTakeaways = () => endVideo(() => { G.cardView = takeawaysView; takeawaysView(); });
 
   // The endings that are a loss: their card stays calm (no yellow celebration strip next to "Oh no!")
   const LOSS = { hot: true, overheated: true };
@@ -947,6 +953,7 @@
         // Bobo hurries home and says "Let's go!", the circle closes in on him, and the game starts
         if (starting) break;
         starting = true;
+        await new Promise((done) => playVideo('intro', done));   // (Bobo's welcome video first: it can be skipped)
         const ts = titleScene;
         if (ts) await Promise.race([ts.titleGo(L().say.letsGo), wait(4500)]);
         await iris(startGame, ts && ts.boboScreen());

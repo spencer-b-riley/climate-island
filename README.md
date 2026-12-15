@@ -95,14 +95,15 @@ Unraveling Communication and Acceptance Challenges" at the University of St. Gal
 - After a loss the ending card stays calm: a new achievement is mentioned in a plain white strip (no
   yellow celebration and no jingle next to "Oh no!"). Players who have finished a game before can
   play again right from the ending card; the first time, the lessons come first.
-- Two optional videos, each behind its own button, so nobody has to watch them. Both are filmed in the
-  game itself (the real city and its cars) and have Bobo's voice with English subtitles; the subtitles
-  never cover Bobo. "Watch Bobo's video" on the title screen (`assets/video/intro.mp4`, the team's
-  welcome: a big Bobo tumbles in, waves and points at what he talks about, has the team's happy, sad and
-  thinking faces, and his mouth moves with his voice; the camera zooms in and out; he explains CO₂ like a
-  blanket around the island, the thermometer and his animal friends) and "Watch the video" on
-  the last screen (`assets/video/ending.mp4`: "Your 6 Climate Superpowers", each one acted out in the
-  city). They play full screen and can always be skipped (Skip button or Escape)
+- Two videos, filmed in the game itself (the real city and its cars), with Bobo's voice and English
+  subtitles; the subtitles never cover Bobo. Both play full screen and can always be skipped (Skip button
+  or Escape). Bobo's welcome (`assets/video/intro.mp4`, the team's welcome: a big Bobo tumbles in, waves
+  and points at what he talks about, has the team's happy, sad and thinking faces, and his mouth moves
+  with his voice; the camera zooms in and out; he explains CO₂ like a blanket around the island, the
+  thermometer and his animal friends) plays when Play is pressed, before he hurries home and the game
+  starts. "Your 6 Climate Superpowers" (`assets/video/ending.mp4`, each one acted out in the city) plays
+  once per game, between the ending (and its lessons) and "What we can all do"; a "Watch the video"
+  button there plays it again
 - The last screen says that the game exaggerates how much one choice changes the temperature, but
   that billions of choices together really matter
 - Seagulls fly like real ones: bursts of wingbeats (strong downstroke with the wing spread, quick
